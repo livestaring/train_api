@@ -9,7 +9,8 @@
 
 class M_Role extends Model {
 
-	function __construct() {
+	function __construct()
+    {
 		$this->table = TB_PREFIX.'role';
 		parent::__construct();
 	}
@@ -21,7 +22,8 @@ class M_Role extends Model {
 	 * @return string $password
 	 * @return 1 on success or 0 or failure
 	 */
-	public function checkRole($username, $password){
+	public function checkRole($username, $password)
+    {
 		$field = array('id', 'alias', 'status');
 		$where = array('username' => $username, 'password' => md5($password));
 
@@ -30,14 +32,16 @@ class M_Role extends Model {
 
 
 	// 根据 roleID 获取权限
-	public function getPrivilegeByRoleID($roleID){
+	public function getPrivilegeByRoleID($roleID)
+    {
 		$field = 'privilege';
 		return $this->SelectByID($field, $roleID);
 	}
 	
 
 	// 更新 roleID 权限
-	public function updatePrivilegeByRoleID($roleID, $privilege){	
+	public function updatePrivilegeByRoleID($roleID, $privilege)
+    {
 		$m = array('privilege' => $privilege);
 		return $this->UpdateByID($m, $roleID);
 	}

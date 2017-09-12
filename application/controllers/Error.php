@@ -11,7 +11,8 @@ class ErrorController extends Yaf_Controller_Abstract {
      * @param exception $exception
      * @return void
      */
-    public function errorAction($exception){
+    public function errorAction($exception)
+    {
         switch ($exception->getCode()) {
             case YAF_ERR_NOTFOUND_MODULE:
             case YAF_ERR_NOTFOUND_CONTROLLER:
