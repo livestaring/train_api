@@ -109,7 +109,7 @@ function setWidthHeight($width, $height, $maxWidth, $maxHeight) {
 		}
 	}
 	
-	$final = array($width, $height);
+	$final = [$width, $height];
 	return $final;
 }
 

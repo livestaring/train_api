@@ -1,0 +1,110 @@
+<?php
+/**
+ * Created by PhpStorm.
+ * User: Administrator
+ * Date: 2017-9-13
+ * Time: 10:15
+ */
+
+class Controller extends Basic
+{
+    protected $key='v001';
+
+    /**
+     * 登录验证
+     */
+    public function authentication($token)
+    {
+        $key = $this->passport_decrypt($token);
+        $redis = Yaf_Registry::get('redis');
+        $sToken = $redis->hget('token',$key);
+        if($sToken) {
+            return $sToken;
+        }else{
+            return false;
+        }
+    }
+
+    /**
+     * 数据返回
+     */
+    public function returnApi($data = [], $code = 100, $content = [])
+    {
+        unset($content['s']);
+        $result = [
+            'data' => $data,
+            'code' => $code,
+            'time' => $_SERVER['REQUEST_TIME'],
+            'content'  => $content,
+        ];
+        echo json_encode($result);
+    }
+
+    /**
+     * token生成
+     */
+    public function tokenProduce($name, $content = [])
+    {
+        if($name){
+            $token = $this->passport_encrypt($name);
+            $redis = Yaf_Registry::get('redis');
+            $redis->hset('token',$name, json_encode($content));
+        }else{
+            $token = NULL;
+        }
+        return $token;
+    }
+
+    /**
+     * 功能：对字符串进行加密处理
+     * @param string $str
+     * 需要加密的内容.
+     * @return string
+     * 加密后的内容
+     */
+    private function passport_encrypt($str)
+    {
+        srand((double)microtime() * 1000000);
+        $encrypt_key=md5(rand(0, 32000));
+        $ctr=0;
+        $tmp='';
+        for($i=0;$i<strlen($str);$i++){
+            $ctr=$ctr==strlen($encrypt_key)?0:$ctr;
+            $tmp.=$encrypt_key[$ctr].($str[$i] ^ $encrypt_key[$ctr++]);
+        }
+        return base64_encode($this->passport_key($tmp,$this->key));
+    }
+
+    /**
+     * 功能：对字符串进行解密处理
+     * @param string $str
+     * 需要解密的密文.
+     * @return string
+     * 解出的内容
+     */
+    private function passport_decrypt($str)
+    {
+        $str=$this->passport_key(base64_decode($str),$this->key);
+        $tmp='';
+        for($i=0;$i<strlen($str);$i++){
+            $md5=$str[$i];
+            $tmp.=$str[++$i] ^ $md5;
+        }
+        return $tmp;
+    }
+
+    /**
+     *辅助函数
+     */
+    private function passport_key($str,$encrypt_key)
+    {
+        $encrypt_key=md5($encrypt_key);
+        $ctr=0;
+        $tmp='';
+        for($i=0;$i<strlen($str);$i++){
+            $ctr=$ctr==strlen($encrypt_key)?0:$ctr;
+            $tmp.=$str[$i] ^ $encrypt_key[$ctr++];
+        }
+        return $tmp;
+    }
+}

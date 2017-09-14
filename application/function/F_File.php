@@ -20,7 +20,7 @@ function delRDirectory($dir, $flag = true, $record = false) {
 		return false;
 	}
 
-	$result = array();
+	$result = [];
 	$result['i'] = $result['j'] = 0;
 
     $dirs = scandir($dir);
@@ -68,7 +68,7 @@ function getExtension($file) {
 function deleteExtensionFiles($dir, $extension) {
     $dirs = scandir($dir);
     // Do not scan current and parent dir:
-    $exceptDirs = array('.',  '..');
+    $exceptDirs = ['.',  '..'];
     foreach ($dirs as $key => $value) {
         if (!in_array($value, $exceptDirs)) {
             if (is_dir($dir . DS . $value)) {
@@ -125,7 +125,7 @@ function createRDir($folder) {
 function deleteSVN($dir) {
     $dirs = scandir($dir);
     // Do not scan current and parent dir:
-    $exceptDirs = array('.',  '..');
+    $exceptDirs = ['.',  '..'];
     foreach ($dirs as $key => $value) {
         if (!in_array($value, $exceptDirs)) {
 			$name = $dir . DS . $value;
@@ -203,7 +203,7 @@ function getFilenames($dir) {
         return null;
     }
 
-    $files = array();
+    $files = [];
     foreach ($fileArr as $key => $value) {
         if (!is_dir($value)) {
             $files[] = $value;
@@ -337,7 +337,7 @@ function xRename($dir, $newName){
 */
 function getImage($url, $save_dir='', $filename='', $type=0){
     if(trim($url) == ''){
-		return array('file_name'=>'', 'save_path'=>'', 'error'=>1);
+		return ['file_name'=>'', 'save_path'=>'', 'error'=>1];
 	}
 	
 	if(trim($save_dir) == ''){
@@ -348,7 +348,7 @@ function getImage($url, $save_dir='', $filename='', $type=0){
     if(trim($filename) == ''){
         $ext = strrchr($url, '.');
         if($ext != '.gif' && $ext != '.jpg'){
-			return array('file_name'=>'', 'save_path'=>'', 'error'=>3);
+			return ['file_name'=>'', 'save_path'=>'', 'error'=>3];
 		}
         $filename=time().$ext;
     }
@@ -359,7 +359,7 @@ function getImage($url, $save_dir='', $filename='', $type=0){
 	
 	//创建保存目录
 	if(!file_exists($save_dir) && !mkdir($save_dir, 0777, true)){
-		return array('file_name' => '', 'save_path' => '', 'error' => 5);
+		return ['file_name' => '', 'save_path' => '', 'error' => 5];
 	}
 	
     //获取远程文件所采用的方法 
@@ -383,7 +383,7 @@ function getImage($url, $save_dir='', $filename='', $type=0){
     fwrite($fp2, $img);
     fclose($fp2);
 	unset($img, $url);
-    return array('file_name' => $filename, 'save_path' => $save_dir.$filename, 'error' => 0);
+    return ['file_name' => $filename, 'save_path' => $save_dir.$filename, 'error' => 0];
 }
 
 // 下载文件

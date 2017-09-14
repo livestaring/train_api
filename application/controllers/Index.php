@@ -1,6 +1,7 @@
 <?php
 
-class IndexController extends BasicController {
+class IndexController extends Basic
+{
 	public function indexAction()
     {
 

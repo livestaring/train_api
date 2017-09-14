@@ -1,15 +1,15 @@
 <?php
 /**
- * File: C_Basic.php
+ * File: Basic.php
  * Functionality: Basic Controller
  * Author: 大眼猫
  * Date: 2015-5-8
  */
 
-class BasicController extends Yaf_Controller_Abstract {
+class Basic extends Yaf_Controller_Abstract {
 
   protected $homeUrl;
-  
+
   public function get($key, $filter = TRUE){
     if($filter){
       return filterStr($this->getRequest()->get($key));

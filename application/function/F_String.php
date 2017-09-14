@@ -41,7 +41,7 @@ function getRandom($length = 4, $type = 1) {
 function stringToArray($string) {
     $length = strlen($string);
 
-    $arr = array();
+    $arr = [];
     for ($i = 0; $i < $length; $i++) {
         $arr[] = $string[$i];
     }
@@ -137,7 +137,7 @@ function JSON($array) {
 function subString_UTF8($str, $start, $lenth)
 {
 	$len = strlen($str);
-	$r = array();
+	$r = [];
 	$n = 0;
 	$m = 0;
 	for($i = 0; $i < $len; $i++) {

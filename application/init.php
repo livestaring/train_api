@@ -44,28 +44,15 @@ switch(ENV) {
 }
 
 // 以下为需要 define 的常量
-define('YOF_VERSION',  '2.1'); // YOF VERSION
 define('TB_PK',        'id');  // 表的主键, 用于 SelectByID 等
 define('TB_PREFIX',    'lt_'); // 表前缀
 define('APP_NAME',     'LiveTrain'); // APP 名称
 define('LIB_PATH',     APP_PATH.'/application/library');
-define('CORE_PATH',    LIB_PATH.'/core');
 define('MODEL_PATH',   APP_PATH.'/application/model');
 define('FUNC_PATH',    APP_PATH.'/application/function');
-define('ADMIN_PATH',   APP_PATH.'/application/modules/Admin');
 
 // API KEY for api sign
 define('API_KEY', 'THIS_is_OUR_API_keY');
-
-// CSS, JS, IMG PATH
-define('CSS_PATH', '/css');
-define('JS_PATH',  '/js');
-define('IMG_PATH', '/img');
-
-// Admin CSS, JS PATH
-define('ADMIN_ASSET',  '/admin/assets');
-define('ADMIN_CSS_PATH', '/admin/assets/css');
-define('ADMIN_JS_PATH',  '/admin/assets/js');
 
 // PHP log file
 define('LOG_FILE', $logFile);
@@ -74,17 +61,6 @@ define('LOG_FILE', $logFile);
 define('SERVER_DOMAIN', $SERVER_DOMAIN);
 define('STATIC_DOMAIN', $STATIC_DOMAIN);
 define('IMG_DOMAIN',    $IMG_DOMAIN);
-
-define('SITE_PROVINCE', 440000);
-define('SITE_CITY',     440100);
-define('SITE_REGION',   440106);
-
-// tmp path and upload path
-define('TMP_PATH',    APP_PATH.'/tmp');
-define('UPLOAD_PATH', APP_PATH.'/public/upload');
-
-// Super admin account
-define('SUPER_ADMIN', 'superAdmin');
 
 /*
  * DEV 下我们使用自定义输出错误, 这样能更好的 debug
@@ -100,19 +76,22 @@ function yofErrorHandler($errno, $errstr, $errfile, $errline, $sql = ''){
         file_put_contents(LOG_FILE, CUR_DATETIME.' '.$errline.PHP_EOL, FILE_APPEND);
         
         header('HTTP/1.1 500 Internal Server Error');
+        $result = [
+            'data' => ['message'=>'不...不要...不要这样!!!你会把我玩坏的::>_<::'],
+            'code' => 666,
+            'time' => $_SERVER['REQUEST_TIME'],
+            'content'  => $_REQUEST,
+        ];
         $html = '<html>
-            <head><title>500 Internal Server Error</title></head>
-            <body bgcolor="white">
-            <center><h1>500 Internal Server Error</h1></center>
-            <hr>
-            </body>
-        </html>';
+                    <head><title>500 Internal Server Error</title></head>
+                    <body bgcolor="white">'.json_encode($result).'</body>
+                </html>';
         die($html);
     }else{
-        $error = '<link href="CSS_PATH/bootstrap.min.css" rel="stylesheet">
-            <link href="CSS_PATH/bootstrap-responsive.min.css" rel="stylesheet">
-            <link href="CSS_PATH/docs.css" rel="stylesheet">
-            <script src="JS_PATH/jquery-1.7.min.js"></script>';
+        $error = '<link href="/css/bootstrap.min.css" rel="stylesheet">
+            <link href="/css/bootstrap-responsive.min.css" rel="stylesheet">
+            <link href="/css/docs.css" rel="stylesheet">
+            <script src="/js/jquery-1.7.min.js"></script>';
         
         $error .= '<style>
                 body{
@@ -120,7 +99,7 @@ function yofErrorHandler($errno, $errstr, $errfile, $errline, $sql = ''){
                         padding: 10px;
                     }
                 </style>';
-        $error .= '<link href="CSS_PATH/prettify.css" rel="stylesheet">';
+        $error .= '<link href="/css/prettify.css" rel="stylesheet">';
         $error .= "<script> 
                   $(function(){
                     $('#errorTab a').click(function(e){
@@ -164,10 +143,6 @@ function yofErrorHandler($errno, $errstr, $errfile, $errline, $sql = ''){
                       <div class="tab-pane" id="sql">[SQL_ERR]</div>
                     </div>';
 
-        $search  = array('CSS_PATH', 'JS_PATH');
-        $replace = array(CSS_PATH, JS_PATH);
-        $error = str_replace($search, $replace, $error);
-
         // Environ
         $environ = Yaf_Application::app()->environ();
 
@@ -203,7 +178,7 @@ function yofErrorHandler($errno, $errstr, $errfile, $errline, $sql = ''){
         // if($routers){
         //     Helper::import('Array');
         //     foreach($routers as $key => $val){
-        //         //$val = array($val);
+        //         //$val = [$val];
         //         //pr($key);
         //         pr($val); continue;
         //     }

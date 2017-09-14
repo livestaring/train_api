@@ -144,7 +144,6 @@
 > public => 公用文件, JS, CSS, IMG 等一般位于此
 
 <H3>内置常量</H3>
-> YOF_VERSION => YOF 版本, 目前是 2.2
 
 > APP_PATH => 根目录
 
@@ -166,15 +165,7 @@
 
 > ADMIN_PATH => Admin 模块目录, APP_PATH.'/application/modules/Admin'
 
-> CSS_PATH => CSS 路径, 即 /css 
-
-> JS_PATH => JS 路径, 即 /js
-
 > IMG_PATH => IMG 路径, 即 /img
-
-> ADMIN_CSS_PATH => 管理后台 CSS 路径, '/admin/css'
-
-> ADMIN_JS_PATH => 管理后台 JS 路径, '/admin/js'
 
 > CUR_DATE => 当前日期, 格式 Y-m-d
 
@@ -185,12 +176,6 @@
 > STATIC_DOMAIN => 静态文件域名
 
 > IMG_DOMAIN => 图片域名
-
-> SITE_PROVINCE => 三级联动中默认显示的省份, 440000 是广东
-
-> SITE_CITY => 三级联动中默认显示的城市, 440100 是广州
-
-> SITE_REGION => 三级联动中默认显示的省份, 440106 是珠江新城
 
 <H3>使用</H3>
 
@@ -229,8 +214,8 @@
 
 >> <H5>登录的Select</H5>
 ###
-    $field = array('id');
-    $where = array('username' => $username, 'password' => $password);
+    $field = ['id'];
+    $where = ['username' => $username, 'password' => $password];
     $data = $this->m_user->Field($field)->Where($where)->SelectOne(); 
 ###
 >> <H5>Update:示例中的修改个人资料使用了 UpdateByID</H5>
@@ -321,7 +306,7 @@
 
 > 2:读者可能有这么一个疑问, 复杂的 WHERE 该如何调用呢? 我的回答是: 自行写原生的 WHERE. 如查询 username 为 abc, password 为 cba 的 WHERE 可以用
 ###
-    $where = array('username' => 'abc', 'password' => 'cba');
+    $where = ['username' => 'abc', 'password' => 'cba'];
 ###
 > 但如果是 username 为 abc 或 cba, ID < 100 的 WHERE 呢? 用字符串模式
 ###
@@ -335,8 +320,8 @@
 
 > 3: 特殊的 Update 语句, 比如 id 为 1 的文章的阅读数要加 1, 按如下方式调用
 ###
-    $m = array('views' => 'views+1');
-    $where = array('id' => 1);
+    $m = ['views' => 'views+1'];
+    $where = ['id' => 1];
     $this->m_article->Where($where)->Limit(1)->Update($m, TRUE); // Update 加第二个参数: TRUE
 ###
 

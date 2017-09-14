@@ -52,9 +52,9 @@ abstract class Model {
 		$persistent = $config['pconnect'];
 
 		if($persistent){
-			$option = array(PDO::ATTR_PERSISTENT => 1);
+			$option = [PDO::ATTR_PERSISTENT => 1];
 		}else{
-			$option = array();
+			$option = [];
 		}
 
 		if(!$port){
@@ -171,7 +171,7 @@ abstract class Model {
 		}
 
 		if(is_array($where)){
-			// 1: $where = array('username' => 'yaf'); 这样的形式
+			// 1: $where = ['username' => 'yaf']; 这样的形式
 			$total = sizeof($where);
 			$i   = 1;
 			$str = '';
@@ -339,11 +339,11 @@ abstract class Model {
 	 * @param Array => Array('field1'=>'value1', 'field2'=>'value2', 'field3'=>'value1')
 	 * @return FALSE on failure or inserted_id on success
 	 */
-	final public function Insert($map = array()) {
+	final public function Insert($map = []) {
 		if (!$map || !is_array($map)) {
 			return FALSE;
 		} else {
-			$fields = $values = array();
+			$fields = $values = [];
 
 			foreach ($map as $key => $value) {
 				$fields[] = '`' . $key . '`';
@@ -371,8 +371,8 @@ abstract class Model {
 	 */
 	public function MultiInsert($data){
 		$sql = "INSERT INTO ". $this->table;
-		$sqlFieldArr = array();
-		$sqlValueArr = array();
+		$sqlFieldArr = [];
+		$sqlValueArr = [];
 		$first = TRUE;
 
 		foreach($data as $item){
@@ -411,7 +411,7 @@ abstract class Model {
 		if (!$map || !is_array($map)) {
 			return FALSE;
 		} else {
-			$fields = $values = array();
+			$fields = $values = [];
 
 			foreach ($map as $key => $value) {
 				$fields[] = '`' . $key . '`';
@@ -456,13 +456,13 @@ abstract class Model {
 
 	// 根据ID 查询字段:
 	public function SelectByID($field, $id){
-		$where = array(TB_PK => $id);
+		$where = [TB_PK => $id];
 		return $this->Field($field)->Where($where)->SelectOne();
 	}
 
 	// 根据ID更新某一条记录
 	public function UpdateByID($map, $id){
-		$where = array(TB_PK => $id);
+		$where = [TB_PK => $id];
 		return $this->Where($where)->UpdateOne($map);
 	}
 
@@ -472,13 +472,13 @@ abstract class Model {
 			return FALSE;
 		}
 
-		$where = array(TB_PK => $id);
+		$where = [TB_PK => $id];
 		return $this->Where($where)->DeleteOne();
 	}
 
 	// 根据ID获取某个字段
 	public function SelectFieldByID($field, $id){
-		$where = array(TB_PK => $id);
+		$where = [TB_PK => $id];
 		$data = $this->Field($field)->Where($where)->SelectOne();
 		return $data[$field];
 	}
@@ -570,7 +570,7 @@ abstract class Model {
 	/**
 	 * Update record(s)
 	 *
-	 * @param array  => $map = array('field1'=>value1, 'field2'=>value2, 'field3'=>value3))
+	 * @param array  => $map = ['field1'=>value1, 'field2'=>value2, 'field3'=>value]
 	 * @param boolean $self => self field ?
 	 * @return FALSE on failure or affected rows on success
 	 */
@@ -583,7 +583,7 @@ abstract class Model {
 			return FALSE;
 		} else {
 			$this->sql = 'UPDATE `' . $this->table .'` SET ';
-			$sets = array();
+			$sets = [];
 			if($self){
 				foreach ($map as $key => $value) {
 					if (strpos($value, '+') !== FALSE) {

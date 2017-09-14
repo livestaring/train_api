@@ -158,7 +158,7 @@ function unique_arr($array2D, $stkeep = false, $ndformat = true) {
  * @param string $glue 需要转换的键  如id
  */
 function swapDoubleToSingle($array, $glue){
-    $tmp = array();
+    $tmp = [];
 	if($array) {
 		foreach($array as $v) {
 			$tmp[] = $v[$glue];
@@ -175,7 +175,7 @@ function swapDoubleToSingle($array, $glue){
  * @param string $glue 需要转换的键,如id
  */
 function swapDoubleToDouble($array, $glue){
-    $tmp = array();
+    $tmp = [];
 	if($array) {
 		foreach($array as $v) {
 			$tmp[$v[$glue]] = $v;
