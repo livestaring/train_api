@@ -6,7 +6,7 @@
  * Time: 10:15
  */
 
-class Controller extends Basic
+class Controller extends Yaf_Controller_Abstract
 {
     protected $key='v001';
 
@@ -106,5 +106,43 @@ class Controller extends Basic
             $tmp.=$str[$i] ^ $encrypt_key[$ctr++];
         }
         return $tmp;
+    }
+
+    /**
+     * 过滤表情
+     */
+    function filterEmoji($str)
+    {
+        $str = preg_replace_callback(
+            '/./u',
+            function (array $match) {
+                return strlen($match[0]) >= 4 ? '' : $match[0];
+            },
+            $str);
+
+        return $str;
+    }
+
+    /**
+     * 生成验证码并返回
+     *
+     * @param string $phone 需要的手机号
+     */
+    public function verifyCode($phone)
+    {
+        $code = rand(1000,9999);
+        $redis = Yaf_Registry::get('redis');
+        $redis->hset('code',$phone, json_encode($code),15*60);
+        $message = "提醒您本次操作的验证码是：$code 有效期15分钟。您不告诉别人验证码，也不会被打死哦。目前还没有客服热线【Live Train】";
+//        $sms = new Sms();//下发功能
+//        $send = $sms->bindipSend($message);
+//        if(!$send['code']){
+//            $user['message'] = '验证码已下发，请注意查收';
+//        }else{
+//            $user['code'] = 400;
+//            $user['message'] = '验证码下发失败';
+//        }
+//        return $user;
+        return 1;
     }
 }

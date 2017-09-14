@@ -6,20 +6,23 @@
  * Time: 20:25
  */
 
-class LoginModel extends Model
+class LoginModel
 {
-    private $user;
+    public function registAction($content)
+    {
+        $database = Db::name('user_detail')->select();
+        return $database;
+    }
+
     public function signInAction($content)
     {
-        $this->user = Helper::load('user_detail');
-        $data  = $this->user->Where(['phone' => $content['phone']])->SelectOne();
-        return $data;
+        $database = Db::name('user_detail')->where('phone',$content['phone'])->select();
+        return $database;
     }
 
     public function signOutAction($content)
     {
-        $this->user = Helper::load('user_detail');
-        $data  = $this->user->Where(['phone' => $content['phone']])->SelectOne();
-        return $data;
+        $database = Db::name('user_detail')->select();
+        return $database;
     }
 }

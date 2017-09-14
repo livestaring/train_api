@@ -7,6 +7,8 @@
  */
 
 define('APP_PATH',  realpath(dirname(__FILE__) . '/../'));
+define('START_TIME', microtime(true));
+define('START_MEM', memory_get_usage());
 
 /*
  * 之所有要先包含 init.php 而不放在Bootstrap.php 里,

@@ -17,19 +17,6 @@ switch(ENV) {
         $STATIC_DOMAIN = 'http://devStatic.yof.com';
         $IMG_DOMAIN    = 'http://devImg.yof.com';
     break;
-
-    case 'TEST':
-        $logFile = APP_PATH.'/log/php/'.CUR_DATE.'.log';
-
-        ini_set('display_errors', 'off');
-        ini_set('log_errors', 'on');
-        ini_set('error_log', $logFile);
-
-        $SERVER_DOMAIN = 'http://test.yof.com';
-        $STATIC_DOMAIN = 'http://testStatic.yof.com';
-        $IMG_DOMAIN    = 'http://testImg.yof.com';
-    break;
-
     case 'PRODUCT':
         $logFile = APP_PATH.'/log/php/'.CUR_DATE.'.log';
 
