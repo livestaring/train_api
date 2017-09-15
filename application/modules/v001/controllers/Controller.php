@@ -17,9 +17,9 @@ class Controller extends Yaf_Controller_Abstract
     {
         $key = $this->passport_decrypt($token);
         $redis = Yaf_Registry::get('redis');
-        $sToken = $redis->hget('token',$key);
-        if($sToken) {
-            return $sToken;
+        $jsToken = json_decode($redis->get('User-'.$key),true);
+        if($jsToken['token'] == $token) {
+            return $jsToken;
         }else{
             return false;
         }
@@ -37,6 +37,7 @@ class Controller extends Yaf_Controller_Abstract
             'time' => $_SERVER['REQUEST_TIME'],
             'content'  => $content,
         ];
+        Log::write(json_encode($result),'info');
         echo json_encode($result);
     }
 
@@ -48,7 +49,8 @@ class Controller extends Yaf_Controller_Abstract
         if($name){
             $token = $this->passport_encrypt($name);
             $redis = Yaf_Registry::get('redis');
-            $redis->hset('token',$name, json_encode($content));
+            $content['token'] = $token;
+            $redis->set('User-'.$name, json_encode($content),15*24*60*60);
         }else{
             $token = NULL;
         }
@@ -132,17 +134,109 @@ class Controller extends Yaf_Controller_Abstract
     {
         $code = rand(1000,9999);
         $redis = Yaf_Registry::get('redis');
-        $redis->hset('code',$phone, json_encode($code),15*60);
-        $message = "提醒您本次操作的验证码是：$code 有效期15分钟。您不告诉别人验证码，也不会被打死哦。目前还没有客服热线【Live Train】";
-//        $sms = new Sms();//下发功能
-//        $send = $sms->bindipSend($message);
-//        if(!$send['code']){
-//            $user['message'] = '验证码已下发，请注意查收';
-//        }else{
-//            $user['code'] = 400;
-//            $user['message'] = '验证码下发失败';
-//        }
-//        return $user;
-        return 1;
+        $redis->set('Code-'.$phone, $code,15*60);
+        $message['content'] = "提醒您本次操作的验证码是：$code 您不告诉别人验证码，也不会被打死哦。目前还没有客服热线【Live Train】";
+        $message['phone'] = $phone;
+        $send = $this->bindipSend($message);
+        if($send){
+          return true;
+        }else{
+          return false;
+        }
+    }
+
+    /**
+     * 获取客户端IP地址
+     * @param integer   $type 返回类型 0 返回IP地址 1 返回IPV4地址数字
+     * @param boolean   $adv 是否进行高级模式获取（有可能被伪装）
+     * @return mixed
+     */
+    public function ip($type = 0, $adv = false)
+    {
+        $type      = $type ? 1 : 0;
+        static $ip = null;
+        if (null !== $ip) {
+            return $ip[$type];
+        }
+
+        if ($adv) {
+            if (isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+                $arr = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
+                $pos = array_search('unknown', $arr);
+                if (false !== $pos) {
+                    unset($arr[$pos]);
+                }
+                $ip = trim(current($arr));
+            } elseif (isset($_SERVER['HTTP_CLIENT_IP'])) {
+                $ip = $_SERVER['HTTP_CLIENT_IP'];
+            } elseif (isset($_SERVER['REMOTE_ADDR'])) {
+                $ip = $_SERVER['REMOTE_ADDR'];
+            }
+        } elseif (isset($_SERVER['REMOTE_ADDR'])) {
+            $ip = $_SERVER['REMOTE_ADDR'];
+        }
+        // IP地址合法验证
+        $long = sprintf("%u", ip2long($ip));
+        $ip   = $long ? [$ip, $long] : ['0.0.0.0', 0];
+        return $ip[$type];
+    }
+
+    /**
+     * 短信下发
+     */
+    public function bindipSend($data)
+    {
+        $data = [
+            'uid'=>1236,
+            'passwd'=>'6fb643529d8aff2c9f86d1af722a0759',
+            'phonelist'=>$data['phone'],
+            'content'=>$data['content']
+        ];
+        $result = $this->httpPost('http://sms.bamikeji.com:8890/mtPort/mt/bindip/send', $data);
+        if ($result) {
+            $json = json_decode($result, true);
+            if ($json['code']) {
+                return false;
+            }
+            return $json;
+        }
+        return false;
+    }
+
+    /**
+     * POST 请求
+     * @param string $url
+     * @param array $param
+     * @param boolean $post_file 是否文件上传
+     * @return string content
+     */
+    private function httpPost($url,$param,$post_file=false){
+        $oCurl = curl_init();
+        if(stripos($url,"https://")!==FALSE){
+            curl_setopt($oCurl, CURLOPT_SSL_VERIFYPEER, FALSE);
+            curl_setopt($oCurl, CURLOPT_SSL_VERIFYHOST, false);
+            curl_setopt($oCurl, CURLOPT_SSLVERSION, 1); //CURL_SSLVERSION_TLSv1
+        }
+        if (is_string($param) || $post_file) {
+            $strPOST = $param;
+        } else {
+            $aPOST = array();
+            foreach($param as $key=>$val){
+                $aPOST[] = $key."=".urlencode($val);
+            }
+            $strPOST =  join("&", $aPOST);
+        }
+        curl_setopt($oCurl, CURLOPT_URL, $url);
+        curl_setopt($oCurl, CURLOPT_RETURNTRANSFER, 1 );
+        curl_setopt($oCurl, CURLOPT_POST,true);
+        curl_setopt($oCurl, CURLOPT_POSTFIELDS,$strPOST);
+        $sContent = curl_exec($oCurl);
+        $aStatus = curl_getinfo($oCurl);
+        curl_close($oCurl);
+        if(intval($aStatus["http_code"])==200){
+            return $sContent;
+        }else{
+            return false;
+        }
     }
 }
