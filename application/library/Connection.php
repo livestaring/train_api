@@ -278,10 +278,14 @@ abstract class Connection
                 }
                 if ($config['debug']) {
                     $startTime = microtime(true);
+                    Log::record('[ DB ] CONNECT:[ UseTime:' . number_format(microtime(true) - $startTime, 6) . 's ] ' . $config['dsn'], 'sql');
+
                 }
                 $this->links[$linkNum] = new PDO($config['dsn'], $config['username'], $config['password'], $params);
+
             } catch (\PDOException $e) {
                 if ($autoConnection) {
+                    Log::record($e->getMessage(), 'error');
                     return $this->connect($autoConnection, $linkNum);
                 } else {
                     throw $e;
@@ -914,6 +918,12 @@ abstract class Connection
                 if (is_callable($callback)) {
                     call_user_func_array($callback, [$sql, $runtime, $explain]);
                 }
+            }
+        } else {
+            // 未注册监听则记录到日志中
+            Log::record('[ SQL ] ' . $sql . ' [ RunTime:' . $runtime . 's ]', 'sql');
+            if (!empty($explain)) {
+                Log::record('[ EXPLAIN : ' . var_export($explain, true) . ' ]', 'sql');
             }
         }
     }
