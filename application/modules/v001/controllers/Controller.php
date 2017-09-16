@@ -210,7 +210,7 @@ class Controller extends Yaf_Controller_Abstract
      * @param boolean $post_file 是否文件上传
      * @return string content
      */
-    private function httpPost($url,$param,$post_file=false){
+    public function httpPost($url,$param,$post_file=false){
         $oCurl = curl_init();
         if(stripos($url,"https://")!==FALSE){
             curl_setopt($oCurl, CURLOPT_SSL_VERIFYPEER, FALSE);
