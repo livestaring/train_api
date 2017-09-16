@@ -49,7 +49,7 @@ class LoginController extends Controller
         if($_POST){
             $content = $_POST;
             $validate = new Validate([
-                'phone' => 'require|number|length:11|exist:user_detail,phone',
+                'phone' => 'require|number|length:11',
                 'code' => 'require|number|length:4',
                 'firm' => 'require|number|length:6|exist:firm,code',
             ]);
