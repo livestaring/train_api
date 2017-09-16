@@ -12,6 +12,9 @@ Yaf_Loader::import(MODULES.'v001/models/LoginM.php');
 
 class LoginController extends Controller
 {
+    /**
+     * 验证码下发
+     */
     public function codeAction()
     {
         if($_POST){
@@ -44,6 +47,9 @@ class LoginController extends Controller
         $this->returnApi($data,$code,$content);
     }
 
+    /**
+     * 用户登录
+     */
 	public function signInAction()
     {
         if($_POST){
@@ -108,6 +114,9 @@ class LoginController extends Controller
         $this->returnApi($data,$code,$content);
 	}
 
+    /**
+     * 退出登录
+     */
 	public function signOutAction()
     {
         if($_POST){
