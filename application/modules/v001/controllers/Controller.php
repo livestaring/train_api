@@ -19,7 +19,7 @@ class Controller extends Yaf_Controller_Abstract
         $redis = Yaf_Registry::get('redis');
         $jsToken = json_decode($redis->get('User-'.$key),true);
         if($jsToken['token'] == $token) {
-            return $jsToken;
+            return $jsToken['data'];
         }else{
             return false;
         }
