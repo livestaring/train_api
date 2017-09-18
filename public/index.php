@@ -10,6 +10,8 @@ define('APP_PATH',  realpath(dirname(__FILE__) . '/../'));
 define('START_TIME', microtime(true));
 define('START_MEM', memory_get_usage());
 define('MODULES',  APP_PATH.'/application/modules/');
+define('EXTEND',  APP_PATH.'/application/extend/');
+define('PAGE',  20);
 
 
 /*
