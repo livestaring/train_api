@@ -1,0 +1,399 @@
+<?php
+/**
+ * Created by PhpStorm.
+ * User: Administrator
+ * Date: 2017-9-15
+ * Time: 15:09
+ */
+
+Yaf_Loader::import(MODULES.'v001/controllers/Controller.php');
+Yaf_Loader::import(MODULES.'v001/models/LiveM.php');
+
+class LiveController extends Controller
+{
+    /**
+     * 预播列表
+     */
+    public function priorListsAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'page' => 'require|number|egt:1',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'page.require' => '页码不能为空',
+                'page.number' => '页码类型错误',
+                'page.egt' => '起始页过小',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $page = $content['page'];
+                    $data = $live->priorListsAction($user['firm'],$page);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 直播列表
+     */
+    public function liveListsAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'page' => 'require|number|egt:1',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'page.require' => '页码不能为空',
+                'page.number' => '页码类型错误',
+                'page.egt' => '起始页过小',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $page = $content['page'];
+                    $data = $live->liveListsAction($user['firm'],$page);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 课程信息
+     */
+    public function detailedAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $data = $live->detailedAction($content['llid']);
+                    if($data['udid'] == $user['id']){
+                        $data['author'] = 1;
+                    }else{
+                        $data['author'] = 0;
+                    }
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 添加课程
+     */
+    public function addAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'name' => 'require|chsAlphaNum|min:2|max:16',
+                'date' => 'require|date',
+                'start_time' => 'require|dateFormat:H:i',
+                'end_time' => 'require|dateFormat:H:i',
+                'section' => 'require|chs',
+                'number' => 'require|number|between:1,200',
+                'volume' => 'require|number|between:0,1',
+                'introduction' => 'max:255',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'name.require' => '课程名称不能为空',
+                'name.chsAlphaNum' => '课程名称只能是汉字、字母和数字',
+                'name.min' => '课程名称不能小于2个字符',
+                'name.max' => '课程名称不能超过16个字符',
+                'date.require' => '课程日期不能为空',
+                'date.date' => '课程日期格式不正确',
+                'start_time.require' => '开始时间不能为空',
+                'start_time.dateFormat' => '开始时间格式不正确',
+                'end_time.require' => '结束时间不能为空',
+                'end_time.dateFormat' => '结束时间格式不正确',
+                'section.require' => '培训部门不能为空',
+                'section.chs' => '培训部门只能是汉字、字母和数字',
+                'number.require' => '培训人数不能为空',
+                'number.number' => '培训人数类型错误',
+                'number.between' => '培训人数不在范围内',
+                'volume.require' => '考卷类型不能为空',
+                'volume.number' => '考卷类型错误',
+                'volume.between' => '考卷类型错误不在范围内',
+                'introduction.max' => '培训内容不能超过255个字符',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $data = $live->addAction($content,$user['id']);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 修改课程
+     */
+    public function editAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $data = $live->editAction($content['llid'],$user['id']);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 修改提交
+     */
+    public function editPostAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+                'name' => 'require|chsAlphaNum|min:2|max:16',
+                'date' => 'require|date',
+                'start_time' => 'require|dateFormat:H:i',
+                'end_time' => 'require|dateFormat:H:i',
+                'section' => 'require|chs',
+                'number' => 'require|number|between:1,200',
+                'volume' => 'require|number|between:0,1',
+                'introduction' => 'max:255',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+                'name.require' => '课程名称不能为空',
+                'name.chsAlphaNum' => '课程名称只能是汉字、字母和数字',
+                'name.min' => '课程名称不能小于2个字符',
+                'name.max' => '课程名称不能超过16个字符',
+                'date.require' => '课程日期不能为空',
+                'date.date' => '课程日期格式不正确',
+                'start_time.require' => '开始时间不能为空',
+                'start_time.dateFormat' => '开始时间格式不正确',
+                'end_time.require' => '结束时间不能为空',
+                'end_time.dateFormat' => '结束时间格式不正确',
+                'section.require' => '培训部门不能为空',
+                'section.chs' => '培训部门只能是汉字、字母和数字',
+                'number.require' => '培训人数不能为空',
+                'number.number' => '培训人数类型错误',
+                'number.between' => '培训人数不在范围内',
+                'volume.require' => '考卷类型不能为空',
+                'volume.number' => '考卷类型错误',
+                'volume.between' => '考卷类型错误不在范围内',
+                'introduction.max' => '培训内容不能超过255个字符',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $data = $live->editPostAction($content,$user['id']);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 开始直播
+     */
+    public function launchAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+                'status' => 'require|number|between:1,2',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+                'status.require' => '房间操作类型不能为空',
+                'status.number' => '房间操作类型错误',
+                'status.between' => '房间操作类型不在范围内',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $data = $live->launchAction($content,$user['id']);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 进入直播
+     */
+    public function enterAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+                'channel' => 'require|alphaDash|exist:live_list,channel',
+                'status' => 'require|number|between:1,2',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+                'channel.require' => '房间ID不能为空',
+                'channel.alphaDash' => '房间ID类型错误',
+                'channel.exist' => '房间ID不存在',
+                'status.require' => '房间操作类型不能为空',
+                'status.number' => '房间操作类型错误',
+                'status.between' => '房间操作类型不在范围内',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $data = $live->enterAction($content);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+}
