@@ -9,6 +9,7 @@
 
 Yaf_Loader::import(MODULES.'v001/controllers/Controller.php');
 Yaf_Loader::import(MODULES.'v001/models/LoginM.php');
+Yaf_Loader::import(EXTEND.'/qmessage/Messages.php');
 
 class LoginController extends Controller
 {
@@ -79,6 +80,10 @@ class LoginController extends Controller
                 $data['data'] = $login->signInAction($content,$ip);
                 if(!empty($data['data'])){
                     $data['token'] = $this->tokenProduce($data['data']['phone'],$data);
+                    $message = new Messages();
+                    $message->account_import([(string)$data['data']['id'],$data['data']['nickname'],$data['data']['avatar']]);
+                    $data['tim'] = $message->usrsig($data['data']['id']);
+                    unset($data['data']['id']);
                 }
             }else{
                 $code = 400;
@@ -97,7 +102,12 @@ class LoginController extends Controller
                 $data['data'] = $login->signInAction($content,$ip);
                 if(!empty($data['data'])){
                     $data['token'] = $this->tokenProduce($data['data']['phone'],$data);
+                    $message = new Messages();
+                    $message->account_import([(string)$data['data']['id'],$data['data']['nickname'],$data['data']['avatar']]);
+                    $data['tim'] = $message->usrsig($data['data']['id']);
+                    unset($data['data']['id']);
                 }
+                unset($data['data']['id']);
             }elseif($vCode != $content['code']){
                 $code = 400;
                 $data['message'] = '验证码错误';
