@@ -7,9 +7,9 @@
  */
 
 
-Yaf_Loader::import(MODULES.'v001/controllers/Controller.php');
-Yaf_Loader::import(MODULES.'v001/models/LoginM.php');
-Yaf_Loader::import(EXTEND.'/qmessage/Messages.php');
+Yaf_Loader::import(MODULES_PATH.'V001/controllers/Controller.php');
+Yaf_Loader::import(MODULES_PATH.'V001/models/LoginM.php');
+Yaf_Loader::import(EXTEND_PATH.'/qmessage/Messages.php');
 
 class LoginController extends Controller
 {
@@ -73,6 +73,8 @@ class LoginController extends Controller
                 'firm.length' => '企业码长度错误',
                 'firm.exist' => '企业码不存在',
             ]);
+            /**
+             * 无法下发验证码。传到服务器后用这部分代码
             if ($validate->check($content)){
                 $code = 200;
                 $login = new LoginModel();
@@ -89,9 +91,7 @@ class LoginController extends Controller
                 $code = 400;
                 $data['message'] = $validate->getError();
             }
-            /**
-             * 无法下发验证码。传到服务器后用这部分代码
-             *
+             */
             $redis = Yaf_Registry::get('redis');
             $vCode = $redis->get('Code-'.$content['phone']);
             if ($validate->check($content) && $vCode == $content['code']){
@@ -107,7 +107,6 @@ class LoginController extends Controller
                     $data['tim'] = $message->usrsig($data['data']['id']);
                     unset($data['data']['id']);
                 }
-                unset($data['data']['id']);
             }elseif($vCode != $content['code']){
                 $code = 400;
                 $data['message'] = '验证码错误';
@@ -115,7 +114,7 @@ class LoginController extends Controller
                 $code = 400;
                 $data['message'] = $validate->getError();
             }
-             */
+
         }else{
             $code = 500;
             $data['message'] = '请求错误';
