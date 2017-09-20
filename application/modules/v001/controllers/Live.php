@@ -6,11 +6,91 @@
  * Time: 15:09
  */
 
-Yaf_Loader::import(MODULES.'v001/controllers/Controller.php');
-Yaf_Loader::import(MODULES.'v001/models/LiveM.php');
+Yaf_Loader::import(MODULES_PATH.'V001/controllers/Controller.php');
+Yaf_Loader::import(MODULES_PATH.'V001/models/LiveM.php');
 
 class LiveController extends Controller
 {
+    /**
+     * 首页列表
+     */
+    public function homeAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $priors = $live->priorListsAction($user['firm'],1,3);
+                    $data['prior'] = $priors['lists'];
+                    $lives = $live->liveListsAction($user['firm'],1,3);
+                    $data['live'] = $lives['lists'];
+                    $backs = $live->backListsAction($user['firm'],1,3);
+                    $data['back'] = $backs['lists'];
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 我的预播
+     */
+    public function myPriorAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'page' => 'require|number|egt:1',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'page.require' => '页码不能为空',
+                'page.number' => '页码类型错误',
+                'page.egt' => '起始页过小',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $page = $content['page'];
+                    $data = $live->myPriorAction($user,$page);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
     /**
      * 预播列表
      */
@@ -91,6 +171,45 @@ class LiveController extends Controller
         $this->returnApi($data,$code,$content);
     }
 
+    /**
+     * 回放列表
+     */
+    public function backListsAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'page' => 'require|number|egt:1',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'page.require' => '页码不能为空',
+                'page.number' => '页码类型错误',
+                'page.egt' => '起始页过小',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $page = $content['page'];
+                    $data = $live->backListsAction($user['firm'],$page);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
     /**
      * 课程信息
      */
@@ -359,7 +478,7 @@ class LiveController extends Controller
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
-                'channel' => 'require|alphaDash|exist:live_list,channel',
+                'channel' => 'require|alphaDash|min:15|max:16|exist:live_list,channel',
                 'status' => 'require|number|between:1,2',
             ]);
             $validate->message([
@@ -371,6 +490,8 @@ class LiveController extends Controller
                 'channel.require' => '房间ID不能为空',
                 'channel.alphaDash' => '房间ID类型错误',
                 'channel.exist' => '房间ID不存在',
+                'channel.min' => '房间ID最小长度为15个字符',
+                'channel.max' => '房间ID最大长度为16个字符',
                 'status.require' => '房间操作类型不能为空',
                 'status.number' => '房间操作类型错误',
                 'status.between' => '房间操作类型不在范围内',

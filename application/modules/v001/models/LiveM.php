@@ -6,33 +6,63 @@
  * Time: 16:13
  */
 
-Yaf_Loader::import(EXTEND.'/qlive/Lives.php');
-Yaf_Loader::import(EXTEND.'/qmessage/Messages.php');
+Yaf_Loader::import(EXTEND_PATH.'/qlive/Lives.php');
+Yaf_Loader::import(EXTEND_PATH.'/qmessage/Messages.php');
 
 class LiveModel
 {
-    public function priorListsAction($firm,$page)
+    public function myPriorAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('id as llid,name,section,date')
-                ->where(['firm'=>$firm,'status'=>1])
-                ->page($page,PAGE)
+            ->field('id as llid,name,section,date')
+            ->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>1])
+            ->page($page,$number)
+            ->order('id desc')
+            ->select();
+        $data['page'] = $page;
+        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>1])->count();
+        return $data;
+    }
+
+    public function priorListsAction($firm,$page,$number=PAGE_NUMBER)
+    {
+        $data['lists'] = Db::name('live_list')
+                ->field('ll.id as llid,ll.name,ll.section,ll.date,ll.start_time,ll.end_time,ll.enrol,ud.nickname,ud.avatar')->alias('ll')
+                ->join('users_detail ud','ll.udid = ud.id')
+                ->where(['ll.firm'=>$firm,'ll.status'=>1])
+                ->page($page,$number)
+                ->order('ll.id desc')
                 ->select();
         $data['page'] = $page;
         $data['count'] = Db::name('live_list')->where(['firm'=>$firm,'status'=>1])->count();
         return $data;
     }
 
-    public function liveListsAction($firm,$page)
+    public function liveListsAction($firm,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-            ->field('ll.id as llid,ll.name,ll.date,ll.start_time,ll.end_time,ll.click,ud.nickname,ud.avatar')->alias('ll')
-            ->join('users_detail ud','ll.udid = ud.id')
-            ->where(['ll.firm'=>$firm,'ll.status'=>2])
-            ->page($page,PAGE)
-            ->select();
+                ->field('ll.id as llid,ll.name,ll.section,ll.date,ll.start_time,ll.end_time,ll.click,ud.nickname,ud.avatar')->alias('ll')
+                ->join('users_detail ud','ll.udid = ud.id')
+                ->where(['ll.firm'=>$firm,'ll.status'=>2])
+                ->page($page,$number)
+                ->order('ll.id desc')
+                ->select();
         $data['page'] = $page;
-        $data['count'] = Db::name('live_list')->alias('ll')->where(['ll.firm'=>$firm,'ll.status'=>2])->count();
+        $data['count'] = Db::name('live_list')->where(['firm'=>$firm,'status'=>2])->count();
+        return $data;
+    }
+
+    public function backListsAction($firm,$page,$number=PAGE_NUMBER)
+    {
+        $data['lists'] = Db::name('live_list')
+                ->field('ll.id as llid,ll.name,ll.section,ll.date,ll.start_time,ll.end_time,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
+                ->join('users_detail ud','ll.udid = ud.id')
+                ->where(['ll.firm'=>$firm,'ll.status'=>5])
+                ->page($page,$number)
+                ->order('ll.id desc')
+                ->select();
+        $data['page'] = $page;
+        $data['count'] = Db::name('live_list')->where(['firm'=>$firm,'status'=>5])->count();
         return $data;
     }
 
