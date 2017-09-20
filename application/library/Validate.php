@@ -71,7 +71,7 @@ class Validate
         'lt'          => ':attribute必须小于 :rule',
         'eq'          => ':attribute必须等于 :rule',
         'unique'      => ':attribute已存在',
-        'exist'      => ':attribute不存在',
+        'exist'       => ':attribute不存在',
         'regex'       => ':attribute不符合指定规则',
         'method'      => '无效的请求类型',
         'fileSize'    => '上传文件大小不符',
