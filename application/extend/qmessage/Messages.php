@@ -5,7 +5,7 @@
  * Date: 17/02/27
  * Time: 09:35
  */
-Yaf_Loader::import(EXTEND.'/qmessage/Restapi.php');
+Yaf_Loader::import(EXTEND_PATH.'/qmessage/Restapi.php');
 
 Class Messages extends Restapi
 {

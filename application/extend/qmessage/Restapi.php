@@ -6,7 +6,7 @@
  * Time: 11:35
  */
 
-Yaf_Loader::import(EXTEND.'/qmessage/Restinterface.php');
+Yaf_Loader::import(EXTEND_PATH.'/qmessage/Restinterface.php');
 
 class Restapi extends Restinterface
 {
@@ -14,7 +14,7 @@ class Restapi extends Restinterface
 	protected $sdkappid = 1400023198;
 	protected $usersig = '';
 	protected $identifier = 'admin';
-    protected $private_pem_path = EXTEND.'qmessage/key/private_key';
+    protected $private_pem_path = EXTEND_PATH.'qmessage/key/private_key';
 
 	#开放IM https接口参数, 一般不需要修改
 	protected $http_type = 'https://';
@@ -54,16 +54,16 @@ class Restapi extends Restinterface
              */
             if(is_64bit()){
                 if(PATH_SEPARATOR==':'){
-                    $signature = EXTEND."qmessage/signature/linux-signature64";
+                    $signature = EXTEND_PATH."qmessage/signature/linux-signature64";
                 }else{
-                    $signature = EXTEND."qmessage\\signature\\windows-signature64.exe";
+                    $signature = EXTEND_PATH."qmessage\\signature\\windows-signature64.exe";
                 }
             }else{
                 if(PATH_SEPARATOR==':')
                 {
-                    $signature = EXTEND."qmessage/signature/linux-signature32";
+                    $signature = EXTEND_PATH."qmessage/signature/linux-signature32";
                 }else{
-                    $signature = EXTEND."qmessage\\signature\\windows-signature32.exe";
+                    $signature = EXTEND_PATH."qmessage\\signature\\windows-signature32.exe";
                 }
             }
             $ret = $this->generate_user_sig($identifier,180 * 86400, $this->private_pem_path, $signature);
