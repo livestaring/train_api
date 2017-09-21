@@ -3,77 +3,52 @@
 error_reporting(E_ALL ^E_NOTICE);
 date_default_timezone_set('Asia/Chongqing');
 
-define('CUR_DATE',      date('Y-m-d'));
+define('CUR_DATE',      date('Y-m/d'));
 define('CUR_DATETIME',  date('Y-m-d H:i:s'));
 define('CUR_TIMESTAMP', time());
-
 define('ENV', strtoupper(ini_get('yaf.environ')));
 
 switch(ENV) {
     case 'DEV':
         ini_set('display_errors', 'on');
-
-        $SERVER_DOMAIN = 'http://dev.yof.com';
-        $STATIC_DOMAIN = 'http://devStatic.yof.com';
-        $IMG_DOMAIN    = 'http://devImg.yof.com';
     break;
     case 'PRODUCT':
-        $logFile = APP_PATH.'/log/php/'.CUR_DATE.'.log';
+        $logFile = APP_PATH.'/runtime/'.CUR_DATE.'php.log';
 
         ini_set('display_errors', 'off');
         ini_set('log_errors', 'on');
         ini_set('error_log', $logFile);
-
-        $SERVER_DOMAIN = 'http://yof.mylinuxer.com';
-        $STATIC_DOMAIN = 'http://static.yof.com';
-        $IMG_DOMAIN    = 'http://img.yof.com';
     break;
 }
 
 // 以下为需要 define 的常量
-define('TB_PK',        'id');  // 表的主键, 用于 SelectByID 等
-define('TB_PREFIX',    'lt_'); // 表前缀
-define('APP_NAME',     'LiveTrain'); // APP 名称
 define('LIB_PATH',     APP_PATH.'/application/library');
-define('MODEL_PATH',   APP_PATH.'/application/model');
-define('FUNC_PATH',    APP_PATH.'/application/function');
-
-// API KEY for api sign
-define('API_KEY', 'THIS_is_OUR_API_keY');
+define('START_TIME', microtime(true));
+define('START_MEM', memory_get_usage());
+define('MODULES_PATH',  APP_PATH.'/application/modules/');
+define('EXTEND_PATH',  APP_PATH.'/application/extend/');
+define('PAGE_NUMBER',  20);
 
 // PHP log file
 define('LOG_FILE', $logFile);
 
-// domains for server, static, img
-define('SERVER_DOMAIN', $SERVER_DOMAIN);
-define('STATIC_DOMAIN', $STATIC_DOMAIN);
-define('IMG_DOMAIN',    $IMG_DOMAIN);
-
-/*
- * DEV 下我们使用自定义输出错误, 这样能更好的 debug
- * PRODUCT 下则报 500, 记录错误至指定日志
- * 注: 由于这些不能输出至 html, 使用了比较恶心的处理方式. 
- *     若有更好办法, 请告知, 谢谢!
- */
 function yofErrorHandler($errno, $errstr, $errfile, $errline, $sql = ''){
     if(ENV != 'DEV'){
         file_put_contents(LOG_FILE, CUR_DATETIME.' '.$errno.PHP_EOL,   FILE_APPEND);
         file_put_contents(LOG_FILE, CUR_DATETIME.' '.$errstr.PHP_EOL,  FILE_APPEND);
         file_put_contents(LOG_FILE, CUR_DATETIME.' '.$errfile.PHP_EOL, FILE_APPEND);
         file_put_contents(LOG_FILE, CUR_DATETIME.' '.$errline.PHP_EOL, FILE_APPEND);
-        
+        /**
+         *
         header('HTTP/1.1 500 Internal Server Error');
         $result = [
-            'data' => ['message'=>'不...不要...不要这样!!!你会把我玩坏的::>_<::'],
-            'code' => 666,
-            'time' => $_SERVER['REQUEST_TIME'],
-            'content'  => $_REQUEST,
+        'data' => ['message'=>'不...不要...不要这样!!!你会把我玩坏的::>_<::'],
+        'code' => 666,
+        'time' => $_SERVER['REQUEST_TIME'],
+        'content'  => $_REQUEST,
         ];
-        $html = '<html>
-                    <head><title>500 Internal Server Error</title></head>
-                    <body bgcolor="white">'.json_encode($result).'</body>
-                </html>';
-        die($html);
+        die(json_encode($result));
+         */
     }else{
         $error = '<link href="/css/bootstrap.min.css" rel="stylesheet">
             <link href="/css/bootstrap-responsive.min.css" rel="stylesheet">
