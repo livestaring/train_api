@@ -41,7 +41,7 @@ class Controller extends Yaf_Controller_Abstract
             'content'  => $content,
         ];
         Log::write(json_encode($result),'info');
-        echo json_encode($result);
+        echo json_encode($result);die;
     }
 
     /**
