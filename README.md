@@ -116,8 +116,6 @@
 
 > 3: 配置网站域名, 图片域名, 静态文件域名等, 避免硬编码
 
->> 请打开 init.php, 根据 dev, test, product 自行对 $SERVER_DOMAIN, $STATIC_DOMAIN, $IMG_DOMAIN 根据情况设置
-
 
 <H3>目录结构</H3>
 
@@ -149,19 +147,7 @@
 
 > ENV => 运行环境
 
-> TB_PK => 表主键, 默认为 id
-
-> TB_PREFIX => 表前缀
-
-> APP_NAME => APP 名称
-
 > LIB_PATH => 类目录, 即 APP_PATH.'/application/library'
-
-> CORE_PATH => 核心类目录, 即 APP_PATH.'/application/library/core'
-
-> MODEL_PATH => 模型目录, 即 APP_PATH.'/application/model'
-
-> FUNC_PATH => 函数目录, 即 APP_PATH.'/application/function'
 
 > ADMIN_PATH => Admin 模块目录, APP_PATH.'/application/modules/Admin'
 
