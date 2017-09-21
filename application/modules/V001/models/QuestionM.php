@@ -49,6 +49,7 @@ class QuestionModel
     public function answerAction($content,$user)
     {
         $result = json_decode($content['result'],true);
+        $correct=0;
         foreach ($result as $k=>$v){
             $question = Db::name('question')->field('id ,option')->where(['id'=>$v['qid']])->find();
             $data[$k]['qid'] = $question['id'];
@@ -57,9 +58,18 @@ class QuestionModel
             $data[$k]['channel'] = $content['channel'];
             $data[$k]['q_option'] = $question['option'];
             $data[$k]['y_option'] = $v['option'];
+            if($question['option'] == $v['option']){
+                $correct++;
+            }
         }
+        $ranking['udid'] = $user['id'];
+        $ranking['firm'] = $user['firm'];
+        $ranking['channel'] = $content['channel'];
+        $ranking['total'] = count($result);
+        $ranking['correct'] = $correct;
         if(!empty($data)){
             Db::name('answer')->insertAll($data);
+            Db::name('ranking')->insert($ranking);
         }
         return '试卷提交成功';
     }
@@ -73,18 +83,17 @@ class QuestionModel
         return $answer;
     }
 
-    public function rankingAction($content,$user,$number=PAGE_NUMBER)
+    public function rankingAction($content,$firm,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('ranking')
-            ->field('r.total,r.correct,ud.nickname,ud.avatar')->alias('r')
+            ->field('r.total,r.correct,ud.nickname,ud.section,ud.avatar')->alias('r')
             ->join('users_detail ud','r.udid = ud.id')
-            ->join('live_list ll','ll.firm = r.firm and ll.channel = r.channel')
-            ->where(['r.udid'=>$user['id'],'r.firm'=>$user['firm'],'r.channel'=>$content['channel']])
+            ->where(['r.firm'=>$firm,'r.channel'=>$content['channel']])
             ->page($content['page'],$number)
-            ->order('r.id desc')
+            ->order('r.id desc,r.correct desc')
             ->select();
         $data['page'] = $content['page'];
-        $data['count'] = Db::name('ranking')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'channel'=>$content['channel']])->count();
+        $data['count'] = Db::name('ranking')->where(['firm'=>$firm,'channel'=>$content['channel']])->count();
         return $data;
     }
 }
