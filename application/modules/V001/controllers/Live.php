@@ -339,7 +339,7 @@ class LiveController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $live = new LiveModel();
-                    $data = $live->editAction($content['llid'],$user['id']);
+                    $data = $live->editAction($content['llid'],$user);
                     $code = 200;
                 }else{
                     $code = 300;
