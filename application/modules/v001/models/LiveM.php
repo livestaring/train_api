@@ -69,17 +69,20 @@ class LiveModel
     public function detailedAction($llid)
     {
         return Db::name('live_list')
-            ->field('ll.id as llid,ll.udid,ll.name,ll.date,ll.start_time,ll.introduction,ll.section,ll.number,ll.volume,ll.status,ll.channel,ud.nickname,ud.avatar')->alias('ll')
+            ->field('ll.id as llid,ll.udid,ll.name,ll.date,ll.start_time,ll.end_time,ll.introduction,ll.section,ll.number,ll.volume,ll.status,ll.channel,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->where(['ll.id'=>$llid,'ll.status'=>['neq',0]])
             ->find();
     }
 
-    public function addAction($data,$udid)
+    public function addAction($data,$user)
     {
-        $data['udid']=$udid;
+        unset($data['token']);
+        $data['udid']=$user['id'];
+        $data['firm']=$user['firm'];
+        $data['status']=1;
         Db::name('live_list')->insert($data);
-        return '课程创建成功';
+        return $msg['message'] = '课程创建成功';
     }
 
     public function editAction($llid,$udid)
@@ -98,7 +101,7 @@ class LiveModel
         Db::name('live_list')
             ->where(['id'=>$llid,'udid'=>$udid,'status'=>['neq',0]])
             ->update($data);
-        return '课程修改成功';
+        return $msg['message'] = '课程修改成功';
     }
 
     public function launchAction($data,$udid)
