@@ -279,7 +279,7 @@ class QuestionController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $question = new QuestionModel();
-                    $data = $question->rankingAction($content,$user);
+                    $data = $question->rankingAction($content,$user['firm']);
                     $code = 200;
                 }else{
                     $code = 300;
