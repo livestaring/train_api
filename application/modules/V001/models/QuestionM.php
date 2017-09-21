@@ -35,11 +35,11 @@ class QuestionModel
     public function listsAction($content,$user)
     {
         $data['lists'] = Db::name('question')
-                ->field('id as qid,topic,option_a,option_b,option_c')
-                ->where(['firm'=>$user['firm'],'channel'=>$content['channel'],'status'=>1])
-                ->page($content['page'],1)
-                ->order('id desc')
-                ->select();
+            ->field('id as qid,topic,option_a,option_b,option_c')
+            ->where(['firm'=>$user['firm'],'channel'=>$content['channel'],'status'=>1])
+            ->page($content['page'],1)
+            ->order('id desc')
+            ->select();
         $data['page'] = $content['page'];
         $data['count'] = Db::name('question')->where(['firm'=>$user['firm'],'channel'=>$content['channel'],'status'=>1])->count();
         $data['answer'] = Db::name('answer')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'channel'=>$content['channel']])->count();
@@ -67,9 +67,24 @@ class QuestionModel
     public function resultsAction($content,$user)
     {
         $answer = Db::name('answer')
-                    ->field('q_option,y_option')
-                    ->where(['udid'=>$user['id'],'firm'=>$user['firm'],'channel'=>$content['channel']])
-                    ->select();
+            ->field('q_option,y_option')
+            ->where(['udid'=>$user['id'],'firm'=>$user['firm'],'channel'=>$content['channel']])
+            ->select();
         return $answer;
+    }
+
+    public function rankingAction($content,$user,$number=PAGE_NUMBER)
+    {
+        $data['lists'] = Db::name('ranking')
+            ->field('r.total,r.correct,ud.nickname,ud.avatar')->alias('r')
+            ->join('users_detail ud','r.udid = ud.id')
+            ->join('live_list ll','ll.firm = r.firm and ll.channel = r.channel')
+            ->where(['r.udid'=>$user['id'],'r.firm'=>$user['firm'],'r.channel'=>$content['channel']])
+            ->page($content['page'],$number)
+            ->order('r.id desc')
+            ->select();
+        $data['page'] = $content['page'];
+        $data['count'] = Db::name('ranking')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'channel'=>$content['channel']])->count();
+        return $data;
     }
 }
