@@ -73,25 +73,6 @@ class LoginController extends Controller
                 'firm.length' => '企业码长度错误',
                 'firm.exist' => '企业码不存在',
             ]);
-            /**
-             * 无法下发验证码。传到服务器后用这部分代码
-            if ($validate->check($content)){
-                $code = 200;
-                $login = new LoginModel();
-                $ip = $this->ip(1,true);
-                $data['data'] = $login->signInAction($content,$ip);
-                if(!empty($data['data'])){
-                    $data['token'] = $this->tokenProduce($data['data']['phone'],$data);
-                    $message = new Messages();
-                    $message->account_import([(string)$data['data']['id'],$data['data']['nickname'],$data['data']['avatar']]);
-                    $data['tim'] = $message->usrsig($data['data']['id']);
-                    unset($data['data']['id']);
-                }
-            }else{
-                $code = 400;
-                $data['message'] = $validate->getError();
-            }
-             */
             $redis = Yaf_Registry::get('redis');
             $vCode = $redis->get('Code-'.$content['phone']);
             if ($validate->check($content) && $vCode == $content['code']){
@@ -105,8 +86,10 @@ class LoginController extends Controller
                     $message = new Messages();
                     $message->account_import([(string)$data['data']['id'],$data['data']['nickname'],$data['data']['avatar']]);
                     $data['tim'] = $message->usrsig($data['data']['id']);
+                    $data['udid'] = $data['data']['id'];
                     unset($data['data']['id']);
                 }
+
             }elseif($vCode != $content['code']){
                 $code = 400;
                 $data['message'] = '验证码错误';
@@ -114,7 +97,6 @@ class LoginController extends Controller
                 $code = 400;
                 $data['message'] = $validate->getError();
             }
-
         }else{
             $code = 500;
             $data['message'] = '请求错误';
