@@ -46,7 +46,7 @@ abstract class Connection
     // 监听回调
     protected static $event = [];
     // 使用Builder类
-    protected $builder;
+    protected $builder = 'Builder';
     // 数据库连接参数配置
     protected $config = [
         // 数据库类型
