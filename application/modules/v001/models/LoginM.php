@@ -18,11 +18,13 @@ class LoginModel
             $user['phone'] = $data['phone'];
             $user['nickname'] = '新用户'.mb_substr($data['phone'],7,4);
             $user['firm'] = $data['firm'];
+            $user['sex'] = 0;
             $user['status'] = 10;
             $user['createip'] = $ip;
             $user['lastip'] = $ip;
-            Db::name('users_detail')->insert($user);
+            $udid = Db::name('users_detail')->insertGetId($user);
 
+            $database['id'] = $udid;
             $database['phone'] = $user['phone'];
             $database['avatar'] ='';
             $database['nickname'] =$user['nickname'];
