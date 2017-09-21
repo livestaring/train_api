@@ -266,10 +266,10 @@ class LiveController extends Controller
                 'token' => 'require',
                 'name' => 'require|chsAlphaNum|min:2|max:16',
                 'date' => 'require|date',
-                'start_time' => 'require|dateFormat:H:i',
-                'end_time' => 'require|dateFormat:H:i',
+                'start_time' => 'require|dateFormat:H:i:00',
+                'end_time' => 'require|dateFormat:H:i:00',
                 'section' => 'require|chs',
-                'number' => 'require|number|between:1,200',
+                'number' => 'require|number|between:1,1000',
                 'volume' => 'require|number|between:0,1',
                 'introduction' => 'max:255',
             ]);
@@ -299,7 +299,7 @@ class LiveController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $live = new LiveModel();
-                    $data = $live->addAction($content,$user['id']);
+                    $data = $live->addAction($content,$user);
                     $code = 200;
                 }else{
                     $code = 300;
@@ -369,8 +369,8 @@ class LiveController extends Controller
                 'llid' => 'require|number|egt:1|exist:live_list,id',
                 'name' => 'require|chsAlphaNum|min:2|max:16',
                 'date' => 'require|date',
-                'start_time' => 'require|dateFormat:H:i',
-                'end_time' => 'require|dateFormat:H:i',
+                'start_time' => 'require|dateFormat:H:i:00',
+                'end_time' => 'require|dateFormat:H:i:00',
                 'section' => 'require|chs',
                 'number' => 'require|number|between:1,200',
                 'volume' => 'require|number|between:0,1',
