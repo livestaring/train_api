@@ -54,7 +54,7 @@ class QuestionModel
             $data[$k]['qid'] = $question['id'];
             $data[$k]['udid'] = $user['id'];
             $data[$k]['firm'] = $user['firm'];
-            $data[$k]['channel'] = $user['channel'];
+            $data[$k]['channel'] = $content['channel'];
             $data[$k]['q_option'] = $question['option'];
             $data[$k]['y_option'] = $v['option'];
         }
@@ -62,5 +62,29 @@ class QuestionModel
             Db::name('answer')->insertAll($data);
         }
         return '试卷提交成功';
+    }
+
+    public function resultsAction($content,$user)
+    {
+        $answer = Db::name('answer')
+                    ->field('q_option,y_option')
+                    ->where(['udid'=>$user['id'],'firm'=>$user['firm'],'channel'=>$content['channel']])
+                    ->select();
+        return $answer;
+    }
+
+    public function rankingAction($content,$user,$number=PAGE_NUMBER)
+    {
+        $data['lists'] = Db::name('ranking')
+            ->field('r.total,r.correct,ud.nickname,ud.avatar')->alias('r')
+            ->join('users_detail ud','r.udid = ud.id')
+            ->join('live_list ll','ll.firm = r.firm and ll.channel = r.channel')
+            ->where(['r.udid'=>$user['id'],'r.firm'=>$user['firm'],'r.channel'=>$content['channel']])
+            ->page($content['page'],$number)
+            ->order('r.id desc')
+            ->select();
+        $data['page'] = $content['page'];
+        $data['count'] = Db::name('ranking')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'channel'=>$content['channel']])->count();
+        return $data;
     }
 }

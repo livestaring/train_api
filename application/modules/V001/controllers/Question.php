@@ -191,14 +191,95 @@ class QuestionController extends Controller
                 'channel.alphaDash' => '房间ID只能是字母、数字和下划线_及破折号-',
                 'channel.min' => '房间ID最小长度为15个字符',
                 'channel.max' => '房间ID最大长度为16个字符',
-                'qid.require' => '题目ID不能为空',
-                'option.require' => '选项不能为空',
+                'result.require' => '答题结果不能为空',
             ]);
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);
                 if($user){
                     $question = new QuestionModel();
                     $data = $question->answerAction($content,$user);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+    /**
+     * 答题成绩
+     */
+    public function resultsAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'channel' => 'require|alphaDash|min:15|max:16',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'channel.require' => '房间ID不能为空',
+                'channel.alphaDash' => '房间ID只能是字母、数字和下划线_及破折号-',
+                'channel.min' => '房间ID最小长度为15个字符',
+                'channel.max' => '房间ID最大长度为16个字符',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $question = new QuestionModel();
+                    $data = $question->resultsAction($content,$user);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+    /**
+     * 答题排名
+     */
+    public function rankingAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'channel' => 'require|alphaDash|min:15|max:16',
+                'page' => 'require|number|egt:1',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'channel.require' => '房间ID不能为空',
+                'channel.alphaDash' => '房间ID只能是字母、数字和下划线_及破折号-',
+                'channel.min' => '房间ID最小长度为15个字符',
+                'channel.max' => '房间ID最大长度为16个字符',
+                'page.require' => '页码不能为空',
+                'page.number' => '页码类型错误',
+                'page.egt' => '起始页过小',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $question = new QuestionModel();
+                    $data = $question->rankingAction($content,$user);
                     $code = 200;
                 }else{
                     $code = 300;
