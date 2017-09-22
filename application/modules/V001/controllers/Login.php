@@ -139,4 +139,58 @@ class LoginController extends Controller
         }
         $this->returnApi($data,$code,$content);
 	}
+
+    /**
+     * 修改资料
+     */
+    public function editAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'nickname' => 'require|chsDash|min:1|max:16',
+                'section' => 'require|chsAlphaNum|min:1|max:16',
+                'duties' => 'require|chsAlphaNum|min:1|max:16',
+                'sex' => 'require|number|between:0,2',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'nickname.require' => '昵称不能为空',
+                'nickname.chsDash' => '昵称只能是汉字、字母、数字和下划线_及破折号-',
+                'nickname.min' => '昵称不能小于2个字符',
+                'nickname.max' => '昵称不能大于16个字符',
+                'section.require' => '部门不能为空',
+                'section.chsAlphaNum' => '部门只能是汉字、字母和数字',
+                'section.min' => '部门不能小于2个字符',
+                'section.max' => '部门不能大于16个字符',
+                'duties.require' => '职务不能为空',
+                'duties.chsAlphaNum' => '职务只能是汉字、字母和数字',
+                'duties.min' => '职务不能小于2个字符',
+                'duties.max' => '职务不能大于16个字符',
+                'sex.require' => '性别不能为空',
+                'sex.number' => '性别错误',
+                'sex.min' => '性别不在范围内',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $code = 200;
+                    $login = new LoginModel();
+                    $data = $login->editAction($content,$user);
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
 }

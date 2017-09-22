@@ -37,4 +37,12 @@ class LoginModel
         }
         return $database;
     }
+
+    public function editAction($data,$user)
+    {
+        unset($data['token']);
+        Db::name('users_detail')->where('id',$user['id'])->update($data);
+        $msg['message'] = '资料修改成功';
+        return $msg;
+    }
 }
