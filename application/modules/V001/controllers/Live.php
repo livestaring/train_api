@@ -28,11 +28,11 @@ class LiveController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $live = new LiveModel();
-                    $priors = $live->priorListsAction($user['firm'],1,3);
+                    $priors = $live->priorListsAction($user,1,3);
                     $data['prior'] = $priors['lists'];
-                    $lives = $live->liveListsAction($user['firm'],1,3);
+                    $lives = $live->liveListsAction($user,1,3);
                     $data['live'] = $lives['lists'];
-                    $backs = $live->backListsAction($user['firm'],1,3);
+                    $backs = $live->backListsAction($user,1,3);
                     $data['back'] = $backs['lists'];
                     $code = 200;
                 }else{
@@ -113,7 +113,7 @@ class LiveController extends Controller
                 if($user){
                     $live = new LiveModel();
                     $page = $content['page'];
-                    $data = $live->priorListsAction($user['firm'],$page);
+                    $data = $live->priorListsAction($user,$page);
                     $code = 200;
                 }else{
                     $code = 300;
@@ -153,7 +153,7 @@ class LiveController extends Controller
                 if($user){
                     $live = new LiveModel();
                     $page = $content['page'];
-                    $data = $live->liveListsAction($user['firm'],$page);
+                    $data = $live->liveListsAction($user,$page);
                     $code = 200;
                 }else{
                     $code = 300;
@@ -193,7 +193,7 @@ class LiveController extends Controller
                 if($user){
                     $live = new LiveModel();
                     $page = $content['page'];
-                    $data = $live->backListsAction($user['firm'],$page);
+                    $data = $live->backListsAction($user,$page);
                     $code = 200;
                 }else{
                     $code = 300;
@@ -266,8 +266,8 @@ class LiveController extends Controller
                 'token' => 'require',
                 'name' => 'require|chsAlphaNum|min:2|max:16',
                 'date' => 'require|date',
-                'start_time' => 'require|dateFormat:H:i:00',
-                'end_time' => 'require|dateFormat:H:i:00',
+                'start_time' => 'require|dateFormat:H:i:s',
+                'end_time' => 'require|dateFormat:H:i:s',
                 'section' => 'require|chs',
                 'number' => 'require|number|between:1,1000',
                 'volume' => 'require|number|between:0,1',
@@ -369,8 +369,8 @@ class LiveController extends Controller
                 'llid' => 'require|number|egt:1|exist:live_list,id',
                 'name' => 'require|chsAlphaNum|min:2|max:16',
                 'date' => 'require|date',
-                'start_time' => 'require|dateFormat:H:i:00',
-                'end_time' => 'require|dateFormat:H:i:00',
+                'start_time' => 'require|dateFormat:H:i:s',
+                'end_time' => 'require|dateFormat:H:i:s',
                 'section' => 'require|chs',
                 'number' => 'require|number|between:1,200',
                 'volume' => 'require|number|between:0,1',
@@ -501,6 +501,46 @@ class LiveController extends Controller
                 if($user){
                     $live = new LiveModel();
                     $data = $live->enterAction($content);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 报名预播
+     */
+    public function enrollAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $data = $live->enrollAction($content,$user);
                     $code = 200;
                 }else{
                     $code = 300;
