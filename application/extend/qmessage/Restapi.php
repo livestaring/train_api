@@ -11,7 +11,7 @@ Yaf_Loader::import(EXTEND_PATH.'/qmessage/Restinterface.php');
 class Restapi extends Restinterface
 {
 	#app基本信息
-	protected $sdkappid = 1400023198;
+	protected $sdkappid = 1400043256;
 	protected $usersig = '';
 	protected $identifier = 'admin';
     protected $private_pem_path = EXTEND_PATH.'qmessage/key/private_key';
