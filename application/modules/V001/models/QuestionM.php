@@ -96,4 +96,17 @@ class QuestionModel
         $data['count'] = Db::name('ranking')->where(['firm'=>$firm,'channel'=>$content['channel']])->count();
         return $data;
     }
+
+    public function excellentAction($firm,$number=PAGE_NUMBER)
+    {
+        $data['top'] = Db::name('ranking')
+            ->field('sum(r.total) as total,sum(r.correct) as correct,ud.nickname,ud.section,ud.avatar')->alias('r')
+            ->join('users_detail ud','r.udid = ud.id')
+            ->where(['r.firm'=>$firm])
+            ->group('r.udid')
+            ->page(1,$number)
+            ->order('correct desc , total desc')
+            ->select();
+        return $data;
+    }
 }

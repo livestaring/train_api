@@ -296,4 +296,39 @@ class QuestionController extends Controller
         }
         $this->returnApi($data,$code,$content);
     }
+
+    /**
+     * 优秀学员
+     */
+    public function excellentAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $question = new QuestionModel();
+                    $data = $question->excellentAction($user['firm']);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
 }
