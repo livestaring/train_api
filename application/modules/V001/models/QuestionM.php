@@ -62,13 +62,13 @@ class QuestionModel
                 $correct++;
             }
         }
-        $ranking['udid'] = $user['id'];
-        $ranking['firm'] = $user['firm'];
-        $ranking['channel'] = $content['channel'];
-        $ranking['total'] = count($result);
-        $ranking['correct'] = $correct;
         if(!empty($data)){
             Db::name('answer')->insertAll($data);
+            $ranking['udid'] = $user['id'];
+            $ranking['firm'] = $user['firm'];
+            $ranking['channel'] = $content['channel'];
+            $ranking['total'] = count($result);
+            $ranking['correct'] = $correct;
             Db::name('ranking')->insert($ranking);
         }
         return '试卷提交成功';
