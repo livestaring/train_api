@@ -34,6 +34,7 @@ class Controller extends Yaf_Controller_Abstract
         header('Access-Control-Allow-Methods: POST');
         header('Access-Control-Max-Age: 600');
         unset($content['s']);
+        $content['token'] = '你是不是傻？';
         $result = [
             'data' => $data,
             'code' => $code,
