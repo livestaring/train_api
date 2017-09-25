@@ -11,7 +11,7 @@ Yaf_Loader::import(EXTEND_PATH.'/alipay/AlipayTradeAppPayRequest.php');
 class AopClient extends AopEncrypt
 {
 	//应用ID
-	public $appId = "2017031306193497";
+	public $appId = "2017091408719697";
 	
 	//私钥文件路径
 	public $rsaPrivateKeyFilePath;
