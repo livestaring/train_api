@@ -20,7 +20,7 @@ class QuestionController extends Controller
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
-                'channel' => 'require|alphaDash|min:15|max:16',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
                 'topic' => 'require|min:4|max:64',
                 'option_a' => 'require|min:2|max:32',
                 'option_b' => 'require|min:2|max:32',
@@ -29,10 +29,10 @@ class QuestionController extends Controller
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
-                'channel.require' => '房间ID不能为空',
-                'channel.alphaDash' => '房间ID只能是字母、数字和下划线_及破折号-',
-                'channel.min' => '房间ID最小长度为15个字符',
-                'channel.max' => '房间ID最大长度为16个字符',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
                 'topic.require' => '题目内容不可为空',
                 'topic.min' => '题目内容最小长度为4个字符',
                 'topic.max' => '题目内容最大长度为64个字符',
@@ -79,7 +79,7 @@ class QuestionController extends Controller
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
-                'channel' => 'require|alphaDash|min:15|max:16',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
                 'topic' => 'require|min:4|max:64',
                 'option_a' => 'require|min:2|max:32',
                 'option_b' => 'require|min:2|max:32',
@@ -88,10 +88,10 @@ class QuestionController extends Controller
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
-                'channel.require' => '房间ID不能为空',
-                'channel.alphaDash' => '房间ID只能是字母、数字和下划线_及破折号-',
-                'channel.min' => '房间ID最小长度为15个字符',
-                'channel.max' => '房间ID最大长度为16个字符',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
                 'topic.require' => '题目内容不可为空',
                 'topic.min' => '题目内容最小长度为4个字符',
                 'topic.max' => '题目内容最大长度为64个字符',
@@ -139,15 +139,15 @@ class QuestionController extends Controller
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
-                'channel' => 'require|alphaDash|min:15|max:16',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
                 'page' => 'require|number|egt:1',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
-                'channel.require' => '房间ID不能为空',
-                'channel.alphaDash' => '房间ID只能是字母、数字和下划线_及破折号-',
-                'channel.min' => '房间ID最小长度为15个字符',
-                'channel.max' => '房间ID最大长度为16个字符',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
                 'page.require' => '页码不能为空',
                 'page.number' => '页码类型错误',
                 'page.egt' => '起始页过小',
@@ -182,15 +182,15 @@ class QuestionController extends Controller
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
-                'channel' => 'require|alphaDash|min:15|max:16',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
                 'result' => 'require',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
-                'channel.require' => '房间ID不能为空',
-                'channel.alphaDash' => '房间ID只能是字母、数字和下划线_及破折号-',
-                'channel.min' => '房间ID最小长度为15个字符',
-                'channel.max' => '房间ID最大长度为16个字符',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
                 'result.require' => '答题结果不能为空',
             ]);
             if ($validate->check($content)) {
@@ -223,14 +223,14 @@ class QuestionController extends Controller
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
-                'channel' => 'require|alphaDash|min:15|max:16',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
-                'channel.require' => '房间ID不能为空',
-                'channel.alphaDash' => '房间ID只能是字母、数字和下划线_及破折号-',
-                'channel.min' => '房间ID最小长度为15个字符',
-                'channel.max' => '房间ID最大长度为16个字符',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
             ]);
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);
@@ -262,15 +262,15 @@ class QuestionController extends Controller
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
-                'channel' => 'require|alphaDash|min:15|max:16',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
                 'page' => 'require|number|egt:1',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
-                'channel.require' => '房间ID不能为空',
-                'channel.alphaDash' => '房间ID只能是字母、数字和下划线_及破折号-',
-                'channel.min' => '房间ID最小长度为15个字符',
-                'channel.max' => '房间ID最大长度为16个字符',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
                 'page.require' => '页码不能为空',
                 'page.number' => '页码类型错误',
                 'page.egt' => '起始页过小',

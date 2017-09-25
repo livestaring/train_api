@@ -10,25 +10,35 @@ class QuestionModel
 {
     public function addAction($content,$user)
     {
-        unset($content['token']);
-        $content['udid']=$user['id'];
-        $content['firm']=$user['firm'];
-        $content['status']=0;
-        Db::name('question')->insert($content);
+        $data['udid']=$user['id'];
+        $data['firm']=$user['firm'];
+        $data['llid']=$content['llid'];
+        $data['topic']=$content['topic'];
+        $data['option_a']=$content['option_a'];
+        $data['option_b']=$content['option_b'];
+        $data['option_c']=$content['option_c'];
+        $data['option']=$content['option'];
+        $data['status']=0;
+        Db::name('question')->insert($data);
         $data['message'] = '试题添加成功';
-        $data['count'] = Db::name('question')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'channel'=>$content['channel'],'status'=>0])->count();
+        $data['count'] = Db::name('question')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$content['llid'],'status'=>0])->count();
         return $data;
     }
 
     public function addPostAction($content,$user)
     {
-        unset($content['token']);
-        $content['udid']=$user['id'];
-        $content['firm']=$user['firm'];
-        $content['status']=0;
-        Db::name('question')->insert($content);
+        $data['udid']=$user['id'];
+        $data['firm']=$user['firm'];
+        $data['llid']=$content['llid'];
+        $data['topic']=$content['topic'];
+        $data['option_a']=$content['option_a'];
+        $data['option_b']=$content['option_b'];
+        $data['option_c']=$content['option_c'];
+        $data['option']=$content['option'];
+        $data['status']=0;
+        Db::name('question')->insert($data);
         $data['message'] = '试题添加成功并已启用';
-        Db::name('question')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'channel'=>$content['channel'],'status'=>0])->update(['status'=>1]);
+        Db::name('question')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$content['llid'],'status'=>0])->update(['status'=>1]);
         return $data;
     }
 
@@ -36,13 +46,13 @@ class QuestionModel
     {
         $data['lists'] = Db::name('question')
             ->field('id as qid,topic,option_a,option_b,option_c')
-            ->where(['firm'=>$user['firm'],'channel'=>$content['channel'],'status'=>1])
+            ->where(['firm'=>$user['firm'],'llid'=>$content['llid'],'status'=>1])
             ->page($content['page'],1)
             ->order('id desc')
             ->select();
         $data['page'] = $content['page'];
-        $data['count'] = Db::name('question')->where(['firm'=>$user['firm'],'channel'=>$content['channel'],'status'=>1])->count();
-        $data['answer'] = Db::name('answer')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'channel'=>$content['channel']])->count();
+        $data['count'] = Db::name('question')->where(['firm'=>$user['firm'],'llid'=>$content['llid'],'status'=>1])->count();
+        $data['answer'] = Db::name('answer')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$content['llid']])->count();
         return $data;
     }
 
@@ -55,7 +65,7 @@ class QuestionModel
             $data[$k]['qid'] = $question['id'];
             $data[$k]['udid'] = $user['id'];
             $data[$k]['firm'] = $user['firm'];
-            $data[$k]['channel'] = $content['channel'];
+            $data[$k]['llid'] = $content['llid'];
             $data[$k]['q_option'] = $question['option'];
             $data[$k]['y_option'] = $v['option'];
             if($question['option'] == $v['option']){
@@ -66,19 +76,20 @@ class QuestionModel
             Db::name('answer')->insertAll($data);
             $ranking['udid'] = $user['id'];
             $ranking['firm'] = $user['firm'];
-            $ranking['channel'] = $content['channel'];
+            $ranking['llid'] = $content['llid'];
             $ranking['total'] = count($result);
             $ranking['correct'] = $correct;
             Db::name('ranking')->insert($ranking);
         }
-        return '试卷提交成功';
+        $msg['message'] = '试卷提交成功';
+        return $msg;
     }
 
     public function resultsAction($content,$user)
     {
         $answer = Db::name('answer')
             ->field('q_option,y_option')
-            ->where(['udid'=>$user['id'],'firm'=>$user['firm'],'channel'=>$content['channel']])
+            ->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$content['llid']])
             ->select();
         return $answer;
     }
@@ -88,12 +99,12 @@ class QuestionModel
         $data['lists'] = Db::name('ranking')
             ->field('r.total,r.correct,ud.nickname,ud.section,ud.avatar')->alias('r')
             ->join('users_detail ud','r.udid = ud.id')
-            ->where(['r.firm'=>$firm,'r.channel'=>$content['channel']])
+            ->where(['r.firm'=>$firm,'r.llid'=>$content['llid']])
             ->page($content['page'],$number)
             ->order('r.id desc,r.correct desc')
             ->select();
         $data['page'] = $content['page'];
-        $data['count'] = Db::name('ranking')->where(['firm'=>$firm,'channel'=>$content['channel']])->count();
+        $data['count'] = Db::name('ranking')->where(['firm'=>$firm,'llid'=>$content['llid']])->count();
         return $data;
     }
 
