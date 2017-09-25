@@ -318,7 +318,7 @@ class SocietyController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $society = new SocietyModel();
-                    $data = $society->demandAddAction($user['firm'],$content);
+                    $data = $society->demandAddAction($user,$content);
                     $code = 200;
                 }else{
                     $code = 300;

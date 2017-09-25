@@ -25,7 +25,7 @@ class SocietyModel
     public function detailedAction($firm,$sid,$number=PAGE_NUMBER)
     {
         $data['society'] = Db::name('society')
-            ->field('s.id as sid,s.title,s.images,s.content,s.comment,ud.nickname,ud.avatar')->alias('s')
+            ->field('s.id as sid,s.title,s.images,s.content,s.createtime,s.comment,ud.nickname,ud.avatar')->alias('s')
             ->join('users_detail ud','s.udid = ud.id')
             ->where(['s.id'=>$sid,'s.firm'=>$firm,'s.status'=>1])
             ->find();
@@ -37,7 +37,7 @@ class SocietyModel
             ->page(1,$number)
             ->select();
         $data['page'] = 1;
-        $data['count'] = Db::name('comment')->where(['c.sid'=>$sid,'c.firm'=>$firm,'c.status'=>1])->count();
+        $data['count'] = Db::name('comment')->where(['sid'=>$sid,'firm'=>$firm,'status'=>1])->count();
         return $data;
     }
 
@@ -57,25 +57,27 @@ class SocietyModel
 
     public function addPostAction($user,$content)
     {
-        unset($content['token']);
-        $data = $content;
         $data['udid'] = $user['id'];
         $data['firm'] = $user['firm'];
+        $data['title'] = $content['title'];
+        $data['content'] = $content['content'];
         $data['status'] = 1;
         Db::name('society')->insert($data);
-        return $msg['message'] = '帖子发布成功';
+        $msg['message'] = '帖子发布成功';
+        return $msg;
     }
 
     public function commentPostAction($user,$content)
     {
-        unset($content['token']);
-        $data = $content;
+        $data['sid'] = $content['sid'];
+        $data['content'] = $content['content'];
         $data['udid'] = $user['id'];
         $data['firm'] = $user['firm'];
         $data['status'] = 1;
         Db::name('comment')->insert($data);
         Db::name('society')->where(['id'=>$data['sid'],'firm'=>$user['firm']])->setInc('comment');
-        return $msg['message'] = '评论发布成功';
+        $msg['message'] = '评论发布成功';
+        return $msg;
     }
 
     public function demandListsAction($firm,$page,$number=PAGE_NUMBER)
@@ -85,7 +87,7 @@ class SocietyModel
             ->join('users_detail ud','d.udid = ud.id')
             ->where(['d.firm'=>$firm,'d.status'=>1])
             ->page($page,$number)
-            ->order('d.id asc')
+            ->order('d.id desc')
             ->select();
         $data['page'] = $page;
         $data['count'] = Db::name('demand')->where(['firm'=>$firm,'status'=>1])->count();
@@ -94,13 +96,13 @@ class SocietyModel
 
     public function demandAddAction($user,$content)
     {
-        unset($content['token']);
-        $data = $content;
         $data['udid'] = $user['id'];
         $data['firm'] = $user['firm'];
+        $data['content'] = $content['content'];
         $data['status'] = 1;
         Db::name('demand')->insert($data);
-        return $msg['message'] = '需求发布成功';
+        $msg['message'] = '需求发布成功';
+        return $msg;
     }
 
 }
