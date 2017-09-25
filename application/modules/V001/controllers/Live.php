@@ -450,7 +450,11 @@ class LiveController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $live = new LiveModel();
-                    $data = $live->launchAction($content,$user['id']);
+                    $data = $live->launchAction($content,$user);
+                    if($content['status'] == 1){
+                        $redis = Yaf_Registry::get('redis');
+                        $redis->set('Live-'.$data['channel'], json_encode($data),12*60*60);
+                    }
                     $code = 200;
                 }else{
                     $code = 300;
@@ -478,7 +482,6 @@ class LiveController extends Controller
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
-                'channel' => 'require|alphaDash|min:15|max:16|exist:live_list,channel',
                 'status' => 'require|number|between:1,2',
             ]);
             $validate->message([
@@ -487,11 +490,6 @@ class LiveController extends Controller
                 'llid.number' => '课程类型错误',
                 'llid.egt' => '课程错误',
                 'llid.exist' => '课程不存在',
-                'channel.require' => '房间ID不能为空',
-                'channel.alphaDash' => '房间ID类型错误',
-                'channel.exist' => '房间ID不存在',
-                'channel.min' => '房间ID最小长度为15个字符',
-                'channel.max' => '房间ID最大长度为16个字符',
                 'status.require' => '房间操作类型不能为空',
                 'status.number' => '房间操作类型错误',
                 'status.between' => '房间操作类型不在范围内',
@@ -500,7 +498,7 @@ class LiveController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $live = new LiveModel();
-                    $data = $live->enterAction($content);
+                    $data = $live->enterAction($content,$user['firm']);
                     $code = 200;
                 }else{
                     $code = 300;
@@ -541,6 +539,45 @@ class LiveController extends Controller
                 if($user){
                     $live = new LiveModel();
                     $data = $live->enrollAction($content,$user);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+    /**
+     * 直播结束
+     */
+    public function endAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $data = $live->endAction($content['llid'],$user['firm']);
                     $code = 200;
                 }else{
                     $code = 300;

@@ -14,7 +14,7 @@ class LiveModel
     public function myPriorAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-            ->field('id as llid,name,section,date,channel')
+            ->field('id as llid,name,section,date')
             ->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>1])
             ->page($page,$number)
             ->order('id desc')
@@ -27,7 +27,7 @@ class LiveModel
     public function priorListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.section,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.channel,ll.enrol,ud.nickname,ud.avatar,ifnull(e.status, 2) as booked')->alias('ll')
+                ->field('ll.id as llid,ll.name,ll.section,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.enrol,ud.nickname,ud.avatar,ifnull(e.status, 2) as booked')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
                 ->join('enroll e','ll.id = e.follow AND e.udid = '.$user['id'],'LEFT')
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>1])
@@ -42,7 +42,7 @@ class LiveModel
     public function liveListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.section,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.channel,ll.click,ud.nickname,ud.avatar')->alias('ll')
+                ->field('ll.id as llid,ll.name,ll.section,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.click,ud.nickname,ud.avatar')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>2])
                 ->page($page,$number)
@@ -56,14 +56,14 @@ class LiveModel
     public function backListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.section,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.channel,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
+                ->field('ll.id as llid,ll.name,ll.section,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
-                ->where(['ll.firm'=>$user['firm'],'ll.status'=>5])
+                ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
                 ->page($page,$number)
                 ->order('ll.id desc')
                 ->select();
         $data['page'] = $page;
-        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>5])->count();
+        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>9])->count();
         return $data;
     }
 
@@ -83,8 +83,8 @@ class LiveModel
         $data['firm']=$user['firm'];
         $data['channel']=$user['firm'].'-'.dechex(strtotime($data['date'].' '.$data['start_time']));
         $data['status']=1;
-        Db::name('live_list')->insert($data);
-        $msg['channel'] = $data['channel'];
+        $llid = Db::name('live_list')->insertGetId($data);
+        $msg['llid'] = $llid;
         $msg['message'] = '课程创建成功';
         return$msg;
     }
@@ -112,31 +112,33 @@ class LiveModel
         return $msg['message'] = '课程修改成功';
     }
 
-    public function launchAction($data,$udid)
+    public function launchAction($data,$user)
     {
-        $liveList = Db::name('live_list')->field('channel')->where(['id'=>$data['llid'],'udid'=>$udid])->find();
+        $liveList = Db::name('live_list')->field('channel')->where(['id'=>$data['llid'],'udid'=>$user['id']])->find();
         switch ($data['status']){
             case 1:
                 $time = strtotime(date('Y-m-d H:i'));
                 $live = new Lives();
-                $list['channel'] = $liveList['channel'];
+                $list['udid'] = $user['id'];
+                $list['llid'] = $data['llid'];
                 $list['rtmp'] = $live->getPushUrl($liveList['channel'],$time + 86400);
+                $list['info'] = $this->infoAction($data['llid'],$user['firm']);
                 $message = new Messages();
-                $message->create_group(array('AVChatRoom',(string)$liveList['channel'],(string)$udid));
+                $message->create_group(array('AVChatRoom',(string)$liveList['channel'],(string)$user['id']));
 
                 $where['id'] = $data['llid'];
-                $where['udid'] = $udid;
+                $where['udid'] = $user['id'];
                 $where['channel'] = $liveList['channel'];
                 $where['status'] = 1;
                 Db::name('live_list')->where($where)->update(['status'=>2]);
                 break;
             case 2:
                 $where['id'] = $data['llid'];
-                $where['udid'] = $udid;
+                $where['udid'] = $user['id'];
                 $where['status'] = 2;
                 $where['channel'] = $liveList['channel'];
                 $play = Db::name('live_list')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,createtime,NOW())) as play')->where($where)->find();
-                Db::name('live_list')->where($where)->update(['play'=>$play['play'],'status'=>3]);
+                Db::name('live_list')->where($where)->update(['play'=>$play['play'],'status'=>5]);
                 $liveSet = new Lives();
                 $liveSet->channelSetStatus(strtotime(date('Y-m-d H:i'))+300,$liveList['channel'],0);//关闭推流
                 $message = new Messages();
@@ -149,12 +151,23 @@ class LiveModel
         return $list;
     }
 
-    public function enterAction($data)
+    public function enterAction($data,$firm)
     {
+        $where['id']=$data['llid'];
+        $where['status']=2;
+        $where['firm']=$firm;
+        $channel = Db::name('live_list')
+            ->field('channel')
+            ->where($where)
+            ->find();
+        if(!$channel){
+            $data['status'] = 0;
+        }
         switch ($data['status']){
             case 1:
                 $live = new Lives();
-                $list['url'] = $live->getPlayUrl($data['channel']);
+                $list['url'] = $live->getPlayUrl($channel['channel']);
+                $list['info'] = $this->infoAction($data['llid'],$firm);
                 Db::name('live_list')->where(['id'=>$data['llid']])->inc('click')->setInc('viewing');
                 $list['message'] = '进入课堂';
                 break;
@@ -163,7 +176,7 @@ class LiveModel
                 $list['message'] = '离开课堂';
                 break;
             default:
-                $list['message'] = '未知的状态';
+                $list['message'] = '未知房间';
         }
         return $list;
     }
@@ -207,6 +220,28 @@ class LiveModel
         $msg['llid'] = $data['llid'];
         $msg['number'] = $liveListDb['enrol'];
         return $msg;
+    }
+
+    public function infoAction($llid,$firm)
+    {
+        $data = Db::name('live_list')
+            ->field('ll.name,ll.start_time,ll.end_time,ll.number,ll.volume,ll.click,ll.introduction,ud.nickname,ud.avatar')->alias('ll')
+            ->join('users_detail ud','ll.udid = ud.id')
+            ->where(['ll.id'=>$llid,'ll.firm'=>$firm,'ll.status'=>2])
+            ->find();
+
+        return $data;
+    }
+
+    public function endAction($llid,$firm)
+    {
+        $data = Db::name('live_list')
+            ->field('ll.id as llid,ll.play,ll.volume,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
+            ->join('users_detail ud','ll.udid = ud.id')
+            ->where(['ll.id'=>$llid,'ll.firm'=>$firm,'ll.status'=>['gt',4]])
+            ->find();
+
+        return $data;
     }
 }
 
