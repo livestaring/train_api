@@ -6,8 +6,6 @@
  * Time: 16:35
  */
 
-namespace qvideo;
-
 class Videos
 {
 
