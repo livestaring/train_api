@@ -59,6 +59,8 @@ class LoginController extends Controller
                 'phone' => 'require|number|length:11',
                 'code' => 'require|number|length:4',
                 'firm' => 'require|number|length:6|exist:firm,code',
+                'type' => 'require|number|between:1,2',
+                'device' => 'alphaDash',
             ]);
             $validate->message([
                 'phone.require' => '手机号不能为空',
@@ -72,6 +74,10 @@ class LoginController extends Controller
                 'firm.number' => '企业码只能是数字',
                 'firm.length' => '企业码长度错误',
                 'firm.exist' => '企业码不存在',
+                'type.require' => '设备类型不可为空',
+                'type.number' => '设备类型必须为数字',
+                'type.between' => '设备类型不在范围内',
+                'device.alphaDash' => '设备编码只能是字母、数字和下划线_及破折号-',
             ]);
             $redis = Yaf_Registry::get('redis');
             $vCode = $redis->get('Code-'.$content['phone']);
@@ -119,11 +125,13 @@ class LoginController extends Controller
                 'token.require' => 'token不能为空',
             ]);
             if ($validate->check($content)) {
-                if($this->authentication($content['token'])){
+                $user = $this->authentication($content['token']);
+                if($user){
                     $code = 200;
+                    $login = new LoginModel();
+                    $data = $login->signOutAction($user['id']);
                     $redis = Yaf_Registry::get('redis');
                     $redis->del('User-'.$content['phone']);
-                    $data['message'] = '成功退出登录';
                 }else{
                     $code = 300;
                     $data['message'] = '登录超时、请重新登录';
@@ -152,7 +160,7 @@ class LoginController extends Controller
                 'nickname' => 'require|chsDash|min:1|max:16',
                 'section' => 'require|chsAlphaNum|min:1|max:16',
                 'duties' => 'require|chsAlphaNum|min:1|max:16',
-                'sex' => 'require|number|between:0,2',
+                'sex' => 'require|number|between:0,3',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
@@ -178,6 +186,45 @@ class LoginController extends Controller
                     $code = 200;
                     $login = new LoginModel();
                     $data = $login->editAction($content,$user);
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 充值记录
+     */
+    public function recordAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'page' => 'require|number|egt:1',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'page.require' => '页码不能为空',
+                'page.number' => '页码类型错误',
+                'page.egt' => '起始页过小',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $code = 200;
+                    $login = new LoginModel();
+                    $data = $login->recordAction($user['id'],$content['page']);
                 }else{
                     $code = 300;
                     $data['message'] = '登录超时、请重新登录';

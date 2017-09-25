@@ -15,6 +15,8 @@ class LoginModel
             ->where('phone',$data['phone'])
             ->find();
         if(!$database){
+            $user['type'] = $data['type'];
+            $user['device'] = $data['device'];
             $user['phone'] = $data['phone'];
             $user['nickname'] = '新用户'.mb_substr($data['phone'],7,4);
             $user['firm'] = $data['firm'];
@@ -33,9 +35,16 @@ class LoginModel
             $database['section'] = '未填写';
             $database['duties'] = '未填写';
         }else{
-            Db::name('users_detail')->where(['phone'=>$data['phone'],'status'=>1])->update(['lastip'=>$ip]);
+            Db::name('users_detail')->where(['phone'=>$data['phone'],'status'=>1])->update(['lastip'=>$ip,'type'=>$data['type'],'device'=>$data['device']]);
         }
         return $database;
+    }
+
+    public function signOutAction($udid)
+    {
+        Db::name('users_detail')->where('id',$udid)->update(['type'=>0,'device'=>'']);
+        $msg['message'] = '成功退出登录';
+        return $msg;
     }
 
     public function editAction($data,$user)
@@ -44,5 +53,19 @@ class LoginModel
         Db::name('users_detail')->where('id',$user['id'])->update($data);
         $msg['message'] = '资料修改成功';
         return $msg;
+    }
+
+    public function recordAction($udid,$page,$number=PAGE_NUMBER)
+    {
+        $data['lists'] = Db::name('order')
+            ->field('o.number,o.money,o.lasttime,o.type,o.status,c.name')->alias('o')
+            ->join('config c','c.id = o.cid')
+            ->where('udid',$udid)
+            ->page($page,$number)
+            ->order('o.id desc')
+            ->select();
+        $data['page'] = $page;
+        $data['count'] = Db::name('order')->where('udid',$udid)->count();
+        return $data;
     }
 }
