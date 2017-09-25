@@ -17,6 +17,12 @@ class CallbackController
     }
 
 
+    //IM回调
+    public function closeGroup()
+    {
+        $call = new CallbackModel();
+        $call->closeGroup($_POST);
+    }
     public function aliPay()
     {
         $call = new CallbackModel();

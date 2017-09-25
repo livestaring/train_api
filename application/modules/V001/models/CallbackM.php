@@ -106,6 +106,29 @@ class CallbackModel
         }
     }
 
+    /**
+     * @param array $array 解散直播室群组回调
+     */
+    public function closeGroup($array)
+    {
+        $channel = $array['GroupId'];
+        $udid = $array['Owner_Account'];
+        $video = new Videos();
+        do{
+            sleep(5);
+            $plays = $video->describeVodPlayInfo($channel);//依照视频名称前缀获取视频信息
+        }while(!is_array($plays));
+        $TaskId = $video->concatVideo($plays,$channel);//视频拼接
+        if(!empty($TaskId)){
+            $live = Db::name('Live');
+            $where['udid'] = $udid;
+            $where['channel'] = $channel;
+            $upData['task'] = $TaskId;
+            $upData['status'] = 5;
+            $live->where($where)->update($upData);
+        }
+
+    }
 
     public function aliPay($content)
     {
