@@ -11,23 +11,30 @@ define('ENV', strtoupper(ini_get('yaf.environ')));
 switch(ENV) {
     case 'DEV':
         ini_set('display_errors', 'on');
+        define('HTTP_LIVESTAR',  'http://192.168.1.111:8090');
+        define('HTTP_WEB', 'http://192.168.1.111:8092/');
+        define('VERSION_LIVESTAR', 'v001');
     break;
     case 'PRODUCT':
         $logFile = APP_PATH.'/runtime/'.CUR_DATE.'php.log';
-
         ini_set('display_errors', 'off');
         ini_set('log_errors', 'on');
         ini_set('error_log', $logFile);
+
+        define('HTTP_WEB', 'http://train.img.livestaring.com/');
+        define('HTTP_LIVESTAR',  'http://train.api.livestaring.com/');
+        define('VERSION_LIVESTAR', 'v001');
     break;
 }
 
+define('IMG_LIVESTAR', APP_PATH.'../trainimg_livestar/');
 // 以下为需要 define 的常量
 define('LIB_PATH',     APP_PATH.'/application/library');
 define('START_TIME', microtime(true));
 define('START_MEM', memory_get_usage());
 define('MODULES_PATH',  APP_PATH.'/application/modules/');
 define('EXTEND_PATH',  APP_PATH.'/application/extend/');
-define('PAGE_NUMBER',  20);
+define('PAGE_NUMBER',  3);
 
 // PHP log file
 define('LOG_FILE', $logFile);
