@@ -27,7 +27,7 @@ switch(ENV) {
     break;
 }
 
-define('IMG_LIVESTAR', APP_PATH.'../trainimg_livestar/');
+define('IMG_LIVESTAR', APP_PATH.'/../trainimg_livestar/');
 // 以下为需要 define 的常量
 define('LIB_PATH',     APP_PATH.'/application/library');
 define('START_TIME', microtime(true));
