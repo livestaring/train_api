@@ -150,8 +150,9 @@ class LiveModel
                 $where['udid'] = $user['id'];
                 $where['channel'] = $liveList['channel'];
                 $where['status'] = 1;
-                Db::name('live_list')->where($where)->update(['status'=>2]);
-                $time = strtotime(date('Y-m-d H:i')) + 86400;
+                $ymd = date('Y-m-d H:i');
+                $time = strtotime($ymd) + 86400;
+                Db::name('live_list')->where($where)->update(['status'=>2,'play_time'=>$ymd]);
                 $live = new Lives();
                 $list['udid'] = $user['id'];
                 $list['llid'] = $data['llid'];
@@ -164,7 +165,7 @@ class LiveModel
                 $where['udid'] = $user['id'];
                 $where['status'] = 2;
                 $where['channel'] = $liveList['channel'];
-                $play = Db::name('live_list')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,createtime,NOW())) as play')->where($where)->find();
+                $play = Db::name('live_list')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
                 Db::name('live_list')->where($where)->update(['play'=>$play['play'],'status'=>5]);
                 $message->destroy_group([$liveList['channel']]);//解散群组
                 $list['message'] = '课程结束';
