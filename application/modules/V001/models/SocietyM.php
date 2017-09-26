@@ -6,6 +6,8 @@
  * Time: 11:40
  */
 
+Yaf_Loader::import(MODULES_PATH.'V001/models/AboutM.php');
+
 class SocietyModel
 {
     public function societyListsAction($firm,$page,$number=PAGE_NUMBER)
@@ -62,6 +64,22 @@ class SocietyModel
         $data['title'] = $content['title'];
         $data['content'] = $content['content'];
         $data['status'] = 1;
+        $path = $content['path'];
+        $file = $content['file'];
+        unset($content['path']);
+        unset($content['file']);
+        if($path && $file){
+            $path = explode(',',$path);
+            $file = explode(',',$file);
+            if(count($path) && count($file)){
+                $filePath = [];
+                foreach ($path as $k => $v){
+                    $model = new AboutModel;
+                    $filePath[$k] = $model->moveImg($v,$file[$k],2);
+                }
+                $data['images'] = implode(',',$filePath);
+            }
+        }
         Db::name('society')->insert($data);
         $msg['message'] = '帖子发布成功';
         return $msg;
