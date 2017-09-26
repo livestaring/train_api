@@ -157,26 +157,22 @@ class LoginController extends Controller
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
-                'nickname' => 'require|chsDash|min:1|max:16',
-                'section' => 'require|chsAlphaNum|min:1|max:16',
-                'duties' => 'require|chsAlphaNum|min:1|max:16',
-                'sex' => 'require|number|between:0,3',
+                'nickname' => 'chsDash|min:1|max:16',
+                'section' => 'chsAlphaNum|min:1|max:16',
+                'duties' => 'chsAlphaNum|min:1|max:16',
+                'sex' => 'number|between:0,3',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
-                'nickname.require' => '昵称不能为空',
                 'nickname.chsDash' => '昵称只能是汉字、字母、数字和下划线_及破折号-',
                 'nickname.min' => '昵称不能小于2个字符',
                 'nickname.max' => '昵称不能大于16个字符',
-                'section.require' => '部门不能为空',
                 'section.chsAlphaNum' => '部门只能是汉字、字母和数字',
                 'section.min' => '部门不能小于2个字符',
                 'section.max' => '部门不能大于16个字符',
-                'duties.require' => '职务不能为空',
                 'duties.chsAlphaNum' => '职务只能是汉字、字母和数字',
                 'duties.min' => '职务不能小于2个字符',
                 'duties.max' => '职务不能大于16个字符',
-                'sex.require' => '性别不能为空',
                 'sex.number' => '性别错误',
                 'sex.min' => '性别不在范围内',
             ]);
@@ -185,7 +181,26 @@ class LoginController extends Controller
                 if($user){
                     $code = 200;
                     $login = new LoginModel();
-                    $data = $login->editAction($content,$user);
+                    if(!empty($content['nickname'])){
+                        $data['nickname'] = $content['nickname'];
+                    }
+                    if(!empty($content['section'])){
+                        $data['section'] = $content['section'];
+                    }
+                    if(!empty($content['duties'])){
+                        $data['duties'] = $content['duties'];
+                    }
+                    if(!empty($content['sex'])){
+                        $data['sex'] = $content['sex'];
+                    }
+                    if(!empty($content['path']) && !empty($content['file'])){
+                        $path = $content['path'];
+                        $file = $content['file'];
+                    }else{
+                        $path = 0;
+                        $file = 0;
+                    }
+                    $data = $login->editAction($content,$user['id'],$path,$file);
                 }else{
                     $code = 300;
                     $data['message'] = '登录超时、请重新登录';
