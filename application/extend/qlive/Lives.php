@@ -231,7 +231,7 @@ class Lives
             if ($json['ret']) {
                 return $json['message'];
             }
-            return $json['output'];
+            return $json['output'][0];
         }
         return false;
     }
