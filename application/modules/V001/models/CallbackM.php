@@ -20,49 +20,16 @@ class CallbackModel
     {
         $lives = new Lives();
         $stime = strtotime(date('Y-m-d H:i'))+300;
-        $lists = $lives->channelList($stime,null,0);
-        if(!empty($lists) && is_array($lists)){
-            $groups = null;
-            foreach($lists as $k => $list){
-                $groups[$k] = substr($list['channel_id'],5);
-            }
-            $where['channel'] = ['in',$groups];
-            $where['status'] = 2;
-            Db::name('live_list')->where($where)->update(['status'=>2]);
-            $message = new Messages();
-            foreach ($groups as $group){
-                $lives->channelSetStatus($stime,$group,0);
-                $message->destroy_group([$group]);
-                $video = new Videos();
-                $plays = $video->describeVodPlayInfo((string)$group);//依照视频名称前缀获取视频信息
-                if(is_array($plays)) {
-                    foreach ($plays as $k => $v) {
-                        $video->deleteVodFile($v['fileId']);//删除视频
-                    }
-                }
-                sleep(3);
-            }
-        }
-        $play = $lives->channelList($stime,null,1);
-        if(empty($play) && is_array($play)){
-            $liveDb = Db::name('live_list')->where('status',2)->select();
-            if($liveDb){
-                $message = new Messages();
-                foreach ($liveDb as $live){
-                    $group = $live['channel'];
-                    $message->destroy_group([$group]);
-                    $video = new Videos();
-                    $plays = $video->describeVodPlayInfo((string)$group);//依照视频名称前缀获取视频信息
-                    if(is_array($plays)) {
-                        foreach ($plays as $k => $v) {
-                            $video->deleteVodFile($v['fileId']);//删除视频
-                        }
-                    }
+        $liveList = Db::name('live_list')->where('status',2)->select();
+        if(!empty($liveList)){
+            foreach ($liveList as $v){
+                $getStatus = $lives->channelGetStatus($stime,$v['channel']);
+                if($getStatus['status'] == 3){
+                    $message = new Messages();
+                    $message->destroy_group([$v['channel']]);
                     sleep(3);
                 }
-                Db::name('live_list')->where('status',2)->update(['status'=>3]);
             }
-
         }
     }
 
@@ -80,8 +47,8 @@ class CallbackModel
                 if(!empty($channelStat) && is_array($channelStat)){
                     $channel = substr($list['channel_id'],5);
                     $redis = Yaf_Registry::get('redis');
-                    $jsToken = json_decode($redis->get('Live-'.$channel),true);
-                    $where['udid'] = $jsToken['udid'];
+                    $jsLive = json_decode($redis->get('Live-'.$channel),true);
+                    $where['udid'] = $jsLive['udid'];
                     $where['channel'] = $channel;
                     $where['parent'] = 0;
                     $where['cid'] = 0;
@@ -97,10 +64,10 @@ class CallbackModel
                             $client->push()->setPlatform('android')->addRegistrationId($usersDetail['u_device'])->androidNotification('您的房间流量不足，请及时充值！',['extras'=>['type'=>10]])->send();
                         }
                     }
-//                    超过流量时关闭房间，暂时不启用
-//                    if($flow['mbyte'] <= $flow['use']){
-//                        $this->closeRoom(['channel_id'=>$channel]);
-//                    }
+                    if($flow['mbyte'] <= $flow['use']){
+                        $message = new Messages();
+                        $message->destroy_group([$channel]);//解散群组
+                    }
                 }
             }
         }
@@ -112,22 +79,27 @@ class CallbackModel
     public function closeGroup($array)
     {
         $channel = $array['GroupId'];
-        $udid = $array['Owner_Account'];
+        $liveSet = new Lives();
+        $liveSet->channelSetStatus(strtotime(date('Y-m-d H:i'))+300,$channel,0);//关闭推流
+        $where['udid'] = $array['Owner_Account'];
+        $where['channel'] = $channel;
+        $where['status'] = 2;
+        Db::name('live_list')->where($where)->update(['status'=>5]);
+        sleep(3);
+        $this->deleteChannel($channel);
+    }
+    /**
+     * @param string $channel 删除视频
+     */
+    public function deleteChannel($channel)
+    {
         $video = new Videos();
-        do{
-            sleep(5);
-            $plays = $video->describeVodPlayInfo($channel);//依照视频名称前缀获取视频信息
-        }while(!is_array($plays));
-        $TaskId = $video->concatVideo($plays,$channel);//视频拼接
-        if(!empty($TaskId)){
-            $live = Db::name('Live');
-            $where['udid'] = $udid;
-            $where['channel'] = $channel;
-            $upData['task'] = $TaskId;
-            $upData['status'] = 5;
-            $live->where($where)->update($upData);
+        $plays = $video->describeVodPlayInfo($channel);//依照视频名称前缀获取视频信息
+        if(is_array($plays)) {
+            foreach ($plays as $v2) {
+                $video->deleteVodFile($v2['fileId']);//删除视频
+            }
         }
-
     }
 
     public function aliPay($content)
@@ -147,8 +119,8 @@ class CallbackModel
         return 0;
     }
 
-    public function paySuccess(){
-
+    public function paySuccess()
+    {
         $where['udid'] = $udId;
         $where['llid'] = $content['llid'];
         $where['parent'] = 0;
