@@ -8,6 +8,7 @@
 
 Yaf_Loader::import(EXTEND_PATH.'/qlive/Lives.php');
 Yaf_Loader::import(EXTEND_PATH.'/qmessage/Messages.php');
+Yaf_Loader::import(MODULES_PATH.'V001/models/AboutM.php');
 
 class LiveModel
 {
@@ -79,11 +80,27 @@ class LiveModel
 
     public function addAction($data,$user)
     {
-        unset($data['token']);
         $data['udid']=$user['id'];
         $data['firm']=$user['firm'];
         $data['channel']=$user['firm'].'-'.dechex(strtotime($data['date'].' '.$data['start_time']));
         $data['status']=1;
+        $path = $data['path'];
+        $file = $data['file'];
+        unset($data['token']);
+        unset($data['path']);
+        unset($data['file']);
+        if($path && $file){
+            $path = explode(',',$path);
+            $file = explode(',',$file);
+            if(count($path) && count($file)){
+                $filePath = [];
+                foreach ($path as $k => $v){
+                    $model = new AboutModel;
+                    $filePath[$k] = $model->moveImg($v,$file[$k],3);
+                }
+                $data['annex'] = implode(',',$filePath);
+            }
+        }
         $llid = Db::name('live_list')->insertGetId($data);
         $msg['llid'] = $llid;
         $msg['message'] = '课程创建成功';
@@ -232,7 +249,7 @@ class LiveModel
     public function infoAction($llid,$firm)
     {
         $data = Db::name('live_list')
-            ->field('ll.name,ll.start_time,ll.end_time,ll.number,ll.volume,ll.click,ll.introduction,ud.nickname,ud.avatar')->alias('ll')
+            ->field('ll.name,ll.start_time,ll.end_time,ll.number,ll.volume,ll.click,ll.introduction,ll.annex,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->where(['ll.id'=>$llid,'ll.firm'=>$firm,'ll.status'=>2])
             ->find();
