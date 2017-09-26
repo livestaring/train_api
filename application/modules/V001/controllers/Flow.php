@@ -27,7 +27,7 @@ class FlowController extends Controller
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);
                 if($user){
-                    $flow = new FlowM();
+                    $flow = new FlowModel();
                     $data = $flow->listsAction();
                     $code = 200;
                 }else{
@@ -71,7 +71,7 @@ class FlowController extends Controller
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);
                 if($user){
-                    $flow = new FlowM();
+                    $flow = new FlowModel();
                     $data = $flow->buyAction($user['id'],$content);
                     $code = 200;
 //                    if(!empty($data['code'])){

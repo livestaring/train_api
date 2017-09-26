@@ -9,7 +9,7 @@
 Yaf_Loader::import(EXTEND_PATH.'/alipay/AopClient.php');
 Yaf_Loader::import(EXTEND_PATH.'/wxpay/WxPayApi.php');
 
-class FlowM
+class FlowModel
 {
     public function listsAction()
     {
