@@ -1,0 +1,60 @@
+<?php
+/**
+ * Created by PhpStorm.
+ * User: Administrator
+ * Date: 2017-9-22
+ * Time: 17:54
+ */
+Yaf_Loader::import(MODULES_PATH.'V001/controllers/Controller.php');
+Yaf_Loader::import(MODULES_PATH.'V001/models/AboutM.php');
+
+class AboutController extends Controller
+{
+    /**
+     * 图片上传
+     */
+    public function uploadAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+            ]);
+            $file = $_FILES['img'];
+            if($file['size'] > 2097152){
+                $code = 400;
+                $data['message'] = '图片尺寸不可超过2M';
+
+            }elseif($file['type'] !=  'image/png' && $file['type'] !=  'image/jpeg'){
+                $code = 400;
+                $data['message'] = '只能上传PNG和JPG格式的图片';
+
+            }elseif($file['error']){
+                $code = 400;
+                $data['message'] = '图片上传失败、请联系管理员';
+
+            }elseif($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $About = new AboutModel();
+                    $data = $About->uploadAction($file);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+}
