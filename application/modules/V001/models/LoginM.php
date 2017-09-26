@@ -6,6 +6,8 @@
  * Time: 20:25
  */
 
+Yaf_Loader::import(MODULES_PATH.'V001/models/AboutM.php');
+
 class LoginModel
 {
     public function signInAction($data,$ip)
@@ -47,10 +49,19 @@ class LoginModel
         return $msg;
     }
 
-    public function editAction($data,$user)
+    public function editAction($data,$udid,$path,$file)
     {
-        unset($data['token']);
-        Db::name('users_detail')->where('id',$user['id'])->update($data);
+        if($path && $file){
+            $avatar = Db::name('users_detail')->field('avatar')->where('id',$udid)->find();
+            $imgUrl = parse_url($avatar['avatar']);
+            $hostUrl = parse_url(HTTP_WEB);
+            $model = new AboutModel;
+            if(!empty($imgUrl['host']) && !empty($hostUrl['host']) && ($imgUrl['host'] == $hostUrl['host'])){
+                $model->deleteImg($imgUrl['path']);
+            }
+            $data['images'] = $model->moveImg($path,$file,1);
+        }
+        Db::name('users_detail')->where('id',$udid)->update($data);
         $msg['message'] = '资料修改成功';
         return $msg;
     }
