@@ -58,10 +58,10 @@ class CallbackModel
                         $usersDetail = Db::name('users_detail')->where('id',$flow['udid'])->find();
                         $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
                         if($usersDetail['type'] == 1){
-                            $client->push()->setPlatform('ios')->addRegistrationId($usersDetail['u_device'])->iosNotification('您的房间流量不足，请及时充值！',['extras'=>['type'=>10]])->send();
+                            $client->push()->setPlatform('ios')->addRegistrationId($usersDetail['u_device'])->iosNotification('您的房间流量不足，请及时充值！',['extras'=>['type'=>1]])->send();
                         }
                         if($usersDetail['type'] == 2){
-                            $client->push()->setPlatform('android')->addRegistrationId($usersDetail['u_device'])->androidNotification('您的房间流量不足，请及时充值！',['extras'=>['type'=>10]])->send();
+                            $client->push()->setPlatform('android')->addRegistrationId($usersDetail['u_device'])->androidNotification('您的房间流量不足，请及时充值！',['extras'=>['type'=>1]])->send();
                         }
                     }
                     if($flow['mbyte'] <= $flow['use']){
