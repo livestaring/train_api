@@ -38,12 +38,13 @@ class FlowM
             $where['money'] = $money;
             $where['amount'] = $config['value'];
             $where['type'] = $content['type'];
-            $where['status'] = 10;
+            $where['status'] = 1;
             $where['description'] = $description;
             $oid = $order->insertGetId($where);
+            $msg['number'] = $number;
             switch ($content['type'])
             {
-                case 10:
+                case 1:
                     $wxpay = new WxPayApi();
                     $content = array(
                         'body'=>$description,
@@ -51,10 +52,10 @@ class FlowM
                         'total'=>round($money,2),
                     );
                     $msg['wx'] = $wxpay->pay($content);
-                    $order->where('id',$oid)->update(array('status'=>20,'content'=>$msg));
+                    $order->where('id',$oid)->update(array('status'=>2,'content'=>$msg));
                     break;
 
-                case 20:
+                case 2:
                     $aop = new AopClient;
                     $content = array(
                         'body'=>$description,
@@ -66,7 +67,7 @@ class FlowM
                         'seller_id'=>$udId
                     );
                     $msg['al'] = $aop->pay($content);
-                    $order->where('id',$oid)->update(array('status'=>20,'content'=>json_encode($content)));
+                    $order->where('id',$oid)->update(array('status'=>2,'content'=>json_encode($content)));
                     break;
                 default:
                     $msg['message'] =  '请选择支付类型';
