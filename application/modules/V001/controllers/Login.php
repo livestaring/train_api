@@ -59,7 +59,6 @@ class LoginController extends Controller
                 'phone' => 'require|number|length:11',
                 'code' => 'require|number|length:4',
                 'firm' => 'require|number|length:6|exist:firm,code',
-                'type' => 'require|number|between:1,2',
                 'device' => 'alphaDash',
             ]);
             $validate->message([
@@ -74,9 +73,6 @@ class LoginController extends Controller
                 'firm.number' => '企业码只能是数字',
                 'firm.length' => '企业码长度错误',
                 'firm.exist' => '企业码不存在',
-                'type.require' => '设备类型不可为空',
-                'type.number' => '设备类型必须为数字',
-                'type.between' => '设备类型不在范围内',
                 'device.alphaDash' => '设备编码只能是字母、数字和下划线_及破折号-',
             ]);
             $redis = Yaf_Registry::get('redis');
@@ -88,12 +84,14 @@ class LoginController extends Controller
                 $ip = $this->ip(1,true);
                 $data['data'] = $login->signInAction($content,$ip);
                 if(!empty($data['data'])){
+                    $data['device'] = $content['device'];
                     $data['token'] = $this->tokenProduce($data['data']['phone'],$data);
                     $message = new Messages();
                     $message->account_import([(string)$data['data']['id'],$data['data']['nickname'],$data['data']['avatar']]);
                     $data['tim'] = $message->usrsig($data['data']['id']);
                     $data['udid'] = $data['data']['id'];
                     unset($data['data']['id']);
+                    unset($data['device']);
                 }
 
             }elseif($vCode != $content['code']){
@@ -200,7 +198,7 @@ class LoginController extends Controller
                         $path = 0;
                         $file = 0;
                     }
-                    $data = $login->editAction($content,$user['id'],$path,$file);
+                    $data = $login->editAction($data,$user['id'],$path,$file);
                 }else{
                     $code = 300;
                     $data['message'] = '登录超时、请重新登录';

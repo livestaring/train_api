@@ -17,8 +17,6 @@ class LoginModel
             ->where('phone',$data['phone'])
             ->find();
         if(!$database){
-            $user['type'] = $data['type'];
-            $user['device'] = $data['device'];
             $user['phone'] = $data['phone'];
             $user['nickname'] = '新用户'.mb_substr($data['phone'],7,4);
             $user['firm'] = $data['firm'];
@@ -37,14 +35,13 @@ class LoginModel
             $database['section'] = '未填写';
             $database['duties'] = '未填写';
         }else{
-            Db::name('users_detail')->where(['phone'=>$data['phone'],'status'=>1])->update(['lastip'=>$ip,'type'=>$data['type'],'device'=>$data['device']]);
+            Db::name('users_detail')->where(['phone'=>$data['phone'],'status'=>1])->update(['lastip'=>$ip]);
         }
         return $database;
     }
 
-    public function signOutAction($udid)
+    public function signOutAction()
     {
-        Db::name('users_detail')->where('id',$udid)->update(['type'=>0,'device'=>'']);
         $msg['message'] = '成功退出登录';
         return $msg;
     }
