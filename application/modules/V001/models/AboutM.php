@@ -78,7 +78,7 @@ class AboutModel
         if (mkdir($path, 0755, true)) {
             return true;
         } else {
-            $this->error = "目录 {$path} 创建失败！";
+            $error = "目录 {$path} 创建失败！";
             return false;
         }
     }
