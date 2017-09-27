@@ -52,19 +52,32 @@ class CallbackModel
                     $where['channel'] = $channel;
                     $where['parent'] = 0;
                     $where['cid'] = 0;
-                    Db::name('flow')->where($where)->inc('use',round($lists['total_bandwidth']*60));
-                    $flow = Db::name('flow')->where($where)->find();
-                    if(round($flow['mbyte']*0.8) <= $flow['use']){
-                        $usersDetail = Db::name('users_detail')->where('id',$flow['udid'])->find();
-                        $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
-                        if($usersDetail['type'] == 1){
-                            $client->push()->setPlatform('ios')->addRegistrationId($usersDetail['u_device'])->iosNotification('您的房间流量不足，请及时充值！',['extras'=>['type'=>1]])->send();
-                        }
-                        if($usersDetail['type'] == 2){
-                            $client->push()->setPlatform('android')->addRegistrationId($usersDetail['u_device'])->androidNotification('您的房间流量不足，请及时充值！',['extras'=>['type'=>1]])->send();
-                        }
+                    Db::name('flow')->where($where)->setInc('use',round($lists['total_bandwidth']*60));
+                    $flow = Db::name('flow')
+                        ->field('f.mbyte,f.use,ud.phone')->alias('f')
+                        ->join('users_detail ud','f.udid = ud.id')
+                        ->where($where)
+                        ->find();
+                    $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
+                    $jsUser = json_decode($redis->get('User-'.$flow['phone']),true);
+                    $jsFlow = json_decode($redis->get('Flow-'.$channel),true);
+                    if(round($flow['mbyte']*0.8) <= $flow['use'] && !empty($jsFlow)){
+                            $client->push()
+                                ->setPlatform('all')
+                                ->addRegistrationId($jsUser['device'])
+                                ->message('您的房间流量不足，请及时充值！',['extras'=>['type'=>1,'mbyte'=>$flow['mbyte'],'use'=>$flow['use']]])
+                                ->send();
+                            $data['time'] = date('Y-m-d H:i:s');
+                            $data['udid'] = $jsLive['udid'];
+                            $data['channel'] = $channel;
+                            $redis->set('Flow-'.$channel, json_encode($data),5*60);
                     }
                     if($flow['mbyte'] <= $flow['use']){
+                        $client->push()
+                            ->setPlatform('all')
+                            ->addRegistrationId($jsUser['device'])
+                            ->message('您的房间流量已用完、系统将自动关闭您的直播',['extras'=>['type'=>2]])
+                            ->send();
                         $message = new Messages();
                         $message->destroy_group([$channel]);//解散群组
                     }
@@ -105,12 +118,12 @@ class CallbackModel
     public function aliPay($content)
     {
         $aop = new AopClient;
-        $aop->alipayrsaPublicKey = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAr5Rl1mZEmdUbuQaGRX8NuVq25u7SvqNjWX21FKVjSHMyJyM3PVqkqAalzq8TlXj7BgEVmrnH4qdCVkyQfOB7fZCPSXDSWFp+94PAzlQhEKvd6MmW94f/t3c2/xid7KPwLpMfeUodD9YBJkqlPJ3NYr6M13+95r929UOupBh9a5TIFD3nXUBOh0Z1ZHB7hkvqqtM5ZffCyqYBT59s2MjBIngY1lRf9+BMl5+zyoZaTgo0Hqph7UsyELN7l6sYg7GWB88C8Yru0w3OHNbF+uT7PDKfPPYbMX4GYciIcx/h65kAc+nIhDzFXhhXUp1TTsabka9oxZCVY3fuwaej2/v7CwIDAQAB';
-        $flag = $aop->rsaCheckV1($content, NULL, "RSA2");
-        $order = Db::name('Order');
-        $where['description'] = json_encode($flag);
-        $where['content'] = json_encode($content);
-        $order->insert(json_encode($flag));
+        $aop->alipayrsaPublicKey = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnAovl5swrFclV2BkKI7dLAf5rmMv9hSa3IvgixQ9KyJHlYnVklFLpTWs3PYd3O2A0x8z8ef8GFzQ5E0lgD8qS1+OAuj9IqccQrQns95HRLE1BxV1AeFcGP9PmpWu1cIyue3f4eeswn5UI7SFh3h89WmYd851+JmFhcs13LMb6uVAmLc5OYS2EEIjNGpmSuVvkB0ADEdcRCEjtXZVhxK1ZM89LctblpdZvJU5kPxypZV8QjDcn+QUv2+2Iz0iUVNjBCpCGVeB6UC6Qs3TecjjXdBtlFivR7yznHxrqE1ll/mQCV4jks/BbgJ6tgmbZugIyFqw6EoRVeoy4c6VuPgNFQIDAQAB';
+        $flag = $aop->rsaCheckV1($content, null, "RSA2");
+//        $order = Db::name('Order');
+//        $where['description'] = json_encode($flag);
+//        $where['content'] = json_encode($content);
+//        $order->insert(json_encode($flag));
         return $flag;
     }
 

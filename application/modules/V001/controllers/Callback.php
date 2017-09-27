@@ -27,7 +27,7 @@ class CallbackController
     {
         $call = new CallbackModel();
         $call->aliPay($_POST);
-        $data['Callbacks/aliPay'] = $_POST;
+        $data['Callback/aliPay'] = $_POST;
         Log::record(json_encode($data));
     }
 
@@ -35,7 +35,7 @@ class CallbackController
     {
         $call = new CallbackModel();
         $call->wxPay($_POST);
-        $data['Callbacks/wxPay'] = $_POST;
+        $data['Callback/wxPay'] = $_POST;
         Log::record(json_encode($data));
     }
 }
