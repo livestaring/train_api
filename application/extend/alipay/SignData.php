@@ -1,14 +1,16 @@
 <?php
 /**
  * Created by PhpStorm.
- * User: Powerless
- * Date: 17/4/11
- * Time: 11:16
+ * User: jiehua
+ * Date: 15/5/2
+ * Time: 下午6:21
  */
 
-class SignData
-{
+class SignData {
+
     public $signSourceData=null;
 
+
     public $sign=null;
-}
+
+} 

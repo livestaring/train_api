@@ -1,22 +1,15 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: Powerless
- * Date: 17/4/11
- * Time: 11:16
- */
-Yaf_Loader::import(EXTEND_PATH.'/alipay/AopEncrypt.php');
-Yaf_Loader::import(EXTEND_PATH.'/alipay/AlipayTradeAppPayRequest.php');
 
-class AopClient extends AopEncrypt
-{
+require_once 'AopEncrypt.php';
+
+class AopClient {
 	//应用ID
-	public $appId = "2017091408719697";
+	public $appId;
 	
 	//私钥文件路径
 	public $rsaPrivateKeyFilePath;
 
-	//私钥值0
+	//私钥值
 	public $rsaPrivateKey;
 
 	//网关
@@ -30,7 +23,7 @@ class AopClient extends AopEncrypt
 	public $postCharset = "UTF-8";
 
 	//使用文件读取文件格式，请只传递该值
-	public $alipayPublicKey;
+	public $alipayPublicKey = null;
 
 	//使用读取字符串格式，请只传递该值
 	public $alipayrsaPublicKey;
@@ -54,7 +47,7 @@ class AopClient extends AopEncrypt
 
 
 	//签名类型
-	public $signType = "RSA2";
+	public $signType = "RSA";
 
 
 	//加密密钥和类型
@@ -64,27 +57,6 @@ class AopClient extends AopEncrypt
 	public $encryptType = "AES";
 
 	protected $alipaySdkVersion = "alipay-sdk-php-20161101";
-
-    /**
-    "{\"body\":\"我是测试数据\","
-    . "\"subject\": \"App支付测试\","
-    . "\"out_trade_no\": \"20170125test01\","
-    . "\"timeout_express\": \"30m\","
-    . "\"total_amount\": \"0.01\","
-    . "\"product_code\":\"QUICK_MSECURITY_PAY\""
-    . "}";
-     */
-	public function pay($content)
-    {
-        $this->rsaPrivateKeyFilePath = EXTEND_PATH.'alipay/key/rsa_private_key.pem';
-        $request = new AlipayTradeAppPayRequest();
-        $request->setNotifyUrl(VERSION_LIVESTAR.'/Callbacks/aliPay');
-        $request->setBizContent(json_encode($content));
-        $response = $this->sdkExecute($request);
-        return $response;
-
-
-    }
 
 	public function generateSign($params, $signType = "RSA") {
 		return $this->sign($this->getSignContent($params), $signType);
@@ -154,7 +126,8 @@ class AopClient extends AopEncrypt
 			$priKey = file_get_contents($this->rsaPrivateKeyFilePath);
 			$res = openssl_get_privatekey($priKey);
 		}
-		($res) or die('您使用的私钥格式错误，请检查RSA私钥配置');
+
+		($res) or die('您使用的私钥格式错误，请检查RSA私钥配置'); 
 
 		if ("RSA2" == $signType) {
 			openssl_sign($data, $sign, $res, OPENSSL_ALGO_SHA256);
@@ -327,6 +300,7 @@ class AopClient extends AopEncrypt
 		ksort($params);
 
 		$params['sign'] = $this->generateSign($params, $this->signType);
+
 		foreach ($params as &$value) {
 			$value = $this->characet($value, $params['charset']);
 		}
@@ -396,7 +370,7 @@ class AopClient extends AopEncrypt
 			}
 
 			// 执行加密
-			$enCryptContent = $this->encrypt($apiParams['biz_content'], $this->encryptKey);
+			$enCryptContent = encrypt($apiParams['biz_content'], $this->encryptKey);
 			$apiParams['biz_content'] = $enCryptContent;
 
 		}
@@ -514,7 +488,7 @@ class AopClient extends AopEncrypt
 			}
 
 			// 执行加密
-			$enCryptContent = $this->encrypt($apiParams['biz_content'], $this->encryptKey);
+			$enCryptContent = encrypt($apiParams['biz_content'], $this->encryptKey);
 			$apiParams['biz_content'] = $enCryptContent;
 
 		}
@@ -777,7 +751,7 @@ class AopClient extends AopEncrypt
 				"\n-----END PUBLIC KEY-----";
 		}else {
 			//读取公钥文件
-			$pubKey = file_get_contents($rsaPublicKeyPem);
+			$pubKey = file_get_contents($rsaPublicKeyFilePath);
 			//转换为openssl格式密钥
 			$res = openssl_get_publickey($pubKey);
 		}
@@ -1101,7 +1075,7 @@ class AopClient extends AopEncrypt
 		$bodyIndexContent = substr($responseContent, 0, $parsetItem->startIndex);
 		$bodyEndContent = substr($responseContent, $parsetItem->endIndex, strlen($responseContent) + 1 - $parsetItem->endIndex);
 
-		$bizContent = $this->decrypt($parsetItem->encryptContent, $this->encryptKey);
+		$bizContent = decrypt($parsetItem->encryptContent, $this->encryptKey);
 		return $bodyIndexContent . $bizContent . $bodyEndContent;
 
 	}
@@ -1165,7 +1139,7 @@ class AopClient extends AopEncrypt
 
 		$bodyIndexContent = substr($responseContent, 0, $parsetItem->startIndex);
 		$bodyEndContent = substr($responseContent, $parsetItem->endIndex, strlen($responseContent) + 1 - $parsetItem->endIndex);
-		$bizContent = $this->decrypt($parsetItem->encryptContent, $this->encryptKey);
+		$bizContent = decrypt($parsetItem->encryptContent, $this->encryptKey);
 
 		return $bodyIndexContent . $bizContent . $bodyEndContent;
 
