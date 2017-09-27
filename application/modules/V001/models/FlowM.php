@@ -46,28 +46,28 @@ class FlowModel
             {
                 case 1:
                     $wxpay = new WxPayApi();
-                    $content = array(
+                    $content = [
                         'body'=>$description,
                         'trade'=> $number,
                         'total'=>round($money,2),
-                    );
+                    ];
                     $msg['wx'] = $wxpay->pay($content);
-                    $order->where('id',$oid)->update(array('status'=>2,'content'=>$msg));
+                    $order->where('id',$oid)->update(['status'=>2,'content'=>$msg]);
                     break;
 
                 case 2:
                     $aop = new AopClient;
-                    $content = array(
+                    $content = [
                         'body'=>$description,
-                        'subject'=>'LiveTrain 直播流量购买',
+                        'subject'=>'LiveTrain',
                         'out_trade_no'=> $number,
                         'timeout_express'=>'30m',
                         'total_amount'=>round($money,2),
                         'product_code'=>'QUICK_MSECURITY_PAY',
                         'seller_id'=>$udId
-                    );
+                    ];
                     $msg['al'] = $aop->pay($content);
-                    $order->where('id',$oid)->update(array('status'=>2,'content'=>json_encode($content)));
+                    $order->where('id',$oid)->update(['status'=>2,'content'=>json_encode($content)]);
                     break;
                 default:
                     $msg['message'] =  '请选择支付类型';
