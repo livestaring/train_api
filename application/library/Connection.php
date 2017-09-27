@@ -276,11 +276,8 @@ abstract class Connection
                 if (empty($config['dsn'])) {
                     $config['dsn'] = $this->parseDsn($config);
                 }
-                if ($config['debug']) {
-                    $startTime = microtime(true);
-                    Log::record('[ DB ] CONNECT:[ UseTime:' . number_format(microtime(true) - $startTime, 6) . 's ] ' . $config['dsn'], 'sql');
-
-                }
+                $startTime = microtime(true);
+                Log::record('[ DB ] CONNECT:[ UseTime:' . number_format(microtime(true) - $startTime, 6) . 's ] ' . $config['dsn'], 'sql');
                 $this->links[$linkNum] = new PDO($config['dsn'], $config['username'], $config['password'], $params);
 
             } catch (\PDOException $e) {
