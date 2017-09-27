@@ -54,4 +54,11 @@ class Bootstrap extends Yaf_Bootstrap_Abstract{
         }
     }
 
+    public function _initLog() {
+        $str = '================================================LOG================================================';
+        Log::write($str,'info');
+        $request = $_REQUEST;
+        unset($request['token']);
+        Log::write(json_encode($request),'request');
+    }
 }
