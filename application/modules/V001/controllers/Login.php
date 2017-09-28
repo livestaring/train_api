@@ -75,6 +75,7 @@ class LoginController extends Controller
                 'firm.exist' => '企业码不存在',
                 'device.alphaDash' => '设备编码只能是字母、数字和下划线_及破折号-',
             ]);
+
             $redis = Yaf_Registry::get('redis');
             $vCode = $redis->get('Code-'.$content['phone']);
             if ($validate->check($content) && $vCode == $content['code']){
@@ -84,11 +85,11 @@ class LoginController extends Controller
                 $ip = $this->ip(1,true);
                 $data['data'] = $login->signInAction($content,$ip);
                 if(!empty($data['data'])){
-                    $data['device'] = $content['device'];
-                    $data['token'] = $this->tokenProduce($data['data']['phone'],$data);
                     $message = new Messages();
                     $message->account_import([(string)$data['data']['id'],$data['data']['nickname'],$data['data']['avatar']]);
                     $data['tim'] = $message->usrsig($data['data']['id']);
+                    $data['device'] = $content['device'];
+                    $data['token'] = $this->tokenProduce($data['data']['phone'],$data);
                     $data['udid'] = $data['data']['id'];
                     unset($data['data']['id']);
                     unset($data['device']);
