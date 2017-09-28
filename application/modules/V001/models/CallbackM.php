@@ -73,15 +73,15 @@ class CallbackModel
                             $data['channel'] = $channel;
                             $redis->set('Flow-'.$channel, json_encode($data),5*60);
                     }
-                    if($flow['mbyte'] <= $flow['use']){
-                        $client->push()
-                            ->setPlatform('all')
-                            ->addRegistrationId($jsUser['device'])
-                            ->message('您的房间流量已用完、系统将自动关闭您的直播',['extras'=>['type'=>2]])
-                            ->send();
-                        $message = new Messages();
-                        $message->destroy_group([$channel]);//解散群组
-                    }
+//                    if($flow['mbyte'] <= $flow['use']){
+//                        $client->push()
+//                            ->setPlatform('all')
+//                            ->addRegistrationId($jsUser['device'])
+//                            ->message('您的房间流量已用完、系统将自动关闭您的直播',['extras'=>['type'=>2]])
+//                            ->send();
+//                        $message = new Messages();
+//                        $message->destroy_group([$channel]);//解散群组
+//                    }
                 }
             }
         }
@@ -122,7 +122,8 @@ class CallbackModel
         $aop->alipayrsaPublicKey = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnAovl5swrFclV2BkKI7dLAf5rmMv9hSa3IvgixQ9KyJHlYnVklFLpTWs3PYd3O2A0x8z8ef8GFzQ5E0lgD8qS1+OAuj9IqccQrQns95HRLE1BxV1AeFcGP9PmpWu1cIyue3f4eeswn5UI7SFh3h89WmYd851+JmFhcs13LMb6uVAmLc5OYS2EEIjNGpmSuVvkB0ADEdcRCEjtXZVhxK1ZM89LctblpdZvJU5kPxypZV8QjDcn+QUv2+2Iz0iUVNjBCpCGVeB6UC6Qs3TecjjXdBtlFivR7yznHxrqE1ll/mQCV4jks/BbgJ6tgmbZugIyFqw6EoRVeoy4c6VuPgNFQIDAQAB';
         $redis = Yaf_Registry::get('redis');
         $jsOrder = json_decode($redis->get('Order-'.$content['out_trade_no']),true);
-        if($aop->rsaCheckV1($content, null, "RSA2")){
+        $status = $aop->rsaCheckV1($content, null, "RSA2");
+        if($status == true){
             if($this->paySuccess($jsOrder,$content)){
                 Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>5,'callpost'=>json_encode($content)]);
             }else{
@@ -142,7 +143,7 @@ class CallbackModel
     public function paySuccess($order,$pay)
     {
         $config = Db::name('config')->field('id,value,amount')->where('id',$order['cid'])->find();
-        if($config['value'] == $pay['receipt_amount']*100 && $config['amount'] == $order['amount']){
+        if(round($config['value']/100,2) == $pay['receipt_amount'] && $config['amount'] == $order['amount']){
             $where['udid'] = $order['udid'];
             $where['llid'] = $order['llid'];
             $where['parent'] = 0;
@@ -154,13 +155,13 @@ class CallbackModel
                 $data['parent'] = $flow['id'];
                 $data['cid'] = $config['id'];
                 $data['mbyte'] = $config['amount'] * 1024;
-                $data['use'] = 0;
+                $data['muse'] = 0;
                 Db::name('flow')->insert($data);
                 Db::name('flow')->where('id',$flow['id'])->setInc('mbyte',$config['amount'] * 1024);
             }else{
                 //创建主记录
                 $where['mbyte'] = $config['amount']*1024;
-                $where['use'] = 0;
+                $where['muse'] = 0;
                 $flowid = Db::name('flow')->insertGetId($where);
                 //添加购买的子记录
                 $data['udid'] = $order['udid'];
@@ -168,7 +169,7 @@ class CallbackModel
                 $data['parent'] = $flowid;
                 $data['cid'] = $config['id'];
                 $data['mbyte'] = $config['amount'] * 1024;
-                $data['use'] = 0;
+                $data['muse'] = 0;
                 Db::name('flow')->insert($data);
             }
             return true;
