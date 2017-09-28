@@ -41,7 +41,11 @@ class AboutController extends Controller
                 if($user){
                     $About = new AboutModel();
                     $data = $About->uploadAction($file);
-                    $code = 200;
+                    if(!empty($data['code'])){
+                        $code = 400;
+                    }else{
+                        $code = 200;
+                    }
                 }else{
                     $code = 300;
                     $data['message'] = '登录超时、请重新登录';
