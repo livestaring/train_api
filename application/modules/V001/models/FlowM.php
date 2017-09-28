@@ -16,7 +16,7 @@ class FlowModel
         $where['parent'] = 15;
         $where['type'] = 1;
         $where['enabled'] = 1;
-        $msg['lists'] = Db::name('config')->field('id as cid,name,value,amount')->where($where)->order('sort asc')->select();
+        $msg['lists'] = Db::name('config')->field('id as cid,name,FORMAT(value /100,2) as value,amount')->where($where)->order('sort asc')->select();
         return $msg;
     }
 
@@ -27,7 +27,7 @@ class FlowModel
                 ->where(['id'=>$cid,'parent'=>15,'enabled'=>1])
                 ->find();
         if($config){
-            $money = $config['value']*100;
+            $money = round($config['value']/100,2);
             $user = Db::name('users_detail')->where('id',$udId)->find();
             $uid = $udId + 10000000;
             $number = date('ymd').$uid.date('His');
@@ -36,7 +36,7 @@ class FlowModel
             $where['number'] = $number;
             $where['udid'] = $udId;
             $where['cid'] = $cid;
-            $where['money'] = $money;
+            $where['money'] = $money*100;
             $where['amount'] = $config['amount'];
             $where['type'] = $content['type'];
             $where['status'] = 1;
@@ -50,7 +50,7 @@ class FlowModel
                     $content = [
                         'body'=>$description,
                         'trade'=> $number,
-                        'total'=>round($money,2),
+                        'total'=>$money,
                     ];
                     $msg['number'] = $wxpay->pay($content);
                     $order->where('id',$oid)->update(['status'=>2,'sendpost'=>$msg]);
@@ -68,7 +68,7 @@ class FlowModel
                         . "\"subject\": \"LiveTrain 流量购买\","
                         . "\"out_trade_no\": \"$number\","
                         . "\"timeout_express\": \"30m\","
-                        . "\"total_amount\": \"".round($money,2)."\","
+                        . "\"total_amount\": \"$money\","
                         . "\"product_code\":\"QUICK_MSECURITY_PAY\"
                            }";
                     $msg['number'] = $aop->pay($content);
