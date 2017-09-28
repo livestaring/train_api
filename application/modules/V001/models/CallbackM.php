@@ -9,6 +9,7 @@ Yaf_Loader::import(EXTEND_PATH.'/qlive/Lives.php');
 Yaf_Loader::import(EXTEND_PATH.'/qmessage/Messages.php');
 Yaf_Loader::import(EXTEND_PATH.'/qvideo/Videos.php');
 Yaf_Loader::import(EXTEND_PATH.'/jpush/Client.php');
+Yaf_Loader::import(EXTEND_PATH.'/alipay/AopClient.php');
 
 
 class CallbackModel
@@ -16,7 +17,7 @@ class CallbackModel
     /**
      * 检查关闭断流的直播室
      */
-    public function liveList()
+    public function liveListAction()
     {
         $lives = new Lives();
         $stime = strtotime(date('Y-m-d H:i'))+300;
@@ -36,7 +37,7 @@ class CallbackModel
     /**
      * 扣除流量,返回剩余流量
      */
-    public function liveFlow()
+    public function liveFlowAction()
     {
         $lives = new Lives();
         $stime = strtotime(date('Y-m-d H:i'))+300;
@@ -89,7 +90,7 @@ class CallbackModel
     /**
      * @param array $array 解散直播室群组回调
      */
-    public function closeGroup($array)
+    public function closeGroupAction($array)
     {
         $channel = $array['GroupId'];
         $liveSet = new Lives();
@@ -115,54 +116,64 @@ class CallbackModel
         }
     }
 
-    public function aliPay($content)
+    public function aliPayAction($content)
     {
         $aop = new AopClient;
         $aop->alipayrsaPublicKey = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnAovl5swrFclV2BkKI7dLAf5rmMv9hSa3IvgixQ9KyJHlYnVklFLpTWs3PYd3O2A0x8z8ef8GFzQ5E0lgD8qS1+OAuj9IqccQrQns95HRLE1BxV1AeFcGP9PmpWu1cIyue3f4eeswn5UI7SFh3h89WmYd851+JmFhcs13LMb6uVAmLc5OYS2EEIjNGpmSuVvkB0ADEdcRCEjtXZVhxK1ZM89LctblpdZvJU5kPxypZV8QjDcn+QUv2+2Iz0iUVNjBCpCGVeB6UC6Qs3TecjjXdBtlFivR7yznHxrqE1ll/mQCV4jks/BbgJ6tgmbZugIyFqw6EoRVeoy4c6VuPgNFQIDAQAB';
-        $flag = $aop->rsaCheckV1($content, null, "RSA2");
-//        $order = Db::name('Order');
-//        $where['description'] = json_encode($flag);
-//        $where['content'] = json_encode($content);
-//        $order->insert(json_encode($flag));
-        return $flag;
+        $redis = Yaf_Registry::get('redis');
+        $jsOrder = json_decode($redis->get('Order-'.$content['out_trade_no']),true);
+        if($aop->rsaCheckV1($content, null, "RSA2")){
+            if($this->paySuccess($jsOrder,$content)){
+                Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>5,'callpost'=>json_encode($content)]);
+            }else{
+                Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>4,'callpost'=>json_encode($content)]);
+            }
+        }else{
+            Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>3,'callpost'=>json_encode($content)]);
+        }
+        $redis->del('Order-'.$content['out_trade_no']);
     }
 
-    public function wxPay($content)
+    public function wxPayAction($content)
     {
         return 0;
     }
 
-    public function paySuccess()
+    public function paySuccess($order,$pay)
     {
-        $where['udid'] = $udId;
-        $where['llid'] = $content['llid'];
-        $where['parent'] = 0;
-        $where['cid'] = 0;
-        $flow = Db::name('flow')->where($where)->find();
-        if($flow){
-            //主记录添加流量
-            Db::name('flow')->where('id',$flow['id'])->setInc('mbyte',$config['value'] * 1024);
-            //添加购买的子记录
-            $data['udid'] = $udId;
-            $data['llid'] = $content['llid'];
-            $data['parent'] = $flow['id'];
-            $data['cid'] = $content['cid'];
-            $data['mbyte'] = $config['value'] * 1024;
-            $data['use'] = 0;
-            Db::name('flow')->insert($data);
+        $config = Db::name('config')->field('id,value,amount')->where('id',$order['cid'])->find();
+        if($config['value'] == $pay['receipt_amount']*100 && $config['amount'] == $order['amount']){
+            $where['udid'] = $order['udid'];
+            $where['llid'] = $order['llid'];
+            $where['parent'] = 0;
+            $where['cid'] = 0;
+            $flow = Db::name('flow')->field('id')->where($where)->find();
+            if($flow){
+                $data['udid'] = $order['udid'];
+                $data['llid'] = $order['llid'];
+                $data['parent'] = $flow['id'];
+                $data['cid'] = $config['id'];
+                $data['mbyte'] = $config['amount'] * 1024;
+                $data['use'] = 0;
+                Db::name('flow')->insert($data);
+                Db::name('flow')->where('id',$flow['id'])->setInc('mbyte',$config['amount'] * 1024);
+            }else{
+                //创建主记录
+                $where['mbyte'] = $config['amount']*1024;
+                $where['use'] = 0;
+                $flowid = Db::name('flow')->insertGetId($where);
+                //添加购买的子记录
+                $data['udid'] = $order['udid'];
+                $data['llid'] = $order['llid'];
+                $data['parent'] = $flowid;
+                $data['cid'] = $config['id'];
+                $data['mbyte'] = $config['amount'] * 1024;
+                $data['use'] = 0;
+                Db::name('flow')->insert($data);
+            }
+            return true;
         }else{
-            //创建主记录
-            $where['mbyte'] = $config['value']*1024;
-            $where['use'] = 0;
-            $flowid = Db::name('flow')->insertGetId($where);
-            //添加购买的子记录
-            $data['udid'] = $udId;
-            $data['llid'] = $content['llid'];
-            $data['parent'] = $flowid;
-            $data['cid'] = $content['cid'];
-            $data['mbyte'] = $config['value'] * 1024;
-            $data['use'] = 0;
-            Db::name('flow')->insert($data);
+            return false;
         }
     }
 }

@@ -6,35 +6,34 @@
  * Time: 15:15
  */
 Yaf_Loader::import(MODULES_PATH.'V001/models/CallbackM.php');
+Yaf_Loader::import(MODULES_PATH.'V001/controllers/Controller.php');
 
-class CallbackController
+class CallbackController extends Controller
 {    //定时任务
-    public function liveList()
+    public function liveListAction()
     {
         $call = new CallbackModel();
-        $call->liveList();
-        $call->liveFlow();
+        $call->liveListAction();
+        $call->liveFlowAction();
     }
 
 
     //IM回调
-    public function closeGroup()
+    public function closeGroupAction()
     {
         $call = new CallbackModel();
-        $call->closeGroup($_POST);
+        $call->closeGroupAction($_POST);
     }
-    public function aliPay()
+    public function aliPayAction()
     {
         $call = new CallbackModel();
-        $call->aliPay($_POST);
-        $data['Callback/aliPay'] = $_POST;
-        Log::record(json_encode($data));
+        $call->aliPayAction($_POST);
     }
 
-    public function wxPay()
+    public function wxPayAction()
     {
         $call = new CallbackModel();
-        $call->wxPay($_POST);
+        $call->wxPayAction($_POST);
         $data['Callback/wxPay'] = $_POST;
         Log::record(json_encode($data));
     }
