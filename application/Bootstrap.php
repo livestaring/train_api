@@ -55,8 +55,8 @@ class Bootstrap extends Yaf_Bootstrap_Abstract{
     }
 
     public function _initLog() {
-        $str = '================================================LOG================================================';
+        $str = date('Y-m-d').'======================================LOG========================================'.date('H:i:s');
         Log::write($str,'info');
-        Log::write(json_encode($_REQUEST),'request');
+        Log::write($_REQUEST,'request');
     }
 }
