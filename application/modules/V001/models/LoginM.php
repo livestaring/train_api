@@ -60,7 +60,7 @@ class LoginModel
     public function recordAction($udid,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('order')
-            ->field('o.number,o.money,o.lasttime,o.type,o.status,c.name')->alias('o')
+            ->field('o.number,FORMAT(o.money /100,2) as money,o.lasttime,o.type,o.status,c.name')->alias('o')
             ->join('config c','c.id = o.cid')
             ->where('udid',$udid)
             ->page($page,$number)
