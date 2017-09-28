@@ -16,17 +16,18 @@ class FlowModel
         $where['parent'] = 15;
         $where['type'] = 1;
         $where['enabled'] = 1;
-        $msg['lists'] = Db::name('config')->field('id as cid,name,value')->where($where)->order('sort asc')->select();
+        $msg['lists'] = Db::name('config')->field('id as cid,name,value,amount')->where($where)->order('sort asc')->select();
         return $msg;
     }
 
     public function buyAction($udId,$content)
     {
+        $cid = $content['cid'];
         $config = Db::name('config')
-                ->where(['id'=>$content['cid'],'parent'=>15,'enabled'=>1])
+                ->where(['id'=>$cid,'parent'=>15,'enabled'=>1])
                 ->find();
         if($config){
-            $money = $config['sort']*100;
+            $money = $config['value']*100;
             $user = Db::name('users_detail')->where('id',$udId)->find();
             $uid = $udId + 10000000;
             $number = date('ymd').$uid.date('His');
@@ -34,14 +35,14 @@ class FlowModel
             $order = Db::name('order');
             $where['number'] = $number;
             $where['udid'] = $udId;
-            $where['cid'] = $content['cid'];
+            $where['cid'] = $cid;
             $where['money'] = $money;
-            $where['amount'] = $config['value'];
+            $where['amount'] = $config['amount'];
             $where['type'] = $content['type'];
             $where['status'] = 1;
             $where['description'] = $description;
             $oid = $order->insertGetId($where);
-            $msg['number'] = $number;
+            $redis = Yaf_Registry::get('redis');
             switch ($content['type'])
             {
                 case 1:
@@ -51,26 +52,31 @@ class FlowModel
                         'trade'=> $number,
                         'total'=>round($money,2),
                     ];
-                    $msg['wx'] = $wxpay->pay($content);
-                    $order->where('id',$oid)->update(['status'=>2,'content'=>$msg]);
+                    $msg['number'] = $wxpay->pay($content);
+                    $order->where('id',$oid)->update(['status'=>2,'sendpost'=>$msg]);
                     break;
 
                 case 2:
+                    $send['oid'] = $oid;
+                    $send['cid'] = $cid;
+                    $send['udid'] = $udId;
+                    $send['llid'] = $content['llid'];
+                    $send['money'] = $money;
+                    $send['amount'] = $config['amount'];
                     $aop = new AopClient;
-                    $content = [
-                        'body'=>$description,
-                        'subject'=>'LiveTrain',
-                        'out_trade_no'=> $number,
-                        'timeout_express'=>'30m',
-                        'total_amount'=>round($money,2),
-                        'product_code'=>'QUICK_MSECURITY_PAY',
-                        'seller_id'=>$udId
-                    ];
-                    $msg['al'] = $aop->pay($content);
-                    $order->where('id',$oid)->update(['status'=>2,'content'=>json_encode($content)]);
+                    $content ="{\"body\":\"$description\","
+                        . "\"subject\": \"LiveTrain 流量购买\","
+                        . "\"out_trade_no\": \"$number\","
+                        . "\"timeout_express\": \"30m\","
+                        . "\"total_amount\": \"".round($money,2)."\","
+                        . "\"product_code\":\"QUICK_MSECURITY_PAY\"
+                           }";
+                    $msg['number'] = $aop->pay($content);
+                    $redis->set('Order-'.$number, json_encode($send),30*60);
+                    $order->where('id',$oid)->update(['status'=>2,'sendpost'=>json_encode($content)]);
                     break;
                 default:
-                    $msg['message'] =  '请选择支付类型';
+                    $msg['number'] =  '请选择支付类型';
                     $msg['code'] = 400;
 
             }
