@@ -194,6 +194,7 @@ class LiveModel
                 $live = new Lives();
                 $list['url'] = $live->getPlayUrl($channel['channel']);
                 $list['info'] = $this->infoAction($data['llid'],$firm);
+                $list['channel'] = $channel['channel'];
                 Db::name('live_list')->where(['id'=>$data['llid']])->inc('click')->setInc('viewing');
                 $list['message'] = '进入课堂';
                 break;
