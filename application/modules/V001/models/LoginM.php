@@ -40,12 +40,6 @@ class LoginModel
         return $database;
     }
 
-    public function signOutAction()
-    {
-        $msg['message'] = '成功退出登录';
-        return $msg;
-    }
-
     public function editAction($data,$udid,$path,$file)
     {
         if($path && $file){

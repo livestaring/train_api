@@ -126,8 +126,7 @@ class LoginController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $code = 200;
-                    $login = new LoginModel();
-                    $data = $login->signOutAction($user['id']);
+                    $data['message'] = '成功退出登录';
                     $redis = Yaf_Registry::get('redis');
                     $redis->del('User-'.$content['phone']);
                 }else{
