@@ -451,9 +451,12 @@ class LiveController extends Controller
                 if($user){
                     $live = new LiveModel();
                     $data = $live->launchAction($content,$user);
+                    $redis = Yaf_Registry::get('redis');
                     if($content['status'] == 1){
-                        $redis = Yaf_Registry::get('redis');
                         $redis->set('Live-'.$data['channel'], json_encode($data),12*60*60);
+                    }else{
+                        $redis->del('Live-'.$data['channel']);
+                        unset($data['channel']);
                     }
                     $code = 200;
                 }else{

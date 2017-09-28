@@ -168,6 +168,7 @@ class LiveModel
                 $play = Db::name('live_list')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
                 Db::name('live_list')->where($where)->update(['play'=>$play['play'],'status'=>5]);
                 $message->destroy_group([$liveList['channel']]);//解散群组
+                $list['channel'] = $liveList['channel'];
                 $list['message'] = '课程结束';
                 break;
             default:
