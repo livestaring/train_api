@@ -1,10 +1,13 @@
 <?php
 
-require_once 'AopEncrypt.php';
+Yaf_Loader::import(EXTEND_PATH.'/alipay/AopEncrypt.php');
+Yaf_Loader::import(EXTEND_PATH.'/alipay/EncryptParseItem.php');
+Yaf_Loader::import(EXTEND_PATH.'/alipay/SignData.php');
+Yaf_Loader::import(EXTEND_PATH.'/alipay/AlipayTradeAppPayRequest.php');
 
 class AopClient {
 	//应用ID
-	public $appId;
+	public $appId = '2017091408719697';
 	
 	//私钥文件路径
 	public $rsaPrivateKeyFilePath;
@@ -47,7 +50,7 @@ class AopClient {
 
 
 	//签名类型
-	public $signType = "RSA";
+	public $signType = "RSA2";
 
 
 	//加密密钥和类型
@@ -57,6 +60,18 @@ class AopClient {
 	public $encryptType = "AES";
 
 	protected $alipaySdkVersion = "alipay-sdk-php-20161101";
+
+
+    public function pay($content)
+    {
+        $this->rsaPrivateKeyFilePath = EXTEND_PATH.'alipay/key/privatekey.pem';
+        $request = new AlipayTradeAppPayRequest();
+        $request->setNotifyUrl(HTTP_LIVESTAR.VERSION_LIVESTAR.'/Callback/aliPay');
+        $request->setBizContent($content);
+        $response = $this->sdkExecute($request);
+        return $response;
+    }
+
 
 	public function generateSign($params, $signType = "RSA") {
 		return $this->sign($this->getSignContent($params), $signType);
