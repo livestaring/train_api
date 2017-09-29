@@ -40,6 +40,16 @@ class LoginModel
         return $database;
     }
 
+
+    public function shareAction($firm)
+    {
+        $data = Db::name('firm')
+            ->field('title,content,image')
+            ->where(['code'=>$firm])
+            ->find();
+        return $data;
+    }
+
     public function editAction($data,$udid,$path,$file)
     {
         if($path && $file){
