@@ -5,8 +5,8 @@
  * Date: 2017-9-22
  * Time: 17:54
  */
-Yaf_Loader::import(MODULES_PATH.'V001/controllers/Controller.php');
-Yaf_Loader::import(MODULES_PATH.'V001/models/AboutM.php');
+Yaf_Loader::import(MODULES_PATH.'V002/controllers/Controller.php');
+Yaf_Loader::import(MODULES_PATH.'V002/models/AboutM.php');
 
 class AboutController extends Controller
 {
