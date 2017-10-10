@@ -25,11 +25,18 @@ class CallbackModel
         if(!empty($liveList)){
             foreach ($liveList as $v){
                 $getStatus = $lives->channelGetStatus($stime,$v['channel']);
-                if($getStatus['status'] == 3){
-                    $message = new Messages();
-                    $message->destroy_group([$v['channel']]);
-                    sleep(3);
+                if(!empty($getStatus['status'])){
+                    if($getStatus['status'] != 1){
+                        $message = new Messages();
+                        $message->destroy_group([$v['channel']]);
+                    }
+                }else{
+                    $where['id'] = $v['id'];
+                    $where['channel'] = $v['channel'];
+                    $where['status'] = 2;
+                    Db::name('live_list')->where($where)->update(['status'=>3]);
                 }
+                sleep(1);
             }
         }
     }
@@ -99,7 +106,7 @@ class CallbackModel
         $where['channel'] = $channel;
         $where['status'] = 2;
         Db::name('live_list')->where($where)->update(['status'=>5]);
-        sleep(3);
+        sleep(1);
         $this->deleteChannel($channel);
     }
     /**
