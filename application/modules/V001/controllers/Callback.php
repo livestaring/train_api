@@ -9,14 +9,17 @@ Yaf_Loader::import(MODULES_PATH.'V001/models/CallbackM.php');
 Yaf_Loader::import(MODULES_PATH.'V001/controllers/Controller.php');
 
 class CallbackController extends Controller
-{    //定时任务
+{
+    //定时任务
+    //yafcli文档
+    //http://blog.phpdr.net/yaf%e4%b8%ad%e4%bd%bf%e7%94%a8%e5%91%bd%e4%bb%a4%e8%a1%8ccli%e6%a8%a1%e5%bc%8f.html
     public function liveListAction()
     {
+        Log::write('Callback','auto');
         $call = new CallbackModel();
         $call->liveListAction();
         $call->liveFlowAction();
     }
-
 
     //IM回调
     public function closeGroupAction()

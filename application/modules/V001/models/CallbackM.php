@@ -19,9 +19,12 @@ class CallbackModel
      */
     public function liveListAction()
     {
+        Log::write('Callback','liveList');
         $lives = new Lives();
         $stime = strtotime(date('Y-m-d H:i'))+300;
         $liveList = Db::name('live_list')->where('status',2)->select();
+        $lastSql = Db::name('live_list')->getLastSql();
+        Log::write($lastSql,'SQL');
         if(!empty($liveList)){
             foreach ($liveList as $v){
                 $getStatus = $lives->channelGetStatus($stime,$v['channel']);
@@ -36,6 +39,7 @@ class CallbackModel
                     $where['status'] = 2;
                     Db::name('live_list')->where($where)->update(['status'=>3]);
                 }
+                Log::write($liveList,'array');
                 sleep(1);
             }
         }
@@ -46,6 +50,7 @@ class CallbackModel
      */
     public function liveFlowAction()
     {
+        Log::write('Callback','liveFlow');
         $lives = new Lives();
         $stime = strtotime(date('Y-m-d H:i'))+300;
         $lists = $lives->channelList($stime,null,1);
@@ -80,16 +85,17 @@ class CallbackModel
                             $data['channel'] = $channel;
                             $redis->set('Flow-'.$channel, json_encode($data),5*60);
                     }
-//                    if($flow['mbyte'] <= $flow['use']){
-//                        $client->push()
-//                            ->setPlatform('all')
-//                            ->addRegistrationId($jsUser['device'])
-//                            ->message('您的房间流量已用完、系统将自动关闭您的直播',['extras'=>['type'=>2]])
-//                            ->send();
-//                        $message = new Messages();
-//                        $message->destroy_group([$channel]);//解散群组
-//                    }
+                    if($flow['mbyte'] <= $flow['use']){
+                        $client->push()
+                            ->setPlatform('all')
+                            ->addRegistrationId($jsUser['device'])
+                            ->message('您的房间流量已用完、系统将自动关闭您的直播',['extras'=>['type'=>2]])
+                            ->send();
+                        $message = new Messages();
+                        $message->destroy_group([$channel]);//解散群组
+                    }
                 }
+                Log::write($channelStat,'array');
             }
         }
     }
@@ -99,6 +105,7 @@ class CallbackModel
      */
     public function closeGroupAction($array)
     {
+        Log::write('Callback','closeGroup');
         $channel = $array['GroupId'];
         $liveSet = new Lives();
         $liveSet->channelSetStatus(strtotime(date('Y-m-d H:i'))+300,$channel,0);//关闭推流
@@ -106,32 +113,38 @@ class CallbackModel
         $where['channel'] = $channel;
         $where['status'] = 2;
         Db::name('live_list')->where($where)->update(['status'=>5]);
+        $lastSql = Db::name('live_list')->getLastSql();
+        Log::write($lastSql,'SQL');
+        Log::write($array,'array');
         sleep(1);
-        $this->deleteChannel($channel);
+        $this->deleteChannelAction($channel);
     }
     /**
      * @param string $channel 删除视频
      */
-    public function deleteChannel($channel)
+    public function deleteChannelAction($channel)
     {
+        Log::write('Callback','deleteChannel');
         $video = new Videos();
         $plays = $video->describeVodPlayInfo($channel);//依照视频名称前缀获取视频信息
         if(is_array($plays)) {
             foreach ($plays as $v2) {
                 $video->deleteVodFile($v2['fileId']);//删除视频
             }
+            Log::write($plays,'array');
         }
     }
 
     public function aliPayAction($content)
     {
+        Log::write('Callback','aliPay');
         $aop = new AopClient;
         $aop->alipayrsaPublicKey = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnAovl5swrFclV2BkKI7dLAf5rmMv9hSa3IvgixQ9KyJHlYnVklFLpTWs3PYd3O2A0x8z8ef8GFzQ5E0lgD8qS1+OAuj9IqccQrQns95HRLE1BxV1AeFcGP9PmpWu1cIyue3f4eeswn5UI7SFh3h89WmYd851+JmFhcs13LMb6uVAmLc5OYS2EEIjNGpmSuVvkB0ADEdcRCEjtXZVhxK1ZM89LctblpdZvJU5kPxypZV8QjDcn+QUv2+2Iz0iUVNjBCpCGVeB6UC6Qs3TecjjXdBtlFivR7yznHxrqE1ll/mQCV4jks/BbgJ6tgmbZugIyFqw6EoRVeoy4c6VuPgNFQIDAQAB';
         $redis = Yaf_Registry::get('redis');
         $jsOrder = json_decode($redis->get('Order-'.$content['out_trade_no']),true);
         $status = $aop->rsaCheckV1($content, null, "RSA2");
         if($status == true){
-            if($this->paySuccess($jsOrder,$content)){
+            if($this->paySuccessAction($jsOrder,$content)){
                 Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>5,'callpost'=>json_encode($content)]);
             }else{
                 Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>4,'callpost'=>json_encode($content)]);
@@ -139,6 +152,7 @@ class CallbackModel
         }else{
             Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>3,'callpost'=>json_encode($content)]);
         }
+        Log::write($content,'array');
         $redis->del('Order-'.$content['out_trade_no']);
     }
 
@@ -147,8 +161,9 @@ class CallbackModel
         return 0;
     }
 
-    public function paySuccess($order,$pay)
+    public function paySuccessAction($order,$pay)
     {
+        Log::write('Callback','paySuccess');
         $config = Db::name('config')->field('id,value,amount')->where('id',$order['cid'])->find();
         if(round($config['value']/100,2) == $pay['receipt_amount'] && $config['amount'] == $order['amount']){
             $where['udid'] = $order['udid'];
@@ -179,6 +194,8 @@ class CallbackModel
                 $data['muse'] = 0;
                 Db::name('flow')->insert($data);
             }
+            $lastSql = Db::name('flow')->getLastSql();
+            Log::write($lastSql,'SQL');
             return true;
         }else{
             return false;
