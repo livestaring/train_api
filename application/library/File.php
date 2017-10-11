@@ -16,7 +16,7 @@ class File
     protected $config = [
         'time_format' => ' c ',
         'file_size'   => 2097152,
-        'path'        => APP_PATH.'/runtime/',
+        'path'        => APP_PATH.'/runtime/log/',
         'apart_level' => [],
     ];
 
