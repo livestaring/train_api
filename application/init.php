@@ -34,7 +34,7 @@ define('START_TIME', microtime(true));
 define('START_MEM', memory_get_usage());
 define('MODULES_PATH',  APP_PATH.'/application/modules/');
 define('EXTEND_PATH',  APP_PATH.'/application/extend/');
-define('PAGE_NUMBER',  3);
+define('PAGE_NUMBER',  20);
 
 // PHP log file
 define('LOG_FILE', $logFile);
