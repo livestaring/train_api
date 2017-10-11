@@ -92,6 +92,47 @@ class LiveController extends Controller
     }
 
     /**
+     * 删除预播
+     */
+    public function delPriorAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $llid = $content['llid'];
+                    $data = $live->delPriorAction($user,$llid);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
      * 预播列表
      */
     public function priorListsAction()
@@ -520,6 +561,49 @@ class LiveController extends Controller
     }
 
     /**
+     * 在线列表
+     */
+    public function onlineAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+                'page' => 'require|number|egt:1',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+                'page.require' => '页码不能为空',
+                'page.number' => '页码类型错误',
+                'page.egt' => '起始页过小',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $data = $live->onlineAction($content,$user['firm']);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+    /**
      * 报名预播
      */
     public function enrollAction()
@@ -581,6 +665,45 @@ class LiveController extends Controller
                 if($user){
                     $live = new LiveModel();
                     $data = $live->endAction($content['llid'],$user['firm']);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+    /**
+     * 观看回放
+     */
+    public function videoAction()
+    {
+        if($_POST){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $data = $live->videoAction($content['llid'],$user['firm']);
                     $code = 200;
                 }else{
                     $code = 300;

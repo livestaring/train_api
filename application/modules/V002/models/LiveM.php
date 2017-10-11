@@ -25,6 +25,15 @@ class LiveModel
         return $data;
     }
 
+    public function delPriorAction($user,$llid)
+    {
+        Db::name('live_list')
+            ->where(['id'=>$llid,'firm'=>$user['firm'],'udid'=>$user['id'],'status'=>1])
+            ->update(['status'=>0]);
+        $msg['message'] = '课程删除成功';
+        return$msg;
+    }
+
     public function priorListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
@@ -136,16 +145,7 @@ class LiveModel
         $liveList = Db::name('live_list')->field('channel')->where(['id'=>$data['llid'],'udid'=>$user['id']])->find();
         switch ($data['status']){
             case 1:
-                $message->create_group(array('AVChatRoom',(string)$liveList['channel'],(string)$user['id']));
-                /**
-                $usersDetail = Db::name('users_detail');
-                $class = $usersDetail->where('id',$user['id'])->find();
-                $video = new Videos();
-                if(!$class['class']){
-                    $classid = $video->createClass($user['firm'].'-'.$user['id']);
-                    $usersDetail->where('udid',$user['id'])->update(['class'=>$classid]);
-                }
-                */
+                $message->create_group(['AVChatRoom',$liveList['channel'],(string)$user['id']]);
                 $where['id'] = $data['llid'];
                 $where['udid'] = $user['id'];
                 $where['channel'] = $liveList['channel'];
@@ -167,7 +167,7 @@ class LiveModel
                 $where['channel'] = $liveList['channel'];
                 $play = Db::name('live_list')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
                 Db::name('live_list')->where($where)->update(['play'=>$play['play'],'status'=>5]);
-                $message->destroy_group([$liveList['channel']]);//解散群组
+                $message->send_group_system_notification([$liveList['channel'],'课程已结束-聊天室正在关闭']);
                 $list['channel'] = $liveList['channel'];
                 $list['message'] = '课程结束';
                 break;
@@ -206,6 +206,48 @@ class LiveModel
                 $list['message'] = '未知房间';
         }
         return $list;
+    }
+
+    public function onlineAction($data,$firm,$number=PAGE_NUMBER)
+    {
+        $where['id']=$data['llid'];
+        $where['status']=2;
+        $where['firm']=$firm;
+        $channel = Db::name('live_list')
+            ->field('channel')
+            ->where($where)
+            ->find();
+        $offset = ($data['page']-1)*$number;
+        $message = new Messages();
+        $info = $message->get_group_member_info([$channel['channel'],$number,$offset]);
+        if(empty($info['MemberNum'])){
+            $user = [];
+        }else{
+            $users = $member = [];
+            foreach ($info['MemberList'] as$k=> $v){
+                if($v['Member_Account'] < 100000000){
+                    $udid[] = $v['Member_Account'];
+                }else{
+                    $member[$k]['udid']=$v['Member_Account'];
+                    $member[$k]['nickname']='学员';
+                    $member[$k]['avatar']='';
+                }
+            }
+            if(empty($udid)){
+                $user['list'] = [];
+                $user['page'] = 0;
+                $user['count'] = 0;
+            }else{
+                $users = Db::name('users_detail')
+                    ->field('id as udid ,nickname,avatar')
+                    ->where(['id'=>['in',$udid]])
+                    ->select();
+            }
+            $user['list'] = array_merge($member,$users);
+            $user['page'] = $data['page'];
+            $user['count'] = $info['MemberNum'];
+        }
+        return $user;
     }
 
     public function enrollAction($data,$user)
@@ -268,6 +310,16 @@ class LiveModel
             ->where(['ll.id'=>$llid,'ll.firm'=>$firm,'ll.status'=>['gt',4]])
             ->find();
 
+        return $data;
+    }
+
+    public function videoAction($llid,$firm)
+    {
+        $live = Db::name('live_list');
+        $live->where(['id'=>$llid,'firm'=>$firm])->setInc('viewing');
+        $liveDb = $live->where(['id'=>$llid,'firm'=>$firm])->find();
+        $video = new Videos();
+        $data = $video->getVideoInfo($liveDb['video']);
         return $data;
     }
 }
