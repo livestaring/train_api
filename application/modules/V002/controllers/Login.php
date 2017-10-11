@@ -18,7 +18,7 @@ class LoginController extends Controller
      */
     public function codeAction()
     {
-        if($this->getRequest()->isPost()){
+        if($_POST){
             $content = $_POST;
             $validate = new Validate([
                 'phone' => 'require|number|length:11',
@@ -29,7 +29,7 @@ class LoginController extends Controller
                 'phone.length' => '手机号长度错误',
             ]);
             if ($validate->check($content)) {
-                if(0){
+                if($this->verifyCode($content['phone'])){
                     $code = 200;
                     $data['message'] = '验证码已下发,请注意查收';
                 }else{
