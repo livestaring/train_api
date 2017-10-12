@@ -1,41 +1,8 @@
-![Index](http://www.mogudeng.com/img/yof.png "Title")
-![Index](http://www.mogudeng.com/img/admin.png "Title")
-
 <H3>特点</H3>
 
-> 1: <a target="_blank" href="http://yaf.cmsphp.com/">在线文档</a>
+> 1: 全面使用 yaf.library 来实现类的自动加载
 
-> 2: <a target="_blank" href="http://yof.mylinuxer.com/">在线DEMO</a> 管理后台账号 superAdmin, 密码 123456
-
-> 1: 基于YAF 和 PDO 开发的一个PHP 框架, 简单, 易用, 高效
-
-> 2: 底层使用的鸟哥的 YAF, MySQL 封装使用的是 PDO 类, 支持链式操作, 功能强大且调用非常方便
-
-> 3: 支持多种运行环境, 根据运行环境决定域名常量, MySQL参数, 错误报告等
-
-> 4: 支持默认模型 [可以不创建模型文件也能对表进行CURD]
-
-> 5: DEMO 中包括用户的简单登录,注册,注销.文章的发布,管理,分页,个人资料修改
-
-> 6: 后台管理登录,注销,修改密码, 文章&用户管理, 权限分配 
-
-> 7: dev 下MySQL 和PHP 错误全部都打印出来, 方便调试, test , product 下将不打印, 分别记录在对应的文件里 
-
-> 8: 二种简易省市区三级联动
-
-> 9: 二个模块:User, Admin 
-
-> 10: 一些常用的函数封装, 位于 function 目录
-
-> 11: 前台使用 Bootstrap, 后台使用 Ace, 响应式布局。集成 UEditor, 上传, 二维码生成功能, uploadify, URL伪静态示例，删除了复杂的示例
-
-> 12: 全面使用 yaf.library 来实现类的自动加载
-
-> 15: 使用 setErrorHandle 来实现自定义错误输出, 方便 debug
-
-> 16: 感谢 Vampire, 果儿-高级程序猿, 资料空白，藕酥胖胖鱼, 黑白, 赵鹏, 落舞者等的建议和帮忙
-
-> 17: 当前版本 2.2
+> 2: 使用 setErrorHandle 来实现自定义错误输出, 方便 debug
 
 <H3>安装 [建议在Linux下使用]</H3>
 
@@ -123,23 +90,19 @@
 
 >> controllers => 不使用modules 情况下的控制器目录
 
->> function => 封装好的函数目录, 包括 F_Array.php , F_Basic.php, F_String.php, F_Network.php, F_File.php,等
+>> extend => 第三方类库
 
 >> library => 封装好的类库
 
->> core  => 核心类目录, 包括助手类 Helper.php, 基础控制器 C_Basic.php, PDO 类 Model.php
-
->> model => 模型文件, 默认一个模型对应一个表
-
->> modules => YAF 默认的模块文件, 示例有二个:User, Admin
-
->> plugins => YAF 默认的插件位置, 示例有 Router.php, Admin.php
+>> modules => YAF 默认的模块文件
 
 >> views => 视力文件默认目录
 
 > conf => 配置文件目录, application.ini
 
 > public => 公用文件, JS, CSS, IMG 等一般位于此
+
+> runtime => 缓存文件或日志文件
 
 <H3>内置常量</H3>
 
@@ -154,8 +117,6 @@
 > IMG_PATH => IMG 路径, 即 /img
 
 > CUR_DATE => 当前日期, 格式 Y-m-d
-
-> CUR_TIMESTAMP => 当前时间戳
 
 > SERVER_DOMAIN => 网站域名
 
@@ -185,55 +146,6 @@
 
 >> B: 默认模型: $this->m_article = $this->load('Article');, 示例中并没有 M_Articles.php 也可以加载, 但参数 Article 必须与表名对应, 即对应的表名必须是 TB_PREFIX.'article'
 
->> <H5>执行 CURD</H5>
-
->> 1:先借助 Field($field), Where($where), Order($order), Limit($limt)拼接好 SQL 语句, 不调用这几个方法代表不设置对应的条件
-
->> 2: 调用 Select, SelectOne, Update, Delete, Insert
-
->> 3: 便捷方法: SelectByID($field, $id), UpdateByID($m, $id), DeleteByID($id), SelectFieldByID($field, $id), 
-
->> <H5>Select:如示例 Index控制器Select 出登录用户的 10 个文章:</H5>
-###
-    $buffer['articles'] = $m_article->Where($where)->Order($order)->Limit($limit)->Select();
-###
-
->> <H5>登录的Select</H5>
-###
-    $field = ['id'];
-    $where = ['username' => $username, 'password' => $password];
-    $data = $this->m_user->Field($field)->Where($where)->SelectOne(); 
-###
->> <H5>Update:示例中的修改个人资料使用了 UpdateByID</H5>
-###
-    $code = $this->m_user->UpdateByID($m, USER_ID); // $code 是所影响的行数
-###
->> <H5>Insert: 示例中的添加文章</H5>
-###
-    $articleID = $this->m_article->Insert($m); // $m 是一个数组, key 是表中的字段名, $articleID 是返回的自增长ID
-###
->> <H5>Delete: 示例中的删除文章使用了 DeleteByID</H5>
-###
-    $code = $this->m_article->DeleteByID($articleID); // $code 是所影响的行数
-###
->> <H5>通用的方法, 联表查询或复杂的SQL 语句</H5>
-
->> 由于鄙人觉得复杂的 SQL 用函数来拼接有以下问题 1: 新手难以掌握, 2: 学习成本高  3: 效率低和难以维护, 故复杂的SQL, 如联表查询等用如下方式实现
-
->>> 1: 在模型里新建一个方法, 接收参数, 写原生的SQL, 并调用 Query($sql), 这样比较直观. 如 M_Admin.php 的
-###
-    // 查询文章列表 [建议将此方法写在 M_Article 里]
-    public function getUserArticles($userID){
-        $sql = 'SELECT u.username, a.* FROM '.TB_PREFIX.'user AS u '
-        . ' LEFT JOIN '.TB_PREFIX.'article AS a ON a.userID = u.id '
-        . ' WHERE a.userID = "'.$userID.'" ORDER BY a.addTime DESC LIMIT 10';
-        return $this->Query($sql);
-    }
-###
->>> 控制器里调用: $data = $this->load('Admin')->getUserArticles($userID)
-
->>> 2:通用的方法,如经常会调用到的 SQL 语句, 请在模型里封装, 如 M_City.php 里的 getCityNameById()
-
 > 三: 视图
     
 >> A: 在 YAF 指定的视图目录里创建与 Action 一样的文件名.php|.html
@@ -241,10 +153,6 @@
 >> B: 控制器调用 $this->getView()->assign($buffer);
 
 >> C: 视图文件里用模板引擎或原生PHP 展示数据就可以了
-
-> 四: function 目录里文件的引用
-
->> 如要导入 F_File.php 里的函数, 使用 Helper::import('File') 即可
 
 <H3>模块的调用 </H3>
 
@@ -286,35 +194,5 @@
 
 > 4: 调用 Commit: $m_article->Commit(); 或 Rollback : $m_article->Rollback();
 
-<H3>关于 Model.php</H3>
-
-> 1:该文件是 MySQL 的PDO 封装类
-
-> 2:读者可能有这么一个疑问, 复杂的 WHERE 该如何调用呢? 我的回答是: 自行写原生的 WHERE. 如查询 username 为 abc, password 为 cba 的 WHERE 可以用
-###
-    $where = ['username' => 'abc', 'password' => 'cba'];
-###
-> 但如果是 username 为 abc 或 cba, ID < 100 的 WHERE 呢? 用字符串模式
-###
-    $where = ' `username` = "abc" OR `username` = "cba" '
-    $where = ' `id` < "100"'
-###
-
 > 当然, 你也可以使用 YOF 中的类来写得更优雅些
     <a target="_blank" href="http://www.iloveyaf.com/2015/06/28/16%EF%BC%9Acurd/">请点击这里查看强大的 SQL 拼接方法, 支持Where, ORR, Order 无限次数调用</a>, 或者打开 application/controllers/Test.php 查看测试用例
-
-
-> 3: 特殊的 Update 语句, 比如 id 为 1 的文章的阅读数要加 1, 按如下方式调用
-###
-    $m = ['views' => 'views+1'];
-    $where = ['id' => 1];
-    $this->m_article->Where($where)->Limit(1)->Update($m, TRUE); // Update 加第二个参数: TRUE
-###
-
-<H3>扩展</H3>
-
-> 根据 YAF 规则扩展插件
-
-> 自行编写类库
-
-其他: 若发现有BUG 或更好的建议,请联系大眼猫 QQ: 381345509, 谢谢!
