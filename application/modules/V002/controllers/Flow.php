@@ -74,12 +74,10 @@ class FlowController extends Controller
                     $flow = new FlowModel();
                     $data = $flow->buyAction($user['id'],$content);
                     $code = 200;
-//                    if(!empty($data['code'])){
-//                        $code = $data['code'];
-//                    }else{
-//                        $redis = Yaf_Registry::get('redis');
-//                        $redis->set('Live-'.$channel, json_encode($user),12*60*60);
-//                    }
+                    if(!empty($data['code'])){
+                        $code = $data['code'];
+                        unset($data['code']);
+                    }
                 }else{
                     $code = 300;
                     $data['message'] = '登录超时、请重新登录';
