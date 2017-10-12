@@ -159,8 +159,16 @@ class CallbackModel
             $where['udid'] = $array['Owner_Account'];
             $where['channel'] = $channel;
             $where['status'] = 5;
-            Db::name('live_list')->where($where)->update(['status'=>7,'task'=>$TaskId]);
-
+            $live = Db::name('live_list')->where($where)->find();
+            if($live){
+                Db::name('live_list')->where(['id'=>$live['id']])->update(['status'=>7,'task'=>$TaskId]);
+            }else{
+                $where['status'] = 2;
+                Db::name('live_list')->where($where)->update(['status'=>3]);
+                foreach ($plays as $v) {
+                    $video->deleteVodFile($v['fileId']);//删除视频
+                }
+            }
             $lastSql = Db::name('live_list')->getLastSql();
             Log::write($lastSql,'SQL');
         }
