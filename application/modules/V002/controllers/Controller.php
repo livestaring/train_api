@@ -207,20 +207,31 @@ class Controller extends Yaf_Controller_Abstract
         return false;
     }
 
+
     /**
      * POST 请求
      * @param string $url
-     * @param array $param
-     * @param boolean $post_file 是否文件上传
+     * @param array $data
+     * @param array $header
      * @return string content
      */
+//    public function httpPost($url,$data,$header=[]){
+//        $ch = curl_init($url);
+//        curl_setopt($ch, CURLOPT_HEADER, false);
+//        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+//        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+//        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+//        curl_setopt($ch, CURLOPT_ENCODING, 'gzip');
+//        curl_setopt($ch, CURLOPT_TIMEOUT, 6);
+//        curl_setopt($ch, CURLOPT_POST,true);
+//        curl_setopt($ch, CURLOPT_POSTFIELDS,$data);
+//        curl_setopt($ch, CURLOPT_HTTPHEADER,$header);
+//        $sContent = curl_exec($ch);
+//        return $sContent;
+//
+//    }
     public function httpPost($url,$param,$post_file=false){
         $oCurl = curl_init();
-        if(stripos($url,"https://")!==FALSE){
-            curl_setopt($oCurl, CURLOPT_SSL_VERIFYPEER, FALSE);
-            curl_setopt($oCurl, CURLOPT_SSL_VERIFYHOST, false);
-            curl_setopt($oCurl, CURLOPT_SSLVERSION, 1); //CURL_SSLVERSION_TLSv1
-        }
         if (is_string($param) || $post_file) {
             $strPOST = $param;
         } else {
@@ -230,8 +241,12 @@ class Controller extends Yaf_Controller_Abstract
             }
             $strPOST =  join("&", $aPOST);
         }
+        curl_setopt($oCurl, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($oCurl, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($oCurl, CURLOPT_SSLVERSION, 1);
         curl_setopt($oCurl, CURLOPT_URL, $url);
-        curl_setopt($oCurl, CURLOPT_RETURNTRANSFER, 1 );
+        curl_setopt($oCurl, CURLOPT_RETURNTRANSFER, 1);
+        curl_setopt($oCurl, CURLOPT_TIMEOUT, 6);
         curl_setopt($oCurl, CURLOPT_POST,true);
         curl_setopt($oCurl, CURLOPT_POSTFIELDS,$strPOST);
         $sContent = curl_exec($oCurl);
@@ -240,7 +255,7 @@ class Controller extends Yaf_Controller_Abstract
         if(intval($aStatus["http_code"])==200){
             return $sContent;
         }else{
-            return false;
+            return json_encode($aStatus);
         }
     }
 }

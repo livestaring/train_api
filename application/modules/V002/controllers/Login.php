@@ -18,7 +18,7 @@ class LoginController extends Controller
      */
     public function codeAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'phone' => 'require|number|length:11',
@@ -53,7 +53,7 @@ class LoginController extends Controller
      */
 	public function signInAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'phone' => 'require|number|length:11',
@@ -115,7 +115,7 @@ class LoginController extends Controller
      */
 	public function signOutAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -151,7 +151,7 @@ class LoginController extends Controller
      */
     public function editAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -220,7 +220,7 @@ class LoginController extends Controller
      */
     public function recordAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',

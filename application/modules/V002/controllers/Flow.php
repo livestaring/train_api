@@ -16,7 +16,7 @@ class FlowController extends Controller
      */
     public function listsAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -50,7 +50,7 @@ class FlowController extends Controller
      */
     public function buyAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',

@@ -18,7 +18,7 @@ class SocietyController extends Controller
      */
     public function homeAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -56,7 +56,7 @@ class SocietyController extends Controller
      */
     public function societyListsAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -94,7 +94,7 @@ class SocietyController extends Controller
      */
     public function detailedAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -133,7 +133,7 @@ class SocietyController extends Controller
      */
     public function commentListsAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -175,7 +175,7 @@ class SocietyController extends Controller
      */
     public function addPostAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $content['title'] = $this->filterEmoji($content['title']);
             $content['content'] = $this->filterEmoji($content['content']);
@@ -220,7 +220,7 @@ class SocietyController extends Controller
      */
     public function commentPostAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $content['content'] = $this->filterEmoji($content['content']);
             $validate = new Validate([
@@ -263,7 +263,7 @@ class SocietyController extends Controller
      */
     public function demandListsAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -301,7 +301,7 @@ class SocietyController extends Controller
      */
     public function demandAddAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $content['content'] = $this->filterEmoji($content['content']);
             $validate = new Validate([

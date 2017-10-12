@@ -15,7 +15,7 @@ class AboutController extends Controller
      */
     public function uploadAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',

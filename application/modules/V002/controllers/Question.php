@@ -16,7 +16,7 @@ class QuestionController extends Controller
      */
     public function addAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -75,7 +75,7 @@ class QuestionController extends Controller
      */
     public function addPostAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -135,7 +135,7 @@ class QuestionController extends Controller
      */
     public function listsAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -178,7 +178,7 @@ class QuestionController extends Controller
      */
     public function answerAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -219,7 +219,7 @@ class QuestionController extends Controller
      */
     public function resultsAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -258,7 +258,7 @@ class QuestionController extends Controller
      */
     public function rankingAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -302,7 +302,7 @@ class QuestionController extends Controller
      */
     public function excellentAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
