@@ -65,16 +65,16 @@ class CallbackModel
                     $where['channel'] = $channel;
                     $where['parent'] = 0;
                     $where['cid'] = 0;
-                    Db::name('flow')->where($where)->setInc('use',round($lists['total_bandwidth']*60));
+                    Db::name('flow')->where($where)->setInc('consume',round($lists['total_bandwidth']*60));
                     $flow = Db::name('flow')
-                        ->field('f.mbyte,f.use,ud.phone')->alias('f')
+                        ->field('f.mbyte,f.consume,ud.phone')->alias('f')
                         ->join('users_detail ud','f.udid = ud.id')
                         ->where($where)
                         ->find();
                     $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
                     $jsUser = json_decode($redis->get('User-'.$flow['phone']),true);
                     $jsFlow = json_decode($redis->get('Flow-'.$channel),true);
-                    if(round($flow['mbyte']*0.8) <= $flow['use'] && !empty($jsFlow)){
+                    if(round($flow['mbyte']*0.8) <= $flow['consume'] && !empty($jsFlow)){
                             $client->push()
                                 ->setPlatform('all')
                                 ->addRegistrationId($jsUser['device'])
@@ -85,7 +85,7 @@ class CallbackModel
                             $data['channel'] = $channel;
                             $redis->set('Flow-'.$channel, json_encode($data),5*60);
                     }
-                    if($flow['mbyte'] <= $flow['use']){
+                    if($flow['mbyte'] <= $flow['consume']){
                         $client->push()
                             ->setPlatform('all')
                             ->addRegistrationId($jsUser['device'])
@@ -177,13 +177,13 @@ class CallbackModel
                 $data['parent'] = $flow['id'];
                 $data['cid'] = $config['id'];
                 $data['mbyte'] = $config['amount'] * 1024;
-                $data['muse'] = 0;
+                $data['consume'] = 0;
                 Db::name('flow')->insert($data);
                 Db::name('flow')->where('id',$flow['id'])->setInc('mbyte',$config['amount'] * 1024);
             }else{
                 //创建主记录
                 $where['mbyte'] = $config['amount']*1024;
-                $where['muse'] = 0;
+                $where['consume'] = 0;
                 $flowid = Db::name('flow')->insertGetId($where);
                 //添加购买的子记录
                 $data['udid'] = $order['udid'];
@@ -191,7 +191,7 @@ class CallbackModel
                 $data['parent'] = $flowid;
                 $data['cid'] = $config['id'];
                 $data['mbyte'] = $config['amount'] * 1024;
-                $data['muse'] = 0;
+                $data['consume'] = 0;
                 Db::name('flow')->insert($data);
             }
             $lastSql = Db::name('flow')->getLastSql();
