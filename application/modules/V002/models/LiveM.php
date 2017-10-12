@@ -27,9 +27,13 @@ class LiveModel
 
     public function delPriorAction($user,$llid)
     {
-        Db::name('live_list')
-            ->where(['id'=>$llid,'firm'=>$user['firm'],'udid'=>$user['id'],'status'=>1])
-            ->update(['status'=>0]);
+        $where['id'] =$llid;
+        $where['firm'] =$user['firm'];
+        $where['status'] =1;
+        if(!$user['type']){
+            $where['udid'] =$user['id'];
+        }
+        Db::name('live_list')->where($where)->update(['status'=>0]);
         $msg['message'] = '课程删除成功';
         return$msg;
     }
