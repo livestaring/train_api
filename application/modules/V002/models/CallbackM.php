@@ -245,6 +245,7 @@ class CallbackModel
         if($status == true){
             if($this->paySuccessAction($jsOrder,$content)){
                 Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>5,'callpost'=>json_encode($content)]);
+                Db::name('users_detail')->where('id',$jsOrder['udid'])->setInc('consume',$content['receipt_amount']*100);
             }else{
                 Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>4,'callpost'=>json_encode($content)]);
             }
@@ -276,13 +277,13 @@ class CallbackModel
                 $data['parent'] = $flow['id'];
                 $data['cid'] = $config['id'];
                 $data['mbyte'] = $config['amount'] * 1024;
-                $data['muse'] = 0;
+                $data['consume'] = 0;
                 Db::name('flow')->insert($data);
                 Db::name('flow')->where('id',$flow['id'])->setInc('mbyte',$config['amount'] * 1024);
             }else{
                 //创建主记录
                 $where['mbyte'] = $config['amount']*1024;
-                $where['muse'] = 0;
+                $where['consume'] = 0;
                 $flowid = Db::name('flow')->insertGetId($where);
                 //添加购买的子记录
                 $data['udid'] = $order['udid'];
@@ -290,7 +291,7 @@ class CallbackModel
                 $data['parent'] = $flowid;
                 $data['cid'] = $config['id'];
                 $data['mbyte'] = $config['amount'] * 1024;
-                $data['muse'] = 0;
+                $data['consume'] = 0;
                 Db::name('flow')->insert($data);
             }
             $lastSql = Db::name('flow')->getLastSql();
