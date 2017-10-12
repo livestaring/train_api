@@ -13,7 +13,7 @@ class LoginModel
     public function signInAction($data,$ip)
     {
         $database =  Db::name('users_detail')
-            ->field('id,phone,avatar,nickname,firm,sex,section,duties')
+            ->field('id,phone,avatar,nickname,firm,sex,type,section,duties')
             ->where('phone',$data['phone'])
             ->find();
         if(!$database){
@@ -21,7 +21,8 @@ class LoginModel
             $user['nickname'] = '新用户'.mb_substr($data['phone'],7,4);
             $user['firm'] = $data['firm'];
             $user['sex'] = 0;
-            $user['status'] = 10;
+            $user['status'] = 1;
+            $user['type'] = 0;
             $user['createip'] = $ip;
             $user['lastip'] = $ip;
             $udid = Db::name('users_detail')->insertGetId($user);
@@ -32,6 +33,7 @@ class LoginModel
             $database['nickname'] =$user['nickname'];
             $database['firm'] = $data['firm'];
             $database['sex'] = 0;
+            $database['type'] = 0;
             $database['section'] = '未填写';
             $database['duties'] = '未填写';
         }else{
