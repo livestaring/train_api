@@ -297,7 +297,7 @@ class SocietyController extends Controller
         $this->returnApi($data,$code,$content);
     }
     /**
-     * 需求列表
+     * 需求发布
      */
     public function demandAddAction()
     {
