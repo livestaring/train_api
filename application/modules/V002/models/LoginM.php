@@ -17,8 +17,9 @@ class LoginModel
             ->where('phone',$data['phone'])
             ->find();
         if(!$database){
+            $nickname = '新用户'.mb_substr($data['phone'],7,4);
             $user['phone'] = $data['phone'];
-            $user['nickname'] = '新用户'.mb_substr($data['phone'],7,4);
+            $user['nickname'] = $nickname;
             $user['firm'] = $data['firm'];
             $user['sex'] = 0;
             $user['status'] = 1;
@@ -30,7 +31,7 @@ class LoginModel
             $database['id'] = $udid;
             $database['phone'] = $user['phone'];
             $database['avatar'] ='';
-            $database['nickname'] =$user['nickname'];
+            $database['nickname'] =$nickname;
             $database['firm'] = $data['firm'];
             $database['sex'] = 0;
             $database['type'] = 0;
