@@ -10,6 +10,11 @@ class Controller extends Yaf_Controller_Abstract
 {
     protected $key='v002';
 
+    public function init()
+    {
+        Yaf_Dispatcher::getInstance()->disableView();
+    }
+
     /**
      * 登录验证
      */
