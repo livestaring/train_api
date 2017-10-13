@@ -61,35 +61,42 @@ class CallbackModel
                     $channel = substr($list['channel_id'],5);
                     $redis = Yaf_Registry::get('redis');
                     $jsLive = json_decode($redis->get('Live-'.$channel),true);
-                    $where['udid'] = $jsLive['udid'];
-                    $where['channel'] = $channel;
+                    $fid = Db::name('users_detail')
+                        ->field('fi.id,fi.code,ud.phone')->alias('ud')
+                        ->join('firm fi','fi.code = ud.firm')
+                        ->where(['ud.id'=>$jsLive['udid']])
+                        ->find();
+//                    $where['udid'] = $jsLive['udid'];
+                    $where['fid'] = $fid['id'];
                     $where['parent'] = 0;
                     $where['cid'] = 0;
-                    Db::name('flow')->where($where)->setInc('use',round($lists['total_bandwidth']*60));
-                    $flow = Db::name('flow')
-                        ->field('f.mbyte,f.use,ud.phone')->alias('f')
-                        ->join('users_detail ud','f.udid = ud.id')
-                        ->where($where)
-                        ->find();
+                    Db::name('flow')->where($where)->setInc('consume',round($lists['total_bandwidth']*60));
+                    $flow = Db::name('flow')->field('mbyte,consume')->where($where)->find();
                     $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
-                    $jsUser = json_decode($redis->get('User-'.$flow['phone']),true);
+
+                    $jsUser = json_decode($redis->get('User-'.$fid['phone']),true);
                     $jsFlow = json_decode($redis->get('Flow-'.$channel),true);
-                    if(round($flow['mbyte']*0.8) <= $flow['use'] && !empty($jsFlow)){
+                    if(round($flow['mbyte']*0.8) <= $flow['consume'] && empty($jsFlow)){
                         $client->push()
                             ->setPlatform('all')
                             ->addRegistrationId($jsUser['device'])
-                            ->message('您的房间流量不足，请及时充值！',['extras'=>['type'=>1,'mbyte'=>$flow['mbyte'],'use'=>$flow['use']]])
+                            ->message('您的企业流量不足，请及时充值！',['extras'=>['type'=>1,'mbyte'=>$flow['mbyte'],'use'=>$flow['consume']]])
                             ->send();
-                        $data['time'] = date('Y-m-d H:i:s');
+                        $data['time'] = time();
                         $data['udid'] = $jsLive['udid'];
                         $data['channel'] = $channel;
                         $redis->set('Flow-'.$channel, json_encode($data),5*60);
                     }
-                    if($flow['mbyte'] <= $flow['use']){
+                    if(!empty($jsFlow)){
+                        if($jsFlow['time']+300 < time()){
+                            $redis->del('Flow-'.$channel);
+                        }
+                    }
+                    if($flow['mbyte'] <= $flow['consume']){
                         $client->push()
                             ->setPlatform('all')
                             ->addRegistrationId($jsUser['device'])
-                            ->message('您的房间流量已用完、系统将自动关闭您的直播',['extras'=>['type'=>2]])
+                            ->message('您的企业流量已用完、系统将自动关闭您的直播',['extras'=>['type'=>2]])
                             ->send();
                         $message = new Messages();
                         $message->destroy_group([$channel]);//解散群组
@@ -266,14 +273,19 @@ class CallbackModel
         Log::write('Callback','paySuccess');
         $config = Db::name('config')->field('id,value,amount')->where('id',$order['cid'])->find();
         if(round($config['value']/100,2) == $pay['receipt_amount'] && $config['amount'] == $order['amount']){
+            $fid = Db::name('users_detail')
+                ->field('fi.id')->alias('ud')
+                ->join('firm fi','fi.code = ud.firm')
+                ->where(['ud.id'=>$order['udid']])
+                ->find();
             $where['udid'] = $order['udid'];
-            $where['llid'] = $order['llid'];
+            $where['fid'] = $fid['id'];
             $where['parent'] = 0;
             $where['cid'] = 0;
             $flow = Db::name('flow')->field('id')->where($where)->find();
             if($flow){
                 $data['udid'] = $order['udid'];
-                $data['llid'] = $order['llid'];
+                $data['fid'] = $fid['id'];
                 $data['parent'] = $flow['id'];
                 $data['cid'] = $config['id'];
                 $data['mbyte'] = $config['amount'] * 1024;
@@ -287,7 +299,7 @@ class CallbackModel
                 $flowid = Db::name('flow')->insertGetId($where);
                 //添加购买的子记录
                 $data['udid'] = $order['udid'];
-                $data['llid'] = $order['llid'];
+                $data['fid'] = $fid['id'];
                 $data['parent'] = $flowid;
                 $data['cid'] = $config['id'];
                 $data['mbyte'] = $config['amount'] * 1024;
