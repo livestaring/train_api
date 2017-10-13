@@ -24,7 +24,7 @@ class CallbackModel
         $stime = strtotime(date('Y-m-d H:i'))+300;
         $liveList = Db::name('live_list')->where('status',2)->select();
         $lastSql = Db::name('live_list')->getLastSql();
-        Log::write($lastSql,'SQL');
+        Log::write($lastSql,'sql');
         if(!empty($liveList)){
             foreach ($liveList as $v){
                 $getStatus = $lives->channelGetStatus($stime,$v['channel']);
@@ -124,7 +124,7 @@ class CallbackModel
             $usersDetail->where('id',$jsOrder['udid'])->update(['class'=>$classid]);
         }
         $lastSql = Db::name('users_detail')->getLastSql();
-        Log::write($lastSql,'SQL');
+        Log::write($lastSql,'sql');
         Log::write($array,'array');
         $redis->del('Live-'.$channel);
     }
@@ -177,7 +177,7 @@ class CallbackModel
                 }
             }
             $lastSql = Db::name('live_list')->getLastSql();
-            Log::write($lastSql,'SQL');
+            Log::write($lastSql,'sql');
         }
         Log::write($array,'array');
     }
@@ -209,7 +209,7 @@ class CallbackModel
                 }
             }
             $lastSql = Db::name('live_list')->getLastSql();
-            Log::write($lastSql,'SQL');
+            Log::write($lastSql,'sql');
         }
         Log::write($data,'array');
     }
@@ -237,7 +237,7 @@ class CallbackModel
             $video->modifyVodInfo($data['fileId'],$usersDetail['class']);//修改视频属性
         }
         $lastSql = Db::name('live_list')->getLastSql();
-        Log::write($lastSql,'SQL');
+        Log::write($lastSql,'sql');
         Log::write($data,'array');
     }
 
@@ -307,7 +307,7 @@ class CallbackModel
                 Db::name('flow')->insert($data);
             }
             $lastSql = Db::name('flow')->getLastSql();
-            Log::write($lastSql,'SQL');
+            Log::write($lastSql,'sql');
             return true;
         }else{
             return false;
