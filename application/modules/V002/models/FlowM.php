@@ -11,6 +11,20 @@ Yaf_Loader::import(EXTEND_PATH.'/wxpay/WxPayApi.php');
 
 class FlowModel
 {
+    public function checkAction($firm)
+    {
+        $data = Db::name('flow')
+            ->field('fl.mbyte,fl.consume')->alias('fl')
+            ->join('firm fi','fi.id = fl.fid')
+            ->where(['fi.code'=>$firm,'fl.cid'=>0,'fl.parent'=>0])
+            ->find();
+        if(round($data['mbyte']*0.8) <= $data['consume']+10240){
+            $msg['messgae'] = '企业可用流量小于10G';
+        }
+        $msg['gbyte'] = $data['consume']/1024;
+        return $msg;
+    }
+
     public function listsAction()
     {
         $where['parent'] = 15;
@@ -60,7 +74,6 @@ class FlowModel
                     $send['oid'] = $oid;
                     $send['cid'] = $cid;
                     $send['udid'] = $udId;
-                    $send['llid'] = $content['llid'];
                     $send['money'] = $money;
                     $send['amount'] = $config['amount'];
                     $aop = new AopClient;

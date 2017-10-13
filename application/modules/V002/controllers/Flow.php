@@ -12,6 +12,40 @@ Yaf_Loader::import(MODULES_PATH.'V002/models/FlowM.php');
 class FlowController extends Controller
 {
     /**
+     * 流量检查
+     */
+    public function checkAction()
+    {
+        if($this->getRequest()->isPost()){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $flow = new FlowModel();
+                    $data = $flow->checkAction($user['firm']);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+    /**
      * 流量包列表
      */
     public function listsAction()
@@ -55,7 +89,7 @@ class FlowController extends Controller
             $validate = new Validate([
                 'token' => 'require',
                 'cid' => 'require|number|egt:1|exist:config,id',
-                'llid' => 'require|number|egt:1|exist:live_list,id',
+                'type' => 'require|number|between:1,2',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
@@ -63,10 +97,9 @@ class FlowController extends Controller
                 'cid.number' => '商品ID类型错误',
                 'cid.egt' => '商品ID错误',
                 'cid.exist' => '商品ID不存在',
-                'llid.require' => '课程不能为空',
-                'llid.number' => '课程类型错误',
-                'llid.egt' => '课程错误',
-                'llid.exist' => '课程不存在',
+                'type.require' => '支付类型不能为空',
+                'type.number' => '支付类型错误',
+                'type.between' => '支付类型不在范围内',
             ]);
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);
