@@ -3,8 +3,8 @@
 error_reporting(E_ALL ^E_NOTICE);
 date_default_timezone_set('Asia/Chongqing');
 
-define('CUR_DATE',      date('Y-m/d'));
-define('CUR_DATETIME',  date('Y-m-d H:i:s'));
+define('CUR_YEAR',      date('Ym/'));
+define('CUR_DAY',      date('d'));
 define('CUR_TIMESTAMP', time());
 define('ENV', strtoupper(ini_get('yaf.environ')));
 
@@ -16,7 +16,11 @@ switch(ENV) {
         define('VERSION_LIVESTAR', 'v001');
     break;
     case 'PRODUCT':
-        $logFile = APP_PATH.'/runtime/'.CUR_DATE.'php.log';
+        $logPath = APP_PATH.'/runtime/php/'.CUR_YEAR;
+        if (!is_dir($logPath)) {
+            mkdir($logPath, 0755, true) ;
+        }
+        $logFile = $logPath.CUR_DAY.'.log';
         ini_set('display_errors', 'off');
         ini_set('log_errors', 'on');
         ini_set('error_log', $logFile);
@@ -41,10 +45,10 @@ define('LOG_FILE', $logFile);
 
 function yofErrorHandler($errno, $errstr, $errfile, $errline, $sql = ''){
     if(ENV != 'DEV'){
-        file_put_contents(LOG_FILE, CUR_DATETIME.' '.$errno.PHP_EOL,   FILE_APPEND);
-        file_put_contents(LOG_FILE, CUR_DATETIME.' '.$errstr.PHP_EOL,  FILE_APPEND);
-        file_put_contents(LOG_FILE, CUR_DATETIME.' '.$errfile.PHP_EOL, FILE_APPEND);
-        file_put_contents(LOG_FILE, CUR_DATETIME.' '.$errline.PHP_EOL, FILE_APPEND);
+        $str = date('Y-m-d').'===============================LOG==============================='.date('H:i:s').PHP_EOL;
+        error_log($str,  3,LOG_FILE);
+        error_log($errstr.PHP_EOL,  3,LOG_FILE);
+        error_log($errfile.' - '.$errline.PHP_EOL, 3,LOG_FILE);
         /**
          *
         header('HTTP/1.1 500 Internal Server Error');
@@ -61,13 +65,6 @@ function yofErrorHandler($errno, $errstr, $errfile, $errline, $sql = ''){
             <link href="/css/bootstrap-responsive.min.css" rel="stylesheet">
             <link href="/css/docs.css" rel="stylesheet">
             <script src="/js/jquery-1.7.min.js"></script>';
-        
-        $error .= '<style>
-                body{
-                        font-family:"ff-tisa-web-pro-1","ff-tisa-web-pro-2","Lucida Grande","Helvetica Neue",Helvetica,Arial,"Hiragino Sans GB","Hiragino Sans GB W3","Microsoft YaHei UI","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
-                        padding: 10px;
-                    }
-                </style>';
         $error .= '<link href="/css/prettify.css" rel="stylesheet">';
         $error .= "<script> 
                   $(function(){
