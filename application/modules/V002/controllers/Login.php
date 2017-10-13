@@ -253,4 +253,83 @@ class LoginController extends Controller
         }
         $this->returnApi($data,$code,$content);
     }
+
+    /**
+     * 用户列表
+     */
+    public function listsAction()
+    {
+        if($this->getRequest()->isPost()){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'page' => 'require|number|egt:1',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'page.require' => '页码不能为空',
+                'page.number' => '页码类型错误',
+                'page.egt' => '起始页过小',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $code = 200;
+                    $login = new LoginModel();
+                    $data = $login->listsAction($user['firm'],$content['page']);
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 解除关系
+     */
+    public function removeAction()
+    {
+        if($this->getRequest()->isPost()){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'udid' => 'require|number|egt:1|exist:users_detail,id',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '员工不能为空',
+                'llid.number' => '员工类型错误',
+                'llid.egt' => '员工错误',
+                'llid.exist' => '员工不存在',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $code = 200;
+                    $login = new LoginModel();
+                    $data = $login->removeAction($user['firm'],$content['udid']);
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
 }

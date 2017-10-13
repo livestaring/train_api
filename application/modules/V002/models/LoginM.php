@@ -82,4 +82,24 @@ class LoginModel
         $data['count'] = Db::name('order')->where('udid',$udid)->count();
         return $data;
     }
+
+    public function listsAction($firm,$page,$number=PAGE_NUMBER)
+    {
+        $data['lists'] = Db::name('users_detail')
+            ->field('id as udid,phone,avatar,nickname,sex,section,duties')
+            ->where('firm',$firm)
+            ->page($page,$number)
+            ->order('id desc')
+            ->select();
+        $data['page'] = $page;
+        $data['count'] = Db::name('users_detail')->where('firm',$firm)->count();
+        return $data;
+    }
+
+    public function removeAction($firm,$udid)
+    {
+        Db::name('users_detail')->where(['id'=>$udid,'firm'=>$firm])->update(['firm'=>'1']);
+        $msg['message'] = '已解除与该员工的关系';
+        return $msg;
+    }
 }
