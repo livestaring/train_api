@@ -56,7 +56,7 @@ class LiveController extends Controller
      */
     public function myPriorAction()
     {
-        if($this->getRequest()->isPost()){
+        if($_POST){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -96,7 +96,7 @@ class LiveController extends Controller
      */
     public function delPriorAction()
     {
-        if($this->getRequest()->isPost()){
+        if($_POST){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -137,7 +137,7 @@ class LiveController extends Controller
      */
     public function priorListsAction()
     {
-        if($this->getRequest()->isPost()){
+        if($_POST){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -177,7 +177,7 @@ class LiveController extends Controller
      */
     public function liveListsAction()
     {
-        if($this->getRequest()->isPost()){
+        if($_POST){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -217,7 +217,7 @@ class LiveController extends Controller
      */
     public function backListsAction()
     {
-        if($this->getRequest()->isPost()){
+        if($_POST){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -256,7 +256,7 @@ class LiveController extends Controller
      */
     public function detailedAction()
     {
-        if($this->getRequest()->isPost()){
+        if($_POST){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -301,7 +301,7 @@ class LiveController extends Controller
      */
     public function addAction()
     {
-        if($this->getRequest()->isPost()){
+        if($_POST){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
@@ -363,7 +363,7 @@ class LiveController extends Controller
      */
     public function editAction()
     {
-        if($this->getRequest()->isPost()){
+        if($_POST){
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',

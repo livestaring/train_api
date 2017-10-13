@@ -97,27 +97,30 @@ class LiveModel
         $data['firm']=$user['firm'];
         $data['channel']=$user['firm'].'-'.dechex(strtotime($data['date'].' '.$data['start_time']));
         $data['status']=1;
-        $path = $data['path'];
-        $file = $data['file'];
-        unset($data['token']);
-        unset($data['path']);
-        unset($data['file']);
-        if($path && $file){
-            $path = explode(',',$path);
-            $file = explode(',',$file);
-            if(count($path) && count($file)){
-                $filePath = [];
-                foreach ($path as $k => $v){
-                    $model = new AboutModel;
-                    $filePath[$k] = $model->moveImg($v,$file[$k],3);
+
+        if(!empty($data['path']) && !empty($data['path'])){
+            $path = $data['path'];
+            $file = $data['file'];
+            unset($data['path']);
+            unset($data['file']);
+            if($path && $file){
+                $path = explode(',',$path);
+                $file = explode(',',$file);
+                if(count($path) && count($file)){
+                    $filePath = [];
+                    foreach ($path as $k => $v){
+                        $model = new AboutModel;
+                        $filePath[$k] = $model->moveImg($v,$file[$k],3);
+                    }
+                    $data['annex'] = implode(',',$filePath);
                 }
-                $data['annex'] = implode(',',$filePath);
             }
         }
+        unset($data['token']);
         $llid = Db::name('live_list')->insertGetId($data);
         $msg['llid'] = $llid;
         $msg['message'] = '课程创建成功';
-        return$msg;
+        return $msg;
     }
 
     public function editAction($llid,$user)
