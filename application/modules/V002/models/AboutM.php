@@ -82,4 +82,17 @@ class AboutModel
             return false;
         }
     }
+
+    /**
+     * 版本控制
+     */
+    public function versionAction($type)
+    {
+        $data = Db::name('version')
+            ->field('description,number,digital,forcibly,link,updatetime,createtime')
+            ->where('type',$type)
+            ->order('id desc')
+            ->find();
+        return $data;
+    }
 }

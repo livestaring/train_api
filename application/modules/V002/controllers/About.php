@@ -24,11 +24,12 @@ class AboutController extends Controller
                 'token.require' => 'token不能为空',
             ]);
             $file = $_FILES['img'];
+            $type =pathinfo($file["name"]);
             if($file['size'] > 2097152){
                 $code = 400;
                 $data['message'] = '图片尺寸不可超过2M';
 
-            }elseif($file['type'] !=  'image/png' && $file['type'] !=  'image/jpeg'){
+            }elseif($type['extension'] !=  'png' && $type['extension'] !=  'jpg' && $type['extension'] !=  'jpeg'){
                 $code = 400;
                 $data['message'] = '只能上传PNG和JPG格式的图片';
 
@@ -50,6 +51,36 @@ class AboutController extends Controller
                     $code = 300;
                     $data['message'] = '登录超时、请重新登录';
                 }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
+    /**
+     * 版本
+     */
+    public function versionAction()
+    {
+
+        if($this->getRequest()->isPost()){
+            $content = $_POST;
+            $validate = new Validate([
+                'type' => 'require|number',
+            ]);
+            $validate->message([
+                'type.require' => '类型不能为空',
+                'type.number' => '类型错误',
+            ]);
+            if($validate->check($content)) {
+                $About = new AboutModel();
+                $data = $About->versionAction($content['type']);
+                $code = 200;
             }else{
                 $code = 400;
                 $data['message'] = $validate->getError();
