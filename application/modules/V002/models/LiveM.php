@@ -7,6 +7,7 @@
  */
 
 Yaf_Loader::import(EXTEND_PATH.'/qlive/Lives.php');
+Yaf_Loader::import(EXTEND_PATH.'/qvideo/Videos.php');
 Yaf_Loader::import(EXTEND_PATH.'/qmessage/Messages.php');
 Yaf_Loader::import(MODULES_PATH.'V002/models/AboutM.php');
 
@@ -241,7 +242,7 @@ class LiveModel
                 }
             }
             if(empty($udid)){
-                $user['list'] = [];
+                $user['lists'] = [];
                 $user['page'] = 0;
                 $user['count'] = 0;
             }else{
@@ -250,7 +251,7 @@ class LiveModel
                     ->where(['id'=>['in',$udid]])
                     ->select();
             }
-            $user['list'] = array_merge($member,$users);
+            $user['lists'] = array_merge($member,$users);
             $user['page'] = $data['page'];
             $user['count'] = $info['MemberNum'];
         }
