@@ -13,7 +13,7 @@ switch(ENV) {
         ini_set('display_errors', 'on');
         define('HTTP_LIVESTAR',  'http://192.168.1.111:8090');
         define('HTTP_WEB', 'http://192.168.1.111:8092/');
-        define('VERSION_LIVESTAR', 'v001');
+        define('VERSION_LIVESTAR', 'v002');
     break;
     case 'PRODUCT':
         $logPath = APP_PATH.'/runtime/php/'.CUR_YEAR;
@@ -27,7 +27,7 @@ switch(ENV) {
 
         define('HTTP_WEB', 'http://train.img.livestaring.com/');
         define('HTTP_LIVESTAR',  'http://train.api.livestaring.com/');
-        define('VERSION_LIVESTAR', 'v001');
+        define('VERSION_LIVESTAR', 'v002');
     break;
 }
 
