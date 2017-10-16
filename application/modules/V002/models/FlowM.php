@@ -18,10 +18,12 @@ class FlowModel
             ->join('firm fi','fi.id = fl.fid')
             ->where(['fi.code'=>$firm,'fl.cid'=>0,'fl.parent'=>0])
             ->find();
+        $msg['gbyte'] = (($data['mbyte'] - $data['consume'])/1024);
         if(round($data['mbyte']*0.8) <= $data['consume']+10240){
-            $msg['messgae'] = '企业可用流量小于10G';
+            $msg['message'] = '企业可用流量小于'.$msg['gbyte'].'G';
+        }else{
+            $msg['message'] = '企业可用流量'.$msg['gbyte'].'G';
         }
-        $msg['gbyte'] = $data['consume']/1024;
         return $msg;
     }
 
