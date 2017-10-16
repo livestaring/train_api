@@ -11,8 +11,6 @@ Yaf_Loader::import(MODULES_PATH.'V002/controllers/Controller.php');
 class CallbackController extends Controller
 {
     //定时任务
-    //yafcli文档
-    //http://blog.phpdr.net/yaf%e4%b8%ad%e4%bd%bf%e7%94%a8%e5%91%bd%e4%bb%a4%e8%a1%8ccli%e6%a8%a1%e5%bc%8f.html
     public function liveListAction()
     {
         Log::write('Callback','auto');
@@ -24,13 +22,15 @@ class CallbackController extends Controller
     //直播回调
     public function editRoomAction()
     {
-        $call = new CallbackModel();
-        $data = $_POST;
-        if($data['event_type'] == 1){
-            $call->createRoomAction($data);
-        }
-        if($data['event_type'] == 0){
-            $call->closeRoomAction($data);
+        $data = json_decode(file_get_contents("php://input"),true);
+        if(is_array($data)){
+            $call = new CallbackModel();
+            if($data['event_type'] == 1){
+                $call->createRoomAction($data);
+            }
+            if($data['event_type'] == 0){
+                $call->closeRoomAction($data);
+            }
         }
         echo '{ "code":0 }';
     }
@@ -38,20 +38,25 @@ class CallbackController extends Controller
     //IM回调
     public function closeGroupAction()
     {
-        $call = new CallbackModel();
-        $call->closeGroupAction($_POST);
+        $data = json_decode(file_get_contents("php://input"),true);
+        if(is_array($data)){
+            $call = new CallbackModel();
+            $call->closeGroupAction($data);
+        }
     }
 
     //点播回调
     public function videoAction()
     {
-        $call = new CallbackModel();
-        $data = $_POST;
-        if($data['eventType'] == 'ConcatComplete'){
-            $call->changeAction($data['data']);
-        }
-        if($data['eventType'] == 'TranscodeComplete'){
-            $call->updateAction($data['data']);
+        $data = json_decode(file_get_contents("php://input"),true);
+        if(is_array($data)){
+            $call = new CallbackModel();
+            if($data['eventType'] == 'ConcatComplete'){
+                $call->changeAction($data['data']);
+            }
+            if($data['eventType'] == 'TranscodeComplete'){
+                $call->updateAction($data['data']);
+            }
         }
     }
 

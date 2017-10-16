@@ -19,7 +19,7 @@ class CallbackModel
      */
     public function liveListAction()
     {
-        Log::write('Callback','liveList');
+        Log::write('liveList','call');
         $lives = new Lives();
         $stime = strtotime(date('Y-m-d H:i'))+300;
         $liveList = Db::name('live_list')->where('status',2)->select();
@@ -39,9 +39,10 @@ class CallbackModel
                     $where['status'] = 2;
                     Db::name('live_list')->where($where)->update(['status'=>3]);
                 }
-                Log::write($liveList,'array');
+                Log::write($getStatus,'status');
                 sleep(1);
             }
+            Log::write($liveList,'array');
         }
     }
 
@@ -50,7 +51,7 @@ class CallbackModel
      */
     public function liveFlowAction()
     {
-        Log::write('Callback','liveFlow');
+        Log::write('liveFlow','call');
         $lives = new Lives();
         $stime = strtotime(date('Y-m-d H:i'))+300;
         $lists = $lives->channelList($stime,null,1);
@@ -66,14 +67,12 @@ class CallbackModel
                         ->join('firm fi','fi.code = ud.firm')
                         ->where(['ud.id'=>$jsLive['udid']])
                         ->find();
-//                    $where['udid'] = $jsLive['udid'];
                     $where['fid'] = $fid['id'];
                     $where['parent'] = 0;
                     $where['cid'] = 0;
-                    Db::name('flow')->where($where)->setInc('consume',round($lists['total_bandwidth']*60));
+                    Db::name('flow')->where($where)->setInc('consume',round($channelStat['total_bandwidth']*60));
                     $flow = Db::name('flow')->field('mbyte,consume')->where($where)->find();
                     $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
-
                     $jsUser = json_decode($redis->get('User-'.$fid['phone']),true);
                     $jsFlow = json_decode($redis->get('Flow-'.$channel),true);
                     if(round($flow['mbyte']*0.8) <= $flow['consume'] && empty($jsFlow)){
@@ -101,6 +100,8 @@ class CallbackModel
                         $message = new Messages();
                         $message->destroy_group([$channel]);//解散群组
                     }
+                    $lastSql = Db::name('flow')->getLastSql();
+                    Log::write($lastSql,'sql');
                 }
                 Log::write($channelStat,'array');
             }
@@ -112,13 +113,13 @@ class CallbackModel
      */
     public function createRoomAction($array)
     {
-        Log::write('Callback','createRoom');
+        Log::write('createRoom','call');
         $redis = Yaf_Registry::get('redis');
         $channel = substr($array['channel_id'],5);
         $jsOrder = json_decode($redis->get('Live-'.$channel),true);
         $usersDetail = Db::name('users_detail');
         $class = $usersDetail->field('class')->where('id',$jsOrder['udid'])->find();
-        if(empty($class['class'])){
+        if(!$class['class']){
             $video = new Videos();
             $classid = $video->createClass($usersDetail['firm'].'-'.$usersDetail['id']);
             $usersDetail->where('id',$jsOrder['udid'])->update(['class'=>$classid]);
@@ -134,7 +135,7 @@ class CallbackModel
      */
     public function closeRoomAction($array)
     {
-        Log::write('Callback','closeRoom');
+        Log::write('closeRoom','call');
         $channel = substr($array['channel_id'],5);
         $liveSet = new Lives();
         $liveSet->channelSetStatus(strtotime(date('Y-m-d H:i'))+300,$channel,0);//关闭推流
@@ -148,7 +149,7 @@ class CallbackModel
      */
     public function closeGroupAction($array)
     {
-        Log::write('Callback','closeGroup');
+        Log::write('closeGroup','call');
         $channel = $array['GroupId'];
         $video = new Videos();
         $i=0;
@@ -187,7 +188,7 @@ class CallbackModel
      */
     public function changeAction($data)
     {
-        Log::write('Callback','splice');
+        Log::write('splice','call');
         if(empty($data['status'])){
             $where['task'] = $data['vodTaskId'];
             $where['status'] = 7;
@@ -219,7 +220,7 @@ class CallbackModel
      */
     public function updateAction($data)
     {
-        Log::write('Callback','change');
+        Log::write('change','call');
         $where['status'] = 8;
         $where['task'] = $data['vodTaskId'];
         $liveDb = Db::name('live_list')->field('id,udid,task')->where($where)->find();
@@ -243,7 +244,7 @@ class CallbackModel
 
     public function aliPayAction($content)
     {
-        Log::write('Callback','aliPay');
+        Log::write('aliPay','call');
         $aop = new AopClient;
         $aop->alipayrsaPublicKey = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnAovl5swrFclV2BkKI7dLAf5rmMv9hSa3IvgixQ9KyJHlYnVklFLpTWs3PYd3O2A0x8z8ef8GFzQ5E0lgD8qS1+OAuj9IqccQrQns95HRLE1BxV1AeFcGP9PmpWu1cIyue3f4eeswn5UI7SFh3h89WmYd851+JmFhcs13LMb6uVAmLc5OYS2EEIjNGpmSuVvkB0ADEdcRCEjtXZVhxK1ZM89LctblpdZvJU5kPxypZV8QjDcn+QUv2+2Iz0iUVNjBCpCGVeB6UC6Qs3TecjjXdBtlFivR7yznHxrqE1ll/mQCV4jks/BbgJ6tgmbZugIyFqw6EoRVeoy4c6VuPgNFQIDAQAB';
         $redis = Yaf_Registry::get('redis');
@@ -270,7 +271,7 @@ class CallbackModel
 
     public function paySuccessAction($order,$pay)
     {
-        Log::write('Callback','paySuccess');
+        Log::write('paySuccess','call');
         $config = Db::name('config')->field('id,value,amount')->where('id',$order['cid'])->find();
         if(round($config['value']/100,2) == $pay['receipt_amount'] && $config['amount'] == $order['amount']){
             $fid = Db::name('users_detail')
