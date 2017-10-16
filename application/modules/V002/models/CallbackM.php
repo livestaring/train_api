@@ -79,7 +79,7 @@ class CallbackModel
                         $client->push()
                             ->setPlatform('all')
                             ->addRegistrationId($jsUser['device'])
-                            ->message('您的企业流量不足，请及时充值！',['extras'=>['type'=>1,'mbyte'=>$flow['mbyte'],'use'=>$flow['consume']]])
+                            ->message('您的企业流量不足，请及时充值！',['extras'=>['type'=>1,'mbyte'=>$flow['mbyte'],'consume'=>$flow['consume']]])
                             ->send();
                         $data['time'] = time();
                         $data['udid'] = $jsLive['udid'];
