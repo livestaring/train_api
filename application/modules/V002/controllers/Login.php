@@ -179,6 +179,7 @@ class LoginController extends Controller
                 if($user){
                     $code = 200;
                     $login = new LoginModel();
+                    $data = [];
                     if(!empty($content['nickname'])){
                         $data['nickname'] = $content['nickname'];
                     }

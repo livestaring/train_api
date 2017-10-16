@@ -66,6 +66,11 @@ class LoginModel
             $data['images'] = $model->moveImg($path,$file,1);
         }
         Db::name('users_detail')->where('id',$udid)->update($data);
+
+        $msg['data'] =  Db::name('users_detail')
+            ->field('phone,avatar,nickname,firm,sex,type,section,duties')
+            ->where('id',$udid)
+            ->find();
         $msg['message'] = '资料修改成功';
         return $msg;
     }
