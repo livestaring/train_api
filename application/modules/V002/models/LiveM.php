@@ -71,10 +71,12 @@ class LiveModel
     public function backListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.section,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
+                ->field('ll.id as llid,ll.name,ll.section,ll.play_time,left(ll.play,5) as play,ifnull(FORMAT(sum(s.score)/count(s.udid),0), 0) as score,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
+                ->join('score s','ll.id = s.llid','LEFT')
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
                 ->page($page,$number)
+                ->group('s.llid')
                 ->order('ll.id desc')
                 ->select();
         $data['page'] = $page;
@@ -329,6 +331,24 @@ class LiveModel
         $video = new Videos();
         $data = $video->getVideoInfo($liveDb['video']);
         return $data;
+    }
+
+    public function scoreAction($data,$user)
+    {
+        $score = Db::name('score');
+        if($score->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$data['llid']])->find()){
+            $msg['message'] = '您已进行过评分';
+        }else{
+            $data['udid'] = $user['id'];
+            $data['firm'] = $user['firm'];
+            if(empty($data['assess'])){
+                $data['assess'] = '';
+            }
+            unset($data['token']);
+            $score->insert($data);
+            $msg['message'] = '评分成功';
+        }
+        return $msg;
     }
 }
 

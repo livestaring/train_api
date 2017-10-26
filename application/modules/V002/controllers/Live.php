@@ -720,4 +720,50 @@ class LiveController extends Controller
         }
         $this->returnApi($data,$code,$content);
     }
+    /**
+     * 视频评分
+     */
+    public function scoreAction()
+    {
+        if($this->getRequest()->isPost()){
+            $content = $_POST;
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+                'score'=>'require|number|egt:1|elt:100',
+                'assess'=>'max:128',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+                'score.require' => '分值不能为空',
+                'score.number' => '分值类型错误',
+                'score.egt' => '分值区间错误',
+                'score.elt' => '分值区间错误',
+                'assess.max' => '评价内容不能超过128个字符',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $data = $live->scoreAction($content,$user);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $_REQUEST;
+        }
+        $this->returnApi($data,$code,$content);
+    }
 }
