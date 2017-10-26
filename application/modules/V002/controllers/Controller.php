@@ -144,7 +144,7 @@ class Controller extends Yaf_Controller_Abstract
         $code = rand(1000,9999);
         $redis = Yaf_Registry::get('redis');
         $redis->set('Code-'.$phone, $code,15*60);
-        $message['content'] = "提醒您本次操作的验证码是：$code 您不告诉别人验证码，也不会被打死哦。目前还没有客服热线【Live Train】";
+        $message['content'] = "提醒您本次操作的验证码是：$code 您不告诉别人验证码，也不会被打死哦。目前还没有客服热线【天满星科技】";
         $message['phone'] = $phone;
         $send = $this->bindipSend($message);
         if($send){
