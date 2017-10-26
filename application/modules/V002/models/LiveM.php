@@ -42,7 +42,7 @@ class LiveModel
     public function priorListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.section,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.enrol,ud.nickname,ud.avatar,ifnull(e.status, 2) as booked')->alias('ll')
+                ->field('ll.id as llid,ll.name,ll.section,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.enrol,ud.nickname,ud.avatar,ifnull(e.status, 2) as booked')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
                 ->join('enroll e','ll.id = e.follow AND e.udid = '.$user['id'],'LEFT')
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>1])
@@ -57,7 +57,7 @@ class LiveModel
     public function liveListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.section,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.click,ud.nickname,ud.avatar')->alias('ll')
+                ->field('ll.id as llid,ll.name,ll.section,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.click,ud.nickname,ud.avatar')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>2])
                 ->page($page,$number)
@@ -71,7 +71,7 @@ class LiveModel
     public function backListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.section,ll.play_time,left(ll.play,5) as play,ifnull(FORMAT(sum(s.score)/count(s.udid),0), 0) as score,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
+                ->field('ll.id as llid,ll.name,ll.section,ll.volume,ll.play_time,left(ll.play,5) as play,ifnull(FORMAT(sum(s.score)/count(s.udid),0), 0) as score,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
                 ->join('score s','ll.id = s.llid','LEFT')
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
@@ -87,7 +87,7 @@ class LiveModel
     public function detailedAction($llid)
     {
         $data = Db::name('live_list')
-            ->field('ll.id as llid,ll.udid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,left(timediff(ll.end_time,ll.start_time), 5) as difference,FORMAT(ll.number * 256 * timestampdiff(SECOND,ll.start_time,ll.end_time)/1024/1024,2) as flow,ll.introduction,ll.section,ll.number,ll.volume,ll.status,ll.channel,ud.nickname,ud.avatar')->alias('ll')
+            ->field('ll.id as llid,ll.udid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.password,left(timediff(ll.end_time,ll.start_time), 5) as difference,FORMAT(ll.number * 256 * timestampdiff(SECOND,ll.start_time,ll.end_time)/1024/1024,2) as flow,ll.introduction,ll.section,ll.number,ll.volume,ll.status,ll.channel,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ud.id = ll.udid')
             ->where(['ll.id'=>$llid,'ll.status'=>['neq',0]])
             ->find();
@@ -129,7 +129,7 @@ class LiveModel
     public function editAction($llid,$user)
     {
         $data['live'] = Db::name('live_list')
-            ->field('id as llid,name,date,start_time,end_time,section,number,volume,introduction')
+            ->field('id as llid,name,date,start_time,end_time,password,section,number,volume,introduction')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>['neq',0]])
             ->find();
         $data['question'] = Db::name('question')
