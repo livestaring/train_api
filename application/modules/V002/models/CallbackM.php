@@ -23,8 +23,6 @@ class CallbackModel
         $lives = new Lives();
         $stime = strtotime(date('Y-m-d H:i'))+300;
         $liveList = Db::name('live_list')->where('status',2)->select();
-        $lastSql = Db::name('live_list')->getLastSql();
-        Log::write($lastSql,'sql');
         if(!empty($liveList)){
             foreach ($liveList as $v){
                 $getStatus = $lives->channelGetStatus($stime,$v['channel']);
@@ -32,6 +30,10 @@ class CallbackModel
                     if($getStatus['status'] != 1){
                         $message = new Messages();
                         $message->destroy_group([$v['channel']]);
+                        $where['id'] = $v['id'];
+                        $where['channel'] = $v['channel'];
+                        $where['status'] = 2;
+                        Db::name('live_list')->where($where)->update(['status'=>3]);
                     }
                 }else{
                     $where['id'] = $v['id'];
@@ -42,8 +44,10 @@ class CallbackModel
                 Log::write($getStatus,'status');
                 sleep(1);
             }
-            Log::write($liveList,'array');
         }
+        $lastSql = Db::name('live_list')->getLastSql();
+        Log::write($lastSql,'sql');
+        Log::write($liveList,'array');
     }
 
     /**
