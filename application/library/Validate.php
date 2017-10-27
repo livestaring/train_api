@@ -48,6 +48,7 @@ class Validate
         'chsAlpha'    => ':attribute只能是汉字、字母',
         'chsAlphaNum' => ':attribute只能是汉字、字母和数字',
         'chsDash'     => ':attribute只能是汉字、字母、数字和下划线_及破折号-',
+        'chsSymbol'   => ':attribute只允许汉字、字母、数字和全角标点符号',
         'url'         => ':attribute不是有效的URL地址',
         'ip'          => ':attribute不是有效的IP地址',
         'dateFormat'  => ':attribute必须使用日期格式 :rule',
@@ -563,6 +564,10 @@ class Validate
             case 'chsDash':
                 // 只允许汉字、字母、数字和下划线_及破折号-
                 $result = $this->regex($value, '/^[\x{4e00}-\x{9fa5}a-zA-Z0-9\_\-]+$/u');
+                break;
+            case 'chsSymbol':
+                // 只允许汉字、字母、数字和全角标点符号
+                $result = $this->regex($value, '/^[\x{4e00}-\x{9fa5}a-zA-Z0-9\（\）\<\>\《\》\【\】\“\”\‘\’\：\；\，\。\、\！\？\——]+$/u');
                 break;
             case 'activeUrl':
                 // 是否为有效的网址
