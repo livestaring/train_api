@@ -84,11 +84,12 @@ class LiveModel
         return $data;
     }
 
-    public function detailedAction($llid)
+    public function detailedAction($llid,$udid)
     {
         $data = Db::name('live_list')
-            ->field('ll.id as llid,ll.udid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.password,left(timediff(ll.end_time,ll.start_time), 5) as difference,FORMAT(ll.number * 256 * timestampdiff(SECOND,ll.start_time,ll.end_time)/1024/1024,2) as flow,ll.introduction,ll.section,ll.number,ll.volume,ll.status,ll.channel,ud.nickname,ud.avatar')->alias('ll')
+            ->field('ll.id as llid,ll.udid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.password,left(timediff(ll.end_time,ll.start_time), 5) as difference,FORMAT(ll.number * 256 * timestampdiff(SECOND,ll.start_time,ll.end_time)/1024/1024,2) as flow,ll.introduction,ll.section,ll.number,ll.volume,ll.status,ll.channel,ll.image,ifnull(e.status, 2) as booked,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ud.id = ll.udid')
+            ->join('enroll e','ll.id = e.follow AND e.udid = '.$udid,'LEFT')
             ->where(['ll.id'=>$llid,'ll.status'=>['neq',0]])
             ->find();
         return $data;

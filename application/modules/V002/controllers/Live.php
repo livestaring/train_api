@@ -273,7 +273,7 @@ class LiveController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $live = new LiveModel();
-                    $data = $live->detailedAction($content['llid']);
+                    $data = $live->detailedAction($content['llid'],$user['id']);
                     if($data['udid'] == $user['id']){
                         $data['author'] = 1;
                     }else{
@@ -305,20 +305,20 @@ class LiveController extends Controller
             $content = $_POST;
             $validate = new Validate([
                 'token' => 'require',
-                'name' => 'require|chsAlphaNum|min:2|max:16',
+                'name' => 'require|chsSymbol|min:2|max:16',
                 'date' => 'require|date',
                 'start_time' => 'require|dateFormat:H:i:s',
                 'end_time' => 'require|dateFormat:H:i:s',
                 'password' => 'number|length:6|between:100000,999999',
-                'section' => 'require|chs',
-                'number' => 'require|number|between:1,1000',
+                'section' => 'require|chsAlphaNum',
+                'number' => 'require|number|between:1,2048',
                 'volume' => 'require|number|between:0,1',
                 'introduction' => 'max:255',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
                 'name.require' => '课程名称不能为空',
-                'name.chsAlphaNum' => '课程名称只能是汉字、字母和数字',
+                'name.chsSymbol' => '课程名称只允许汉字、字母、数字和全角标点符号',
                 'name.min' => '课程名称不能小于2个字符',
                 'name.max' => '课程名称不能超过16个字符',
                 'date.require' => '课程日期不能为空',
@@ -331,7 +331,7 @@ class LiveController extends Controller
                 'password.length' => '密码长度只能为6位',
                 'password.between' => '密码不在范围内',
                 'section.require' => '培训部门不能为空',
-                'section.chs' => '培训部门只能是汉字、字母和数字',
+                'section.chsAlphaNum' => '培训部门只能是汉字、字母和数字',
                 'number.require' => '培训人数不能为空',
                 'number.number' => '培训人数类型错误',
                 'number.between' => '培训人数不在范围内',
@@ -417,7 +417,7 @@ class LiveController extends Controller
                 'start_time' => 'require|dateFormat:H:i:s',
                 'end_time' => 'require|dateFormat:H:i:s',
                 'section' => 'require|chs',
-                'number' => 'require|number|between:1,200',
+                'number' => 'require|number|between:1,2048',
                 'volume' => 'require|number|between:0,1',
                 'introduction' => 'max:255',
             ]);
