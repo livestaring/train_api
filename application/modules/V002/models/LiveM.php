@@ -30,7 +30,7 @@ class LiveModel
     {
         $where['id'] =$llid;
         $where['firm'] =$user['firm'];
-        $where['status'] =1;
+        $where['status'] =['in','1,9'];
         if(!$user['type']){
             $where['udid'] =$user['id'];
         }
