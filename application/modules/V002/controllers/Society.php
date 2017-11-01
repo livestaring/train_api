@@ -181,16 +181,17 @@ class SocietyController extends Controller
             $content['content'] = $this->filterEmoji($content['content']);
             $validate = new Validate([
                 'token' => 'require',
-                'title' => 'require|chsAlphaNum|min:2|max:32',
-                'content' => 'require|min:2|max:512',
+                'title' => 'require|chsSymbol|min:2|max:32',
+                'content' => 'require|chsSymbol|min:2|max:512',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
                 'title.require' => '标题不能为空',
-                'title.chsAlphaNum' => '标题只能是汉字、字母和数字',
+                'title.chsSymbol' => '标题只允许汉字、字母、数字和全角标点符号',
                 'title.min' => '标题不能小于2个字符',
                 'title.max' => '标题不能大于32个字符',
                 'content.require' => '内容不能为空',
+                'content.chsSymbol' => '内容只允许汉字、字母、数字和全角标点符号',
                 'content.min' => '内容不能小于2个字符',
                 'content.max' => '内容不能大于512个字符',
             ]);
@@ -226,7 +227,7 @@ class SocietyController extends Controller
             $validate = new Validate([
                 'token' => 'require',
                 'sid' => 'require|number|egt:1',
-                'content' => 'require|min:2|max:512',
+                'content' => 'require|chsSymbol|min:2|max:512',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
@@ -234,6 +235,7 @@ class SocietyController extends Controller
                 'sid.number' => '帖子ID只能是数字',
                 'sid.egt' => '帖子ID不在范围内',
                 'content.require' => '内容不能为空',
+                'content.chsSymbol' => '内容只允许汉字、字母、数字和全角标点符号',
                 'content.min' => '内容不能小于2个字符',
                 'content.max' => '内容不能大于512个字符',
             ]);
@@ -306,11 +308,12 @@ class SocietyController extends Controller
             $content['content'] = $this->filterEmoji($content['content']);
             $validate = new Validate([
                 'token' => 'require',
-                'content' => 'require|min:2|max:512',
+                'content' => 'require|chsSymbol|min:2|max:512',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
                 'content.require' => '内容不能为空',
+                'content.chsSymbol' => '内容只允许汉字、字母、数字和全角标点符号',
                 'content.min' => '内容不能小于2个字符',
                 'content.max' => '内容不能大于512个字符',
             ]);

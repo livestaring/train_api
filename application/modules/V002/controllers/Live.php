@@ -327,7 +327,7 @@ class LiveController extends Controller
                 'start_time.dateFormat' => '开始时间格式不正确',
                 'end_time.require' => '结束时间不能为空',
                 'end_time.dateFormat' => '结束时间格式不正确',
-                'password.alphaNum' => '密码只能是数字',
+                'password.number' => '密码只能是数字',
                 'password.length' => '密码长度只能为6位',
                 'password.between' => '密码不在范围内',
                 'section.require' => '培训部门不能为空',
@@ -734,8 +734,8 @@ class LiveController extends Controller
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
-                'score'=>'require|number|egt:1|elt:100',
-                'assess'=>'max:128',
+                'score'=>'require|number|between:1,100',
+                'assess'=>'chsSymbol|max:128',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
@@ -745,8 +745,8 @@ class LiveController extends Controller
                 'llid.exist' => '课程不存在',
                 'score.require' => '分值不能为空',
                 'score.number' => '分值类型错误',
-                'score.egt' => '分值区间错误',
-                'score.elt' => '分值区间错误',
+                'score.between' => '分值只能在 1 - 100 之间',
+                'assess.chsSymbol' => '评价内容只允许汉字、字母、数字和全角标点符号',
                 'assess.max' => '评价内容不能超过128个字符',
             ]);
             if ($validate->check($content)) {
