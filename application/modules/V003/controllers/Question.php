@@ -17,7 +17,7 @@ class QuestionController extends Controller
     public function addAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -70,7 +70,7 @@ class QuestionController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -80,7 +80,7 @@ class QuestionController extends Controller
     public function addPostAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -133,7 +133,7 @@ class QuestionController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -144,7 +144,7 @@ class QuestionController extends Controller
     public function listsAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -177,7 +177,7 @@ class QuestionController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -187,7 +187,7 @@ class QuestionController extends Controller
     public function answerAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -218,7 +218,7 @@ class QuestionController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -228,7 +228,7 @@ class QuestionController extends Controller
     public function resultsAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -257,7 +257,7 @@ class QuestionController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -267,7 +267,7 @@ class QuestionController extends Controller
     public function rankingAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -300,7 +300,7 @@ class QuestionController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -311,7 +311,7 @@ class QuestionController extends Controller
     public function excellentAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
             ]);
@@ -335,7 +335,7 @@ class QuestionController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }

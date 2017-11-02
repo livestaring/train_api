@@ -19,7 +19,7 @@ class LoginController extends Controller
     public function codeAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'phone' => 'require|number|length:11',
             ]);
@@ -54,7 +54,7 @@ class LoginController extends Controller
 	public function signInAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'phone' => 'require|number|length:11',
                 'code' => 'require|number|length:4',
@@ -105,7 +105,7 @@ class LoginController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
 	}
@@ -116,7 +116,7 @@ class LoginController extends Controller
 	public function signOutAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
             ]);
@@ -141,7 +141,7 @@ class LoginController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
 	}
@@ -152,7 +152,7 @@ class LoginController extends Controller
     public function editAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'nickname' => 'chsDash|min:1|max:16',
@@ -211,7 +211,7 @@ class LoginController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -222,7 +222,7 @@ class LoginController extends Controller
     public function recordAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'page' => 'require|number|egt:1',
@@ -250,7 +250,7 @@ class LoginController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -261,7 +261,7 @@ class LoginController extends Controller
     public function listsAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'page' => 'require|number|egt:1',
@@ -289,7 +289,7 @@ class LoginController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -300,7 +300,7 @@ class LoginController extends Controller
     public function removeAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'udid' => 'require|number|egt:1|exist:users_detail,id',
@@ -329,7 +329,7 @@ class LoginController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }

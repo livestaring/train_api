@@ -17,7 +17,7 @@ class LiveController extends Controller
     public function homeAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
             ]);
@@ -46,7 +46,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -57,7 +57,7 @@ class LiveController extends Controller
     public function myPriorAction()
     {
         if($_POST){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'page' => 'require|number|egt:1',
@@ -86,7 +86,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -97,7 +97,7 @@ class LiveController extends Controller
     public function delPriorAction()
     {
         if($_POST){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -127,7 +127,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -138,7 +138,7 @@ class LiveController extends Controller
     public function priorListsAction()
     {
         if($_POST){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'page' => 'require|number|egt:1',
@@ -167,7 +167,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -178,7 +178,7 @@ class LiveController extends Controller
     public function liveListsAction()
     {
         if($_POST){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'page' => 'require|number|egt:1',
@@ -207,7 +207,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -218,7 +218,7 @@ class LiveController extends Controller
     public function backListsAction()
     {
         if($_POST){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'page' => 'require|number|egt:1',
@@ -247,7 +247,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -257,7 +257,7 @@ class LiveController extends Controller
     public function detailedAction()
     {
         if($_POST){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -291,7 +291,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -302,7 +302,7 @@ class LiveController extends Controller
     public function addAction()
     {
         if($_POST){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'name' => 'require|chsSymbol|min:2|max:16',
@@ -357,7 +357,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -368,7 +368,7 @@ class LiveController extends Controller
     public function editAction()
     {
         if($_POST){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -397,7 +397,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -408,7 +408,7 @@ class LiveController extends Controller
     public function editPostAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -464,7 +464,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -475,7 +475,7 @@ class LiveController extends Controller
     public function launchAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -515,7 +515,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -526,7 +526,7 @@ class LiveController extends Controller
     public function enterAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -559,7 +559,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -570,7 +570,7 @@ class LiveController extends Controller
     public function onlineAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -603,7 +603,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -613,7 +613,7 @@ class LiveController extends Controller
     public function enrollAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -642,7 +642,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -652,7 +652,7 @@ class LiveController extends Controller
     public function endAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -681,7 +681,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -691,7 +691,7 @@ class LiveController extends Controller
     public function videoAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -720,7 +720,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -730,7 +730,7 @@ class LiveController extends Controller
     public function scoreAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
@@ -766,7 +766,7 @@ class LiveController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }

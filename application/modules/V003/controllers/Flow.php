@@ -17,7 +17,7 @@ class FlowController extends Controller
     public function checkAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
             ]);
@@ -41,7 +41,7 @@ class FlowController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -51,7 +51,7 @@ class FlowController extends Controller
     public function listsAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
             ]);
@@ -75,7 +75,7 @@ class FlowController extends Controller
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
@@ -85,7 +85,7 @@ class FlowController extends Controller
     public function buyAction()
     {
         if($this->getRequest()->isPost()){
-            $content = $_POST;
+            $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
                 'cid' => 'require|number|egt:1|exist:config,id',
@@ -119,11 +119,10 @@ class FlowController extends Controller
                 $code = 400;
                 $data['message'] = $validate->getError();
             }
-//            echo Db::name('config')->getLastSql();
         }else{
             $code = 500;
             $data['message'] = '请求错误';
-            $content = $_REQUEST;
+            $content = $this->getRequest()->getRequest();
         }
         $this->returnApi($data,$code,$content);
     }
