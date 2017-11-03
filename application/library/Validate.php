@@ -74,7 +74,6 @@ class Validate
         'unique'      => ':attribute已存在',
         'exist'       => ':attribute不存在',
         'regex'       => ':attribute不符合指定规则',
-        'method'      => '无效的请求类型',
         'fileSize'    => '上传文件大小不符',
         'fileExt'     => '上传文件后缀不符',
         'fileMime'    => '上传文件类型不符',
@@ -394,7 +393,7 @@ class Validate
                 if (isset($msg[$i])) {
                     $message = $msg[$i];
                     if (is_string($message) && strpos($message, '{%') === 0) {
-                        $message = Lang::get(substr($message, 2, -1));
+                        $message = substr($message, 2, -1);
                     }
                 } else {
                     $message = $this->getRuleMsg($field, $title, $info, $rule);
@@ -774,19 +773,6 @@ class Validate
     }
 
     /**
-     * 验证请求类型
-     * @access protected
-     * @param mixed     $value  字段值
-     * @param mixed     $rule  验证规则
-     * @return bool
-     */
-    protected function method($value, $rule)
-    {
-        $method = Request::instance()->method();
-        return strtoupper($rule) == $method;
-    }
-
-    /**
      * 验证时间和日期是否符合指定格式
      * @access protected
      * @param mixed     $value  字段值
@@ -891,19 +877,6 @@ class Validate
             return true;
         }
         return false;
-    }
-
-    /**
-     * 使用行为类验证
-     * @access protected
-     * @param mixed     $value  字段值
-     * @param mixed     $rule  验证规则
-     * @param array     $data  数据
-     * @return mixed
-     */
-    protected function behavior($value, $rule, $data)
-    {
-        return Hook::exec($rule, '', $data);
     }
 
     /**
@@ -1244,7 +1217,7 @@ class Validate
         }
 
         if (is_string($msg) && 0 === strpos($msg, '{%')) {
-            $msg = Lang::get(substr($msg, 2, -1));
+            $msg = substr($msg, 2, -1);
         }
 
         if (is_string($msg) && is_scalar($rule) && false !== strpos($msg, ':')) {
