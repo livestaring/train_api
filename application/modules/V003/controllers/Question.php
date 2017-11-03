@@ -12,69 +12,6 @@ Yaf_Loader::import(MODULES_PATH.'V003/models/QuestionM.php');
 class QuestionController extends Controller
 {
     /**
-     * 添加题目
-     */
-    public function addAction()
-    {
-        if($this->getRequest()->isPost()){
-            $content = $this->getRequest()->getPost();
-            $validate = new Validate([
-                'token' => 'require',
-                'llid' => 'require|number|egt:1|exist:live_list,id',
-                'topic' => 'require|chsAlphaNum|min:4|max:64',
-                'option_a' => 'require|chsAlphaNum|min:2|max:32',
-                'option_b' => 'require|chsAlphaNum|min:2|max:32',
-                'option_c' => 'require|chsAlphaNum|min:2|max:32',
-                'option' => 'require|number|between:1,3',
-            ]);
-            $validate->message([
-                'token.require' => 'token不能为空',
-                'llid.require' => '课程不能为空',
-                'llid.number' => '课程类型错误',
-                'llid.egt' => '课程错误',
-                'llid.exist' => '课程不存在',
-                'topic.require' => '题目内容不可为空',
-                'topic.chsAlphaNum' => '题目只能是汉字、字母和数字',
-                'topic.min' => '题目内容最小长度为4个字符',
-                'topic.max' => '题目内容最大长度为64个字符',
-                'option_a.require' => 'A选项内容不可为空',
-                'option_a.chsAlphaNum' => 'A选项只能是汉字、字母和数字',
-                'option_a.min' => 'A选项内容最小长度为2个字符',
-                'option_a.max' => 'A选项内容最大长度为32个字符',
-                'option_b.require' => 'B选项内容不可为空',
-                'option_b.chsAlphaNum' => 'B选项只能是汉字、字母和数字',
-                'option_b.min' => 'B选项内容最小长度为2个字符',
-                'option_b.max' => 'B选项内容最大长度为32个字符',
-                'option_c.require' => 'C选项内容不可为空',
-                'option_c.chsAlphaNum' => 'C选项只能是汉字、字母和数字',
-                'option_c.min' => 'C选项内容最小长度为2个字符',
-                'option_c.max' => 'C选项内容最大长度为32个字符',
-                'option.require' => '正确选项不可为空',
-                'option.number' => '正确选项只能为数字',
-                'option.between' => '正确选项不在范围内',
-            ]);
-            if ($validate->check($content)) {
-                $user = $this->authentication($content['token']);
-                if($user){
-                    $question = new QuestionModel();
-                    $data = $question->addAction($content,$user);
-                    $code = 200;
-                }else{
-                    $code = 300;
-                    $data['message'] = '登录超时、请重新登录';
-                }
-            }else{
-                $code = 400;
-                $data['message'] = $validate->getError();
-            }
-        }else{
-            $code = 500;
-            $data['message'] = '请求错误';
-            $content = $this->getRequest()->getRequest();
-        }
-        $this->returnApi($data,$code,$content);
-    }
-    /**
      * 提交题目
      */
     public function addPostAction()
@@ -84,10 +21,11 @@ class QuestionController extends Controller
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
-                'topic' => 'require|chsAlphaNum|min:4|max:64',
-                'option_a' => 'require|chsAlphaNum|min:2|max:32',
-                'option_b' => 'require|chsAlphaNum|min:2|max:32',
-                'option_c' => 'require|chsAlphaNum|min:2|max:32',
+                'result' => 'require',
+                'topic' => 'require|chsSymbol|min:4|max:64',
+                'option_a' => 'require|chsSymbol|min:2|max:32',
+                'option_b' => 'require|chsSymbol|min:2|max:32',
+                'option_c' => 'require|chsSymbol|min:2|max:32',
                 'option' => 'require|number|between:1,3',
             ]);
             $validate->message([
@@ -96,35 +34,56 @@ class QuestionController extends Controller
                 'llid.number' => '课程类型错误',
                 'llid.egt' => '课程错误',
                 'llid.exist' => '课程不存在',
+                'result.require' => '答题结果不能为空',
                 'topic.require' => '题目内容不可为空',
-                'topic.chsAlphaNum' => '题目只能是汉字、字母和数字',
+                'topic.chsAlphaNum' => '题目只允许汉字、字母、数字和全角标点符号',
                 'topic.min' => '题目内容最小长度为4个字符',
                 'topic.max' => '题目内容最大长度为64个字符',
                 'option_a.require' => 'A选项内容不可为空',
-                'option_a.chsAlphaNum' => 'A选项只能是汉字、字母和数字',
+                'option_a.chsAlphaNum' => 'A选项只允许汉字、字母、数字和全角标点符号',
                 'option_a.min' => 'A选项内容最小长度为2个字符',
                 'option_a.max' => 'A选项内容最大长度为32个字符',
                 'option_b.require' => 'B选项内容不可为空',
-                'option_b.chsAlphaNum' => 'B选项只能是汉字、字母和数字',
+                'option_b.chsAlphaNum' => 'B选项只允许汉字、字母、数字和全角标点符号',
                 'option_b.min' => 'B选项内容最小长度为2个字符',
                 'option_b.max' => 'B选项内容最大长度为32个字符',
                 'option_c.require' => 'C选项内容不可为空',
-                'option_c.chsAlphaNum' => 'C选项只能是汉字、字母和数字',
+                'option_c.chsAlphaNum' => 'C选项只允许汉字、字母、数字和全角标点符号',
                 'option_c.min' => 'C选项内容最小长度为2个字符',
                 'option_c.max' => 'C选项内容最大长度为32个字符',
                 'option.require' => '正确选项不可为空',
                 'option.number' => '正确选项只能为数字',
                 'option.between' => '正确选项不在范围内',
             ]);
-            if ($validate->check($content)) {
-                $user = $this->authentication($content['token']);
-                if($user){
-                    $question = new QuestionModel();
-                    $data = $question->addPostAction($content,$user);
-                    $code = 200;
-                }else{
-                    $code = 300;
-                    $data['message'] = '登录超时、请重新登录';
+            $validate->scene([
+                'basic'  => ['token','llid','result'],
+                'detailed'  => ['topic','option_a','option_b','option_c','option'],
+            ]);
+            $arrResult = json_decode($content['result'],true);
+            if (!is_array($arrResult)) {
+                $code = 400;
+                $data['message'] = '题目类型不正确';
+            }elseif ($validate->scene('basic')->check($content)) {
+                $verification = 1;
+                foreach ($arrResult as $k=>$v){
+                    if(!$validate->scene('detailed')->check($v)){
+                        $verification = 0;
+                        $data['number'] = $k+1;
+                        $code = 400;
+                        $data['message'] = $validate->getError();
+                        break;
+                    }
+                }
+                if($verification){
+                    $user = $this->authentication($content['token']);
+                    if($user){
+                        $question = new QuestionModel();
+                        $data = $question->addPostAction($content,$user);
+                        $code = 200;
+                    }else{
+                        $code = 300;
+                        $data['message'] = '登录超时、请重新登录';
+                    }
                 }
             }else{
                 $code = 400;
