@@ -95,4 +95,13 @@ class AboutModel
             ->find();
         return $data;
     }
+
+    public function area()
+    {
+        $data = Db::name('region')
+            ->field('code,name,parent_id,shortname,level')
+            ->where('status',1)
+            ->select();
+        return $data;
+    }
 }

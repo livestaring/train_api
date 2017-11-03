@@ -92,4 +92,38 @@ class AboutController extends Controller
         }
         $this->returnApi($data,$code,$content);
     }
+
+    /**
+     * 省市区
+     */
+    public function area()
+    {
+        if($this->getRequest()->isPost()){
+            $content = $this->getRequest()->getPost();
+            $validate = new Validate([
+                'token' => 'require',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $About = new AboutModel();
+                    $data = $About->area();
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $this->getRequest()->getRequest();
+        }
+        $this->returnApi($data,$code,$content);
+    }
 }
