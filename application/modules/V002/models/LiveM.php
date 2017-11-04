@@ -342,8 +342,8 @@ class LiveModel
         }else{
             $data['udid'] = $user['id'];
             $data['firm'] = $user['firm'];
-            if(empty($data['assess'])){
-                $data['assess'] = '';
+            if(empty($data['comment'])){
+                $data['comment'] = '';
             }
             unset($data['token']);
             $score->insert($data);

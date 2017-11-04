@@ -735,7 +735,7 @@ class LiveController extends Controller
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
                 'score'=>'require|number|between:1,100',
-                'assess'=>'chsSymbol|max:128',
+                'comment'=>'chsSymbol|max:128',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
@@ -746,8 +746,8 @@ class LiveController extends Controller
                 'score.require' => '分值不能为空',
                 'score.number' => '分值类型错误',
                 'score.between' => '分值只能在 1 - 100 之间',
-                'assess.chsSymbol' => '评价内容只允许汉字、字母、数字和全角标点符号',
-                'assess.max' => '评价内容不能超过128个字符',
+                'comment.chsSymbol' => '评价内容只允许汉字、字母、数字和全角标点符号',
+                'comment.max' => '评价内容不能超过128个字符',
             ]);
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);
