@@ -8,20 +8,21 @@
 
 class QuestionModel
 {
-    public function addPostAction($content,$user)
+    public function addPostAction($llid,$content,$user)
     {
-        $data['udid']=$user['id'];
-        $data['firm']=$user['firm'];
-        $data['llid']=$content['llid'];
-        $data['topic']=$content['topic'];
-        $data['option_a']=$content['option_a'];
-        $data['option_b']=$content['option_b'];
-        $data['option_c']=$content['option_c'];
-        $data['option']=$content['option'];
-        $data['status']=0;
-        Db::name('question')->insert($data);
+        foreach ($content as $k=>$v){
+            $data[$k]['udid']=$user['id'];
+            $data[$k]['firm']=$user['firm'];
+            $data[$k]['llid']=$llid;
+            $data[$k]['topic']=$v['topic'];
+            $data[$k]['option_a']=$v['option_a'];
+            $data[$k]['option_b']=$v['option_b'];
+            $data[$k]['option_c']=$v['option_c'];
+            $data[$k]['option']=$v['option'];
+            $data[$k]['status']=1;
+        }
+        Db::name('question')->insertAll($data);
         $data['message'] = '试题添加成功并已启用';
-        Db::name('question')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$content['llid'],'status'=>0])->update(['status'=>1]);
         return $data;
     }
 

@@ -34,7 +34,7 @@ class QuestionController extends Controller
                 'llid.number' => '课程类型错误',
                 'llid.egt' => '课程错误',
                 'llid.exist' => '课程不存在',
-                'result.require' => '答题结果不能为空',
+                'result.require' => '题目不能为空',
                 'topic.require' => '题目内容不可为空',
                 'topic.chsAlphaNum' => '题目只允许汉字、字母、数字和全角标点符号',
                 'topic.min' => '题目内容最小长度为4个字符',
@@ -78,7 +78,7 @@ class QuestionController extends Controller
                     $user = $this->authentication($content['token']);
                     if($user){
                         $question = new QuestionModel();
-                        $data = $question->addPostAction($content,$user);
+                        $data = $question->addPostAction($content['llid'],$arrResult,$user);
                         $code = 200;
                     }else{
                         $code = 300;
