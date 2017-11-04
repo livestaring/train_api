@@ -334,22 +334,5 @@ class LiveModel
         return $data;
     }
 
-    public function scoreAction($data,$user)
-    {
-        $score = Db::name('score');
-        if($score->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$data['llid']])->find()){
-            $msg['message'] = '您已进行过评分';
-        }else{
-            $data['udid'] = $user['id'];
-            $data['firm'] = $user['firm'];
-            if(empty($data['assess'])){
-                $data['assess'] = '';
-            }
-            unset($data['token']);
-            $score->insert($data);
-            $msg['message'] = '评分成功';
-        }
-        return $msg;
-    }
 }
 
