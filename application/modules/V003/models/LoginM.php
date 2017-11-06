@@ -38,7 +38,12 @@ class LoginModel
             $database['section'] = '未填写';
             $database['duties'] = '未填写';
         }else{
-            Db::name('users_detail')->where(['phone'=>$data['phone'],'status'=>1])->update(['lastip'=>$ip]);
+            if(empty($database['firm'])){
+                $updata['firm'] = $data['firm'];
+            }
+            $updata['lastip'] =$ip;
+            Db::name('users_detail')->where(['phone'=>$data['phone'],'status'=>1])->update($updata);
+            $database['firm'] =$data['firm'];
         }
         return $database;
     }
