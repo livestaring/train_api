@@ -11,47 +11,54 @@ Yaf_Loader::import(MODULES_PATH.'V003/models/AboutM.php');
 class PriorModel
 {
 
-    public function myPriorAction($user,$pages,$number=PAGE_NUMBER)
+    public function myAction($user,$page,$number=PAGE_NUMBER)
     {
-        $data['wait'] = Db::name('live_list')
+        $data['lists'] = Db::name('live_list')
+            ->field('id as llid,name,date,left(start_time,5) as start_time,left(end_time,5) as end_time,enrol')
+            ->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>1])
+            ->page($page,$number)
+            ->order('id desc')
+            ->select();
+        $data['page'] = $page;
+        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>1])->count();
+        return $data;
+    }
+
+    public function waitAction($user,$page,$number=PAGE_NUMBER)
+    {
+        $data['lists'] = Db::name('live_list')
             ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.status,ll.volume,ll.click,ll.enrol,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
             ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,2']])
-            ->page($pages['waitPage'],$number)
+            ->page($page,$number)
             ->order('ll.id desc')
             ->select();
-        $data['waitPage'] = $pages['waitPage'];
-        $data['waitCount'] = Db::name('live_list')->alias('ll')
+        $data['page'] = $page;
+        $data['count'] = Db::name('live_list')->alias('ll')
             ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
             ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,2']])
             ->count();
+        return $data;
+    }
 
-        $data['end'] = Db::name('live_list')
+    public function endAction($user,$page,$number=PAGE_NUMBER)
+    {
+        $data['lists'] = Db::name('live_list')
             ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
             ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
-            ->page($pages['endPage'],$number)
+            ->page($page,$number)
             ->order('ll.id desc')
             ->select();
-        $data['endPage'] = $pages['endPage'];
-        $data['endCount'] = Db::name('live_list')->alias('ll')
+        $data['page'] = $page;
+        $data['count'] = Db::name('live_list')->alias('ll')
             ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
             ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
             ->count();
-
-        $data['my'] = Db::name('live_list')
-            ->field('id as llid,name,date,left(start_time,5) as start_time,left(end_time,5) as end_time,enrol')
-            ->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>1])
-            ->page($pages['myPage'],$number)
-            ->order('id desc')
-            ->select();
-        $data['myPage'] = $pages['myPage'];
-        $data['myCount'] = Db::name('live_list')->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>1])->count();
         return $data;
     }
-
     public function addAction($data,$user)
     {
         $data['udid']=$user['id'];
