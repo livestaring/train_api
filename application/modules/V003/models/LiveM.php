@@ -9,34 +9,16 @@
 Yaf_Loader::import(EXTEND_PATH.'/qlive/Lives.php');
 Yaf_Loader::import(EXTEND_PATH.'/qvideo/Videos.php');
 Yaf_Loader::import(EXTEND_PATH.'/qmessage/Messages.php');
-Yaf_Loader::import(MODULES_PATH.'V003/models/AboutM.php');
 
 class LiveModel
 {
-    public function myPriorAction($user,$page,$number=PAGE_NUMBER)
+    public function homeAction($user)
     {
-        $data['lists'] = Db::name('live_list')
-            ->field('id as llid,name,section,date')
-            ->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>1])
-            ->page($page,$number)
-            ->order('id desc')
-            ->select();
-        $data['page'] = $page;
-        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>1])->count();
+        $data = Db::name('live_list')->alias('ll')
+            ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
+            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,2']])
+            ->count();
         return $data;
-    }
-
-    public function delPriorAction($user,$llid)
-    {
-        $where['id'] =$llid;
-        $where['firm'] =$user['firm'];
-        $where['status'] =['in','1,9'];
-        if(!$user['type']){
-            $where['udid'] =$user['id'];
-        }
-        Db::name('live_list')->where($where)->update(['status'=>0]);
-        $msg['message'] = '课程删除成功';
-        return$msg;
     }
 
     public function priorListsAction($user,$page,$number=PAGE_NUMBER)
@@ -92,62 +74,11 @@ class LiveModel
             ->join('enroll e','ll.id = e.follow AND e.udid = '.$udid,'LEFT')
             ->where(['ll.id'=>$llid,'ll.status'=>['neq',0]])
             ->find();
+        $data['users'] = Db::name('users_detail')
+            ->field('id as udid,nickname')
+            ->where(['id'=>['in',$data['section']]])
+            ->select();
         return $data;
-    }
-
-    public function addAction($data,$user)
-    {
-        $data['udid']=$user['id'];
-        $data['firm']=$user['firm'];
-        $data['channel']=$user['firm'].'-'.dechex(strtotime($data['date'].' '.$data['start_time']));
-        $data['status']=1;
-
-        if(!empty($data['path']) && !empty($data['path'])){
-            $path = $data['path'];
-            $file = $data['file'];
-            unset($data['path']);
-            unset($data['file']);
-            if($path && $file){
-                $path = explode(',',$path);
-                $file = explode(',',$file);
-                if(count($path) && count($file)){
-                    $filePath = [];
-                    foreach ($path as $k => $v){
-                        $model = new AboutModel;
-                        $filePath[$k] = $model->moveImg($v,$file[$k],3);
-                    }
-                    $data['annex'] = implode(',',$filePath);
-                }
-            }
-        }
-        unset($data['token']);
-        $llid = Db::name('live_list')->insertGetId($data);
-        $msg['llid'] = $llid;
-        $msg['message'] = '课程创建成功';
-        return $msg;
-    }
-
-    public function editAction($llid,$user)
-    {
-        $data['live'] = Db::name('live_list')
-            ->field('id as llid,name,date,start_time,end_time,password,section,number,volume,introduction')
-            ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>['neq',0]])
-            ->find();
-        $data['question'] = Db::name('question')
-            ->where(['udid'=>$user['id'],'firm'=>$user['firm'],'channel'=>$data['live']['channel'],'status'=>['elt',1]])
-            ->count();
-        return $data;
-    }
-
-    public function editPostAction($data,$udid)
-    {
-        $llid = $data['llid'];
-        unset($data['llid']);
-        unset($data['token']);
-        Db::name('live_list')
-            ->where(['id'=>$llid,'udid'=>$udid,'status'=>['neq',0]])
-            ->update($data);
-        return $msg['message'] = '课程修改成功';
     }
 
     public function launchAction($data,$user)
@@ -261,47 +192,6 @@ class LiveModel
         return $user;
     }
 
-    public function enrollAction($data,$user)
-    {
-        $enroll = Db::name('enroll');
-        $where['udid'] = $user['id'];
-        $where['firm'] = $user['firm'];
-        $where['follow'] = $data['llid'];
-        $enrollDb = $enroll->where($where)->find();
-        $status = 0;
-        if($enrollDb){
-            $status = $enrollDb['status'];
-        }
-        switch ($status){
-            case 1:
-                $msg['message'] = '您已取消关注';
-                $msg['status'] = '2';
-                $enroll->where($where)->setField('status', 2);
-                $liveList = Db::name('live_list');
-                $liveList->where('id',$data['llid'])->setDec('enrol');
-                break;
-            case 2:
-                $msg['message'] = '关注成功';
-                $msg['status'] = '1';
-                $enroll->where($where)->setField('status', 1);
-                $liveList = Db::name('live_list');
-                $liveList->where('id',$data['llid'])->setInc('enrol');
-                break;
-            default:
-                $msg['message'] = '关注成功';
-                $msg['status'] = '1';
-                $where['status'] = 1;
-                $enroll->insert($where);
-                $liveList = Db::name('live_list');
-                $liveList->where('id',$data['llid'])->setInc('enrol');
-                break;
-        }
-        $liveListDb = $liveList->where('id',$data['llid'])->find();
-        $msg['llid'] = $data['llid'];
-        $msg['number'] = $liveListDb['enrol'];
-        return $msg;
-    }
-
     public function infoAction($llid,$firm)
     {
         $data = Db::name('live_list')
@@ -334,5 +224,34 @@ class LiveModel
         return $data;
     }
 
+    public function scoreAction($data,$firm,$number=PAGE_NUMBER)
+    {
+        $data = Db::name('score')
+            ->where(['firm'=>$firm,'llid'=>$data['llid']])
+            ->page($data['page'],$number)
+            ->order('id desc')
+            ->select();
+        $data['page'] = $data['page'];
+        $data['count'] = Db::name('score')->where(['firm'=>$firm,'status'=>2])->count();
+        return $msg;
+    }
+
+    public function scorePostAction($data,$user)
+    {
+        $score = Db::name('score');
+        if($score->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$data['llid']])->find()){
+            $msg['message'] = '您已进行过评分';
+        }else{
+            $data['udid'] = $user['id'];
+            $data['firm'] = $user['firm'];
+            if(empty($data['assess'])){
+                $data['assess'] = '';
+            }
+            unset($data['token']);
+            $score->insert($data);
+            $msg['message'] = '评分成功';
+        }
+        return $msg;
+    }
 }
 
