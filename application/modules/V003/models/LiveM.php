@@ -53,7 +53,7 @@ class LiveModel
     public function backListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.section,ll.volume,ll.play_time,left(ll.play,5) as play,ifnull(FORMAT(sum(s.score)/count(s.udid),0), 0) as score,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
+                ->field('ll.id as llid,ll.name,ll.section,ll.volume,ll.play_time,left(ll.play,5) as play,ifnull(FORMAT(sum(s.score)/count(s.udid),0), 100) as score,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
                 ->join('score s','ll.id = s.llid','LEFT')
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
@@ -206,11 +206,20 @@ class LiveModel
     public function endAction($llid,$firm)
     {
         $data = Db::name('live_list')
-            ->field('ll.id as llid,ll.play,ll.volume,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
+            ->field('ll.id as llid,ll.name,left(ll.play_time,16) as start_time,substring(DATE_ADD(ll.play_time, interval ll.play hour_second),12,5) as end_time,ll.play,ll.volume,ll.viewing,ud.id as udid,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->where(['ll.id'=>$llid,'ll.firm'=>$firm,'ll.status'=>['gt',4]])
             ->find();
-
+        $rate = Db::name('score')
+            ->field('ifnull(FORMAT(sum(score)/count(udid),0), 100) as score')
+            ->where(['firm'=>$firm,'llid'=>$llid,'status'=>1])
+            ->group('llid')
+            ->select();
+        if(empty($rate)){
+            $data['rate'] = 100;
+        }else{
+            $data['rate'] = $rate[0]['score'];
+        }
         return $data;
     }
 
@@ -224,34 +233,5 @@ class LiveModel
         return $data;
     }
 
-    public function scoreAction($data,$firm,$number=PAGE_NUMBER)
-    {
-        $data = Db::name('score')
-            ->where(['firm'=>$firm,'llid'=>$data['llid']])
-            ->page($data['page'],$number)
-            ->order('id desc')
-            ->select();
-        $data['page'] = $data['page'];
-        $data['count'] = Db::name('score')->where(['firm'=>$firm,'status'=>2])->count();
-        return $msg;
-    }
-
-    public function scorePostAction($data,$user)
-    {
-        $score = Db::name('score');
-        if($score->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$data['llid']])->find()){
-            $msg['message'] = '您已进行过评分';
-        }else{
-            $data['udid'] = $user['id'];
-            $data['firm'] = $user['firm'];
-            if(empty($data['assess'])){
-                $data['assess'] = '';
-            }
-            unset($data['token']);
-            $score->insert($data);
-            $msg['message'] = '评分成功';
-        }
-        return $msg;
-    }
 }
 
