@@ -15,13 +15,28 @@ class PriorModel
     public function myAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-            ->field('id as llid,name,date,left(start_time,5) as start_time,left(end_time,5) as end_time,enrol')
+            ->field('id as llid,name,section,date')
             ->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>1])
             ->page($page,$number)
             ->order('id desc')
             ->select();
         $data['page'] = $page;
         $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>1])->count();
+        return $data;
+    }
+
+    public function issueAction($user,$page,$number=PAGE_NUMBER)
+    {
+        $data['lists'] = Db::name('live_list')
+            ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.viewing,ll.enrol,ll.status,if(s.status,FORMAT(sum(s.score)/count(s.udid),0),100) as score,ud.nickname,ud.avatar')->alias('ll')
+            ->join('users_detail ud','ll.udid = ud.id')
+            ->join('score s','ll.id = s.llid','LEFT')
+            ->where(['ll.firm'=>$user['firm'],'ll.udid'=>$user['id'],'ll.status'=>['in','1,9']])
+            ->page($page,$number)
+            ->order('ll.id desc')
+            ->select();
+        $data['page'] = $page;
+        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>['in','1,9']])->count();
         return $data;
     }
 

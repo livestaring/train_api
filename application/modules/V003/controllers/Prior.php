@@ -51,6 +51,44 @@ class PriorController extends Controller
     }
 
     /**
+     * 我的发布
+     */
+    public function issueAction()
+    {
+        if($_POST){
+            $content = $this->getRequest()->getPost();
+            $validate = new Validate([
+                'token' => 'require',
+                'page' => 'require|number|egt:1',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'page.require' => '页码不能为空',
+                'page.number' => '页码类型错误',
+                'page.egt' => '起始页过小',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $prior = new PriorModel();
+                    $data = $prior->issueAction($user,$content['page']);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $this->getRequest()->getRequest();
+        }
+        $this->returnApi($data,$code,$content);
+    }
+    /**
      * 待培训的
      */
     public function waitAction()
