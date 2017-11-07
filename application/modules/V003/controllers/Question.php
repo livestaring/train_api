@@ -65,11 +65,13 @@ class QuestionController extends Controller
                 $data['message'] = '题目类型不正确';
             }elseif ($validate->scene('basic')->check($content)) {
                 $verification = 1;
+                $code = 401;
+                $data['message'] = '只允许汉字、字母、数字和全角标点符号';
                 foreach ($arrResult as $k=>$v){
                     if(!$validate->scene('detailed')->check($v)){
                         $verification = 0;
                         $data['number'] = $k+1;
-                        $code = 400;
+                        $code = 401;
                         $data['message'] = $validate->getError();
                         break;
                     }
