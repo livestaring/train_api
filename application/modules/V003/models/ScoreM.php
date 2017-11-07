@@ -16,14 +16,18 @@ class ScoreModel
             ->page($content['page'],$number)
             ->find();
         if(empty($data['myScore'])){
-            $data['myScore']=[];
+            $data['myScore']='{}';
         }
         $rate = Db::name('score')
-            ->field('ifnull(FORMAT(sum(score)/count(udid),0), 0) as score')
+            ->field('FORMAT(sum(score)/count(udid),0) as score')
             ->where(['firm'=>$user['firm'],'llid'=>$content['llid'],'status'=>1])
             ->group('llid')
             ->select();
-        $data['rate'] = $rate[0]['score'];
+        if(empty($rate)){
+            $data['rate'] = 100;
+        }else{
+            $data['rate'] = $rate[0]['score'];
+        }
         $data['lists'] = Db::name('score')
             ->field('s.score,s.comment,s.createtime,ud.nickname,ud.avatar,ud.section')->alias('s')
             ->join('users_detail ud','s.udid = ud.id')
@@ -43,9 +47,11 @@ class ScoreModel
         $data['llid'] = $content['llid'];
         $score = Db::name('score');
         if($score->where($data)->find()){
-            $score->where($data)->update(['comment'=>$content['comment'],'status'=>1]);
+            $score->where($data)->update(['comment'=>$content['comment'],'score'=>$content['score'],'status'=>1]);
         }else{
             $data['status'] = 1;
+            $data['score'] = $content['score'];
+            $data['comment'] = $content['comment'];
             $score->insert($data);
         }
         $msg['message'] = '评分成功';
