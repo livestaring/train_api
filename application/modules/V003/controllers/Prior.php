@@ -20,9 +20,7 @@ class PriorController extends Controller
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
-                'waitPage' => 'require|number|egt:1',
-                'endPage' => 'require|number|egt:1',
-                'myPage' => 'require|number|egt:1',
+                'page' => 'require|number|egt:1',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
@@ -61,9 +59,7 @@ class PriorController extends Controller
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
-                'waitPage' => 'require|number|egt:1',
-                'endPage' => 'require|number|egt:1',
-                'myPage' => 'require|number|egt:1',
+                'page' => 'require|number|egt:1',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
@@ -286,7 +282,7 @@ class PriorController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $prior = new PriorModel();
-                    $data = $prior->editPostAction($content,$user['id']);
+                    $data = $prior->editPostAction($content,$user);
                     $code = 200;
                 }else{
                     $code = 300;
