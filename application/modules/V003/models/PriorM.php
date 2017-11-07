@@ -113,7 +113,7 @@ class PriorModel
                 $add[$k]['follow'] = $llid;
                 $add[$k]['status'] = 1;
             }
-            Db::name('enroll')->insert($add);
+            Db::name('enroll')->insertAll($add);
             Db::name('live_list')->where('id',$llid)->setInc('enrol',$inc);
         }
         $this->pushAction($user['id'],$data['section'],$llid);
@@ -210,7 +210,7 @@ class PriorModel
                 $add[$k]['follow'] = $llid;
                 $add[$k]['status'] = 1;
             }
-            Db::name('enroll')->insert($add);
+            Db::name('enroll')->insertAll($add);
         }
         return $msg['message'] = '课程修改成功';
     }

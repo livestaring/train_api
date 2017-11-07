@@ -10,6 +10,7 @@ class QuestionModel
 {
     public function addPostAction($llid,$content,$user)
     {
+        $data = [];
         foreach ($content as $k=>$v){
             $data[$k]['udid']=$user['id'];
             $data[$k]['firm']=$user['firm'];
@@ -21,8 +22,12 @@ class QuestionModel
             $data[$k]['option']=$v['option'];
             $data[$k]['status']=1;
         }
-        Db::name('question')->insertAll($data);
-        $data['message'] = '试题添加成功并已启用';
+        if(!empty($data)){
+            Db::name('question')->insertAll($data);
+            $data['message'] = '试题添加成功并已启用';
+        }else{
+            $data['message'] = '你未提交试题';
+        }
         return $data;
     }
 
