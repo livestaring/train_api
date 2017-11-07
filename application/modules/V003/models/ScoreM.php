@@ -16,7 +16,9 @@ class ScoreModel
             ->page($content['page'],$number)
             ->find();
         if(empty($data['myScore'])){
-            $data['myScore']='{}';
+            $data['myScore']['score']='';
+            $data['myScore']['comment']='';
+            $data['myScore']['createtime']='';
         }
         $rate = Db::name('score')
             ->field('FORMAT(sum(score)/count(udid),0) as score')
