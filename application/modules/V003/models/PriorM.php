@@ -87,16 +87,16 @@ class PriorModel
             $file = $data['file'];
             unset($data['path']);
             unset($data['file']);
-            if($path && $file){
-                $path = explode(',',$path);
-                $file = explode(',',$file);
-                if(count($path) && count($file)){
+            if($path && $file) {
+                $path = json_decode($path,true);
+                $file = json_decode($file,true);
+                if (count($path) && count($file)) {
                     $filePath = [];
-                    foreach ($path as $k => $v){
+                    foreach ($path as $k => $v) {
                         $model = new AboutModel;
-                        $filePath[$k] = $model->moveImg($v,$file[$k],3);
+                        $filePath[$k] = $model->moveImg($v, $file[$k], 3);
                     }
-                    $data['annex'] = implode(',',$filePath);
+                    $data['annex'] = implode(',', $filePath);
                 }
             }
         }
@@ -125,9 +125,10 @@ class PriorModel
     public function editAction($llid,$user)
     {
         $data['live'] = Db::name('live_list')
-            ->field('id as llid,name,date,start_time,end_time,password,section,number,volume,introduction')
+            ->field('id as llid,name,date,left(start_time,5) as start_time,left(end_time,5) as end_time,password,section,number,volume,introduction,annex')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>1])
             ->find();
+        $data['live']['annex']=explode(',',$data['live']['annex']);
         $data['users'] = Db::name('users_detail')
             ->field('id as udid,nickname')
             ->where(['id'=>['in',$data['live']['section']]])
@@ -173,8 +174,8 @@ class PriorModel
                     $url = parse_url($v);
                     $model->deleteImg($url['path']);
                 }
-                $path = explode(',',$path);
-                $file = explode(',',$file);
+                $path = json_decode($path,true);
+                $file = json_decode($file,true);
                 if(count($path) && count($file)){
                     $filePath = array_intersect($live['annex'],$data['annex']);
                     foreach ($path as $k => $v){
