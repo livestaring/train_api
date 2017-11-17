@@ -27,10 +27,11 @@ class PriorModel
 
     public function issueAction($user,$page,$number=PAGE_NUMBER)
     {
+        //if(s.status,FORMAT(sum(s.score)/count(s.udid),0),100)//批量计算评分暂时不可用
         $data['lists'] = Db::name('live_list')
-            ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.viewing,ll.enrol,ll.status,if(s.status,FORMAT(sum(s.score)/count(s.udid),0),100) as score,ud.nickname,ud.avatar')->alias('ll')
+            ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.viewing,ll.enrol,ll.status,100 as score,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
-            ->join('score s','ll.id = s.llid','LEFT')
+//            ->join('score s','ll.id = s.llid','LEFT')//批量计算评分暂时不可用
             ->where(['ll.firm'=>$user['firm'],'ll.udid'=>$user['id'],'ll.status'=>['in','1,9']])
             ->page($page,$number)
             ->order('ll.id desc')
@@ -61,9 +62,10 @@ class PriorModel
     public function endAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-            ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.password,ll.volume,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
+            ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.password,ll.volume,ll.viewing,100 as score,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
+//            ->join('score s','ll.id = s.llid AND s.firm ='.$user['firm'],'LEFT')//批量计算评分暂时不可用
             ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
             ->page($page,$number)
             ->order('ll.id desc')
@@ -82,6 +84,7 @@ class PriorModel
         $data['channel']=$user['firm'].'-'.dechex(strtotime($data['date'].' '.$data['start_time']));
         $data['status']=1;
 
+        $filePath = [];
         if(!empty($data['path']) && !empty($data['file'])){
             $path = $data['path'];
             $file = $data['file'];
@@ -91,15 +94,14 @@ class PriorModel
                 $path = json_decode($path,true);
                 $file = json_decode($file,true);
                 if (count($path) && count($file)) {
-                    $filePath = [];
                     foreach ($path as $k => $v) {
                         $model = new AboutModel;
                         $filePath[$k] = $model->moveImg($v, $file[$k], 3);
                     }
-                    $data['annex'] = implode(',', $filePath);
                 }
             }
         }
+        $data['annex'] = json_encode($filePath);
         unset($data['token']);
         $llid = Db::name('live_list')->insertGetId($data);
 
@@ -116,7 +118,7 @@ class PriorModel
             Db::name('enroll')->insertAll($add);
             Db::name('live_list')->where('id',$llid)->setInc('enrol',$inc);
         }
-        $this->pushAction($user['id'],$data['section'],$llid);
+        $msg['push'] = $this->pushAction($user['id'],$data['section'],$llid);
         $msg['llid'] = $llid;
         $msg['message'] = '课程创建成功';
         return $msg;
@@ -128,7 +130,7 @@ class PriorModel
             ->field('id as llid,name,date,left(start_time,5) as start_time,left(end_time,5) as end_time,password,section,number,volume,introduction,annex')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>1])
             ->find();
-        $data['live']['annex']=explode(',',$data['live']['annex']);
+        $data['live']['annex']=json_decode($data['live']['annex'],true);
         $data['users'] = Db::name('users_detail')
             ->field('id as udid,nickname')
             ->where(['id'=>['in',$data['live']['section']]])
@@ -142,12 +144,14 @@ class PriorModel
     public function editPostAction($data,$user)
     {
         $llid = $data['llid'];
+        unset($data['llid']);
+        unset($data['token']);
         $live = Db::name('live_list')
             ->field('section,annex')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>1])
             ->find();
         $userDec = explode(',',$live['section']);
-        if(!empty($userDec)){
+        if(!empty($userDec[0])){
             $dec = count($userDec);
             Db::name('live_list')
                 ->where('id',$llid)
@@ -159,44 +163,44 @@ class PriorModel
                 ->where($where)
                 ->setField('status', 2);
         }
-        unset($data['llid']);
-        unset($data['token']);
+
+        $model = new AboutModel;
+        $dataAnnex = json_decode($data['annex'],true);
+        $liveAnnex = json_decode($live['annex'],true);
+        $del = array_diff($liveAnnex,$dataAnnex);
+        if(!empty($del)){
+            foreach ($del as $v){
+                $url = parse_url($v);
+                $model->deleteImg($url['path']);
+            }
+        }
+        $filePath = array_intersect($liveAnnex,$dataAnnex);
 
         if(!empty($data['path']) && !empty($data['file'])){
             $path = $data['path'];
             $file = $data['file'];
             unset($data['path']);
             unset($data['file']);
-            if($path && $file){
-                $model = new AboutModel;
-                $del = array_diff($live['annex'],$data['annex']);
-                foreach ($del as $v){
-                    $url = parse_url($v);
-                    $model->deleteImg($url['path']);
-                }
-                $path = json_decode($path,true);
-                $file = json_decode($file,true);
-                if(count($path) && count($file)){
-                    $filePath = array_intersect($live['annex'],$data['annex']);
-                    foreach ($path as $k => $v){
-                        $filePath[] = $model->moveImg($v,$file[$k],3);
-                    }
-                    $data['annex'] = implode(',',$filePath);
+            $path = json_decode($path,true);
+            $file = json_decode($file,true);
+            if(count($path) && count($file)){
+                foreach ($path as $k => $v){
+                    $filePath[] = $model->moveImg($v,$file[$k],3);
                 }
             }
         }
+        $data['annex'] = json_encode(array_merge($filePath));
 
         Db::name('live_list')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>1])
             ->update($data);
-        $dataInc = explode(',',$data['section']);
-        if(!empty($dataInc)){
-            $this->pushAction($user['id'],$data['section'],$llid);
-            $inc = count($dataInc);
+        $userInc = explode(',',$data['section']);
+        if(!empty($userInc[0])){
+            $inc = count($userInc);
             Db::name('live_list')
                 ->where('id',$llid)
                 ->setInc('enrol',$inc);
-            $section = implode(',',array_intersect($userDec,$dataInc));
+            $section = implode(',',array_intersect($userDec,$userInc));
             $where['udid'] = ['in',$section];
             $where['firm'] = $user['firm'];
             $where['follow'] = $llid;
@@ -204,7 +208,7 @@ class PriorModel
                 ->where($where)
                 ->setField('status', 1);
             $add = [];
-            $diff = array_diff($dataInc,$userDec);
+            $diff = array_diff($userInc,$userDec);
             foreach ($diff as $k => $v){
                 $add[$k]['udid'] = $v;
                 $add[$k]['firm'] = $user['firm'];
@@ -213,13 +217,14 @@ class PriorModel
             }
             Db::name('enroll')->insertAll($add);
         }
-        return $msg['message'] = '课程修改成功';
+
+        $msg['push'] = $this->pushAction($user['id'],$data['section'],$llid);
+        $msg['message'] = '课程修改成功';
+        return $msg;
     }
 
     public function pushAction($udid,$users,$llid)
     {
-        $redis = Yaf_Registry::get('redis');
-        $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
         $live = Db::name('live_list')
             ->field('name,date')
             ->where(['id'=>$llid])
@@ -232,15 +237,30 @@ class PriorModel
             ->field('phone')
             ->where(['id'=>['in',$users]])
             ->select();
-        foreach ($users as $v){
-            $jsUser = json_decode($redis->get('User-'.$v['phone']),true);
-            $msg = $user['section'].'-'.$user['duties'].':'.$user['nickname'].'提示您注意参加培训：'.$live['name'].'('.$live['date'].')';
-            $client->push()
-                ->setPlatform('all')
-                ->addRegistrationId($jsUser['device'])
-                ->message($msg,['extras'=>['type'=>5,'llid'=>$llid]])
-                ->send();
+        if(!empty($users)){
+            $redis = Yaf_Registry::get('redis');
+            foreach ($users as $v){
+                $devices = json_decode($redis->get('User-'.$v['phone']),true);
+                if($devices['device']){
+                    $device[] = $devices['device'];
+                }
+            }
+
+            if(!empty($device)){
+                $alert = $user['section'].'-'.$user['duties'].':'.$user['nickname'].'提示您注意参加培训：'.$live['name'].'('.$live['date'].')';
+                $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
+                $push = $client->push()
+                    ->setPlatform('all')
+                    ->addRegistrationId($device)
+                    ->setNotificationAlert($alert)
+                    ->send();
+            }else{
+                $push = '无有效设备，不推送';
+            }
+        }else{
+            $push = '未选择用户，不推送';
         }
+        return $push;
     }
 
     public function delPriorAction($user,$llid)
