@@ -52,13 +52,14 @@ class LiveModel
 
     public function backListsAction($user,$page,$number=PAGE_NUMBER)
     {
+        //if(s.status,FORMAT(sum(s.score)/count(s.udid),0),100)
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.section,ll.volume,ll.play_time,left(ll.play,5) as play,if(s.status,FORMAT(sum(s.score)/count(s.udid),0),100) as score,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
+                ->field('ll.id as llid,ll.name,ll.section,ll.volume,ll.play_time,left(ll.play,5) as play,100 as score,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
-                ->join('score s','ll.id = s.llid','LEFT')
+//                ->join('score s','ll.id = s.llid','LEFT')//批量评分有问题
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
                 ->page($page,$number)
-                ->group('s.llid')
+//                ->group('s.llid')
                 ->order('ll.id desc')
                 ->select();
         $data['page'] = $page;
@@ -124,6 +125,9 @@ class LiveModel
         $where['id']=$data['llid'];
         $where['status']=2;
         $where['firm']=$firm;
+        if($data['password']){
+            $where['password']=$data['password'];
+        }
         $channel = Db::name('live_list')
             ->field('channel')
             ->where($where)
@@ -197,19 +201,27 @@ class LiveModel
         $data = Db::name('live_list')
             ->field('ll.name,ll.start_time,ll.end_time,ll.number,ll.volume,ll.click,ll.introduction,ll.annex,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
-            ->where(['ll.id'=>$llid,'ll.firm'=>$firm,'ll.status'=>2])
+            ->where(['ll.id'=>$llid,'ll.firm'=>$firm])
             ->find();
 
+        $data['annex']=json_decode($data['annex'],true);
+        if(empty($data['annex'])){
+            $data['annex'] = ['http://train.img.livestaring.com/annex/annex.jpg'];
+        }
         return $data;
     }
 
     public function endAction($llid,$firm)
     {
         $data = Db::name('live_list')
-            ->field('ll.id as llid,ll.name,left(ll.play_time,16) as start_time,substring(DATE_ADD(ll.play_time, interval ll.play hour_second),12,5) as end_time,ll.play,ll.volume,ll.viewing,ud.id as udid,ud.nickname,ud.avatar')->alias('ll')
+            ->field('ll.id as llid,ll.name,left(ll.play_time,16) as start_time,substring(DATE_ADD(ll.play_time, interval ll.play hour_second),12,5) as end_time,ll.play,ll.volume,ll.viewing,ll.annex,ud.id as udid,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->where(['ll.id'=>$llid,'ll.firm'=>$firm,'ll.status'=>['gt',4]])
             ->find();
+        $data['annex']=json_decode($data['annex'],true);
+        if(empty($data['annex'])){
+            $data['annex'] = ['http://train.img.livestaring.com/annex/annex.jpg'];
+        }
         $rate = Db::name('score')
             ->field('ifnull(FORMAT(sum(score)/count(udid),0), 100) as score')
             ->where(['firm'=>$firm,'llid'=>$llid,'status'=>1])
@@ -229,7 +241,11 @@ class LiveModel
         $live->where(['id'=>$llid,'firm'=>$firm])->setInc('viewing');
         $liveDb = $live->where(['id'=>$llid,'firm'=>$firm])->find();
         $video = new Videos();
-        $data = $video->getVideoInfo($liveDb['video']);
+        $transcodeList = $video->getVideoInfo($liveDb['video']);
+        foreach ($transcodeList['transcodeList'] as $v){
+            $data['url'][] =$v['url'];
+        }
+        $data['info'] = $this->infoAction($llid,$firm);
         return $data;
     }
 
