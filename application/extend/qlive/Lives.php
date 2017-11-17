@@ -31,6 +31,7 @@ class Lives
 
     const LIVE_CHANNEL_GETSTATUS = 'Live_Channel_GetStatus'; //仅查询某条流的状态信息（旧版本接口）
     const LIVE_CHANNEL_SETSTATUS = 'Live_Channel_SetStatus'; //对某条流实行禁播操作，主要用于鉴黄场景
+    const MIX_STREAMV2 = 'Mix_StreamV2'; //云端混流
     const LIVE_TAPE_GETFILELIST = 'Live_Tape_GetFilelist'; //查询某条流在直播过程中的录制文件列表
     const LIVE_QUEUE_GET = 'Live_Queue_Get'; //查询某条流在直播过程中的截图文件列表
     const LIVE_CHANNEL_GETCHANNELLIST = 'Live_Channel_GetChannelList'; //查询频道列表
@@ -255,6 +256,37 @@ class Lives
             'Param.n.status' => $status,
         ));
         $result = $this->httpGet(self::API_BASE_LIVE_URL_PREFIX . $url);
+        if ($result) {
+            $json = json_decode($result, true);
+            if ($json['ret']) {
+                return $json['message'];
+            }
+            return $json['output'];
+        }
+        return false;
+    }
+
+    /**
+     * 云端混流
+     * @param int $time 时间戳
+     * @param int $channelId 直播码
+     * @param int $status 开关状态
+     * @return string $json 返回结果
+     */
+    public function stream()
+    {
+        if (!$this->checkAuth()) return false;
+        $time = strtotime(date('Y-m-d H:i'))+300;
+        $url = http_build_query(array(
+            'appid' => self::APPID,
+            'interface' => self::MIX_STREAMV2,
+            't' => $time,
+            'sign' => md5(self::APIKEY.$time)
+        ));
+        $data = [
+
+        ];
+        $result = $this->httpPost(self::API_BASE_LIVE_URL_PREFIX . $url,$data);
         if ($result) {
             $json = json_decode($result, true);
             if ($json['ret']) {
