@@ -58,7 +58,7 @@ class LiveController extends Controller
      */
     public function priorListsAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
@@ -98,7 +98,7 @@ class LiveController extends Controller
      */
     public function liveListsAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
@@ -138,7 +138,7 @@ class LiveController extends Controller
      */
     public function backListsAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
@@ -177,7 +177,7 @@ class LiveController extends Controller
      */
     public function detailedAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',

@@ -16,7 +16,7 @@ class PriorController extends Controller
      */
     public function myAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
@@ -55,7 +55,7 @@ class PriorController extends Controller
      */
     public function issueAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
@@ -93,7 +93,7 @@ class PriorController extends Controller
      */
     public function waitAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
@@ -132,7 +132,7 @@ class PriorController extends Controller
      */
     public function endAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
@@ -171,7 +171,7 @@ class PriorController extends Controller
      */
     public function addAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
@@ -236,7 +236,7 @@ class PriorController extends Controller
      */
     public function editAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
@@ -341,7 +341,7 @@ class PriorController extends Controller
      */
     public function delAction()
     {
-        if($_POST){
+        if($this->getRequest()->isPost()){
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
