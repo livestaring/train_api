@@ -249,7 +249,7 @@ class PriorModel
                 $phone[] =$v['phone'];
             }
             $data['phone'] = implode(',',$phone);
-            $data['content'] = $user['section'].'-'.$user['duties'].':'.$user['nickname'].'提示您注意参加培训：'.$live['name'].'('.$live['date'].')';
+            $data['content'] = $user['section'].'-'.$user['duties'].':'.$user['nickname'].'提示您注意参加培训：'.$live['name'].'('.$live['date'].')【天满星科技】';
             $sms = new Controller();
             $data = $sms->bindipSend($data);
         }else{
