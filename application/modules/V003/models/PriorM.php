@@ -8,6 +8,7 @@
 
 Yaf_Loader::import(MODULES_PATH.'V003/models/AboutM.php');
 Yaf_Loader::import(EXTEND_PATH.'/jpush/Client.php');
+Yaf_Loader::import(MODULES_PATH.'V003/controllers/Controller.php');
 
 class PriorModel
 {
@@ -118,7 +119,7 @@ class PriorModel
             Db::name('enroll')->insertAll($add);
             Db::name('live_list')->where('id',$llid)->setInc('enrol',$inc);
         }
-        $msg['push'] = $this->pushAction($user['id'],$data['section'],$llid);
+        $msg['push'] = $this->typesAction($user['id'],$data['section'],$llid);
         $msg['llid'] = $llid;
         $msg['message'] = '课程创建成功';
         return $msg;
@@ -218,8 +219,24 @@ class PriorModel
             Db::name('enroll')->insertAll($add);
         }
 
-        $msg['push'] = $this->pushAction($user['id'],$data['section'],$llid);
+        $msg['push'] = $this->typesAction($user['id'],$data['section'],$llid);
         $msg['message'] = '课程修改成功';
+        return $msg;
+    }
+
+    public function typesAction($udid,$users,$llid)
+    {
+        $type = 2;
+        switch ($type){
+            case 1:
+                $msg = $this->pushAction($udid,$users,$llid);
+                break;
+            case 2:
+                $msg = $this->smsAction($udid,$users,$llid);
+                break;
+            default:
+                $msg = '未知推送类型';
+        }
         return $msg;
     }
 
@@ -261,6 +278,33 @@ class PriorModel
             $push = '未选择用户，不推送';
         }
         return $push;
+    }
+
+    public function smsAction($udid,$users,$llid)
+    {
+        $live = Db::name('live_list')
+            ->field('name,date')
+            ->where(['id'=>$llid])
+            ->find();
+        $user = Db::name('users_detail')
+            ->field('nickname,section,duties')
+            ->where(['id'=>$udid])
+            ->find();
+        $users = Db::name('users_detail')
+            ->field('phone')
+            ->where(['id'=>['in',$users]])
+            ->select();
+        if(!empty($users)){
+            foreach ($users as $v){
+                $data['phone'][] =$v['phone'];
+            }
+            $data['content'] = $user['section'].'-'.$user['duties'].':'.$user['nickname'].'提示您注意参加培训：'.$live['name'].'('.$live['date'].')';
+            $sms = new Controller();
+            $data = $sms->bindipSend($data);
+        }else{
+            $data = false;
+        }
+        return $data;
     }
 
     public function delPriorAction($user,$llid)
