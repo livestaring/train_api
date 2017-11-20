@@ -7,7 +7,6 @@
  */
 
 Yaf_Loader::import(MODULES_PATH.'V003/models/AboutM.php');
-Yaf_Loader::import(EXTEND_PATH.'/jpush/Client.php');
 Yaf_Loader::import(MODULES_PATH.'V003/controllers/Controller.php');
 
 class PriorModel
@@ -119,7 +118,10 @@ class PriorModel
             Db::name('enroll')->insertAll($add);
             Db::name('live_list')->where('id',$llid)->setInc('enrol',$inc);
         }
-        $msg['push'] = $this->typesAction($user['id'],$data['section'],$llid);
+        $msg['push'] = $this->smsAction($user['id'],$data['section'],$llid);
+        $time = strtotime($data['date'].' '.$data['start_time']) - 1800;
+        $redis = Yaf_Registry::get('redis');
+        $redis->set('Push-'.$time, json_encode(['udid'=>$user['id'],'users'=>$data['section'],'llid'=>$llid]),$time - strtotime(date('Y-m-d h:i')));
         $msg['llid'] = $llid;
         $msg['message'] = '课程创建成功';
         return $msg;
@@ -219,65 +221,12 @@ class PriorModel
             Db::name('enroll')->insertAll($add);
         }
 
-        $msg['push'] = $this->typesAction($user['id'],$data['section'],$llid);
+        $msg['push'] = $this->smsAction($user['id'],$data['section'],$llid);
+        $time = strtotime($data['date'].' '.$data['start_time']) - 1800;
+        $redis = Yaf_Registry::get('redis');
+        $redis->set('Push-'.$time, json_encode(['udid'=>$user['id'],'users'=>$data['section'],'llid'=>$llid]),$time - strtotime(date('Y-m-d h:i')));
         $msg['message'] = '课程修改成功';
         return $msg;
-    }
-
-    public function typesAction($udid,$users,$llid)
-    {
-        $type = 2;
-        switch ($type){
-            case 1:
-                $msg = $this->pushAction($udid,$users,$llid);
-                break;
-            case 2:
-                $msg = $this->smsAction($udid,$users,$llid);
-                break;
-            default:
-                $msg = '未知推送类型';
-        }
-        return $msg;
-    }
-
-    public function pushAction($udid,$users,$llid)
-    {
-        $live = Db::name('live_list')
-            ->field('name,date')
-            ->where(['id'=>$llid])
-            ->find();
-        $user = Db::name('users_detail')
-            ->field('nickname,section,duties')
-            ->where(['id'=>$udid])
-            ->find();
-        $users = Db::name('users_detail')
-            ->field('phone')
-            ->where(['id'=>['in',$users]])
-            ->select();
-        if(!empty($users)){
-            $redis = Yaf_Registry::get('redis');
-            foreach ($users as $v){
-                $devices = json_decode($redis->get('User-'.$v['phone']),true);
-                if($devices['device']){
-                    $device[] = $devices['device'];
-                }
-            }
-
-            if(!empty($device)){
-                $alert = $user['section'].'-'.$user['duties'].':'.$user['nickname'].'提示您注意参加培训：'.$live['name'].'('.$live['date'].')';
-                $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
-                $push = $client->push()
-                    ->setPlatform('all')
-                    ->addRegistrationId($device)
-                    ->setNotificationAlert($alert)
-                    ->send();
-            }else{
-                $push = '无有效设备，不推送';
-            }
-        }else{
-            $push = '未选择用户，不推送';
-        }
-        return $push;
     }
 
     public function smsAction($udid,$users,$llid)
@@ -295,9 +244,11 @@ class PriorModel
             ->where(['id'=>['in',$users]])
             ->select();
         if(!empty($users)){
+            $phone = [];
             foreach ($users as $v){
-                $data['phone'][] =$v['phone'];
+                $phone[] =$v['phone'];
             }
+            $data['phone'] = implode(',',$phone);
             $data['content'] = $user['section'].'-'.$user['duties'].':'.$user['nickname'].'提示您注意参加培训：'.$live['name'].'('.$live['date'].')';
             $sms = new Controller();
             $data = $sms->bindipSend($data);
