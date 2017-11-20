@@ -17,6 +17,7 @@ class CallbackController extends Controller
         $call = new CallbackModel();
         $call->liveListAction();
         $call->liveFlowAction();
+        $call->priorPushAction();
     }
 
     //直播回调
@@ -32,7 +33,7 @@ class CallbackController extends Controller
                 $call->closeRoomAction($data);
             }
         }
-        echo '{ "code":0 }';
+        echo json_encode(['code'=>0]);
     }
 
     //IM回调

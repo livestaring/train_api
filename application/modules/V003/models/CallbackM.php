@@ -113,6 +113,59 @@ class CallbackModel
     }
 
     /**
+     * 预播定时推送
+     */
+    public function priorPushAction()
+    {
+        $time = strtotime(date('Y-m-d h:i'));
+        $redis = Yaf_Registry::get('redis');
+        $jsPush = json_decode($redis->get('Push-'.$time),true);
+        if($jsPush){
+            $this->pushAction($jsPush['udid'],$jsPush['users'],$jsPush['llid']);
+            $redis->del('Push-'.$time);
+        }
+    }
+
+    public function pushAction($udid,$users,$llid)
+    {
+        $live = Db::name('live_list')
+            ->field('name,date')
+            ->where(['id'=>$llid])
+            ->find();
+        $user = Db::name('users_detail')
+            ->field('nickname,section,duties')
+            ->where(['id'=>$udid])
+            ->find();
+        $users = Db::name('users_detail')
+            ->field('phone')
+            ->where(['id'=>['in',$users]])
+            ->select();
+        if(!empty($users)){
+            $redis = Yaf_Registry::get('redis');
+            foreach ($users as $v){
+                $devices = json_decode($redis->get('User-'.$v['phone']),true);
+                if($devices['device']){
+                    $device[] = $devices['device'];
+                }
+            }
+
+            if(!empty($device)){
+                $alert = $user['section'].'-'.$user['duties'].':'.$user['nickname'].'提示您注意参加培训：'.$live['name'].'('.$live['date'].')';
+                $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
+                $push = $client->push()
+                    ->setPlatform('all')
+                    ->addRegistrationId($device)
+                    ->setNotificationAlert($alert)
+                    ->send();
+            }else{
+                $push = '无有效设备，不推送';
+            }
+        }else{
+            $push = '未选择用户，不推送';
+        }
+        return $push;
+    }
+    /**
      * @param array $array 创建视频文件架和群组
      */
     public function createRoomAction($array)
