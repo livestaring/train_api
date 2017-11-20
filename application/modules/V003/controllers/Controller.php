@@ -220,21 +220,7 @@ class Controller extends Yaf_Controller_Abstract
      * @param array $header
      * @return string content
      */
-//    public function httpPost($url,$data,$header=[]){
-//        $ch = curl_init($url);
-//        curl_setopt($ch, CURLOPT_HEADER, false);
-//        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-//        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-//        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-//        curl_setopt($ch, CURLOPT_ENCODING, 'gzip');
-//        curl_setopt($ch, CURLOPT_TIMEOUT, 6);
-//        curl_setopt($ch, CURLOPT_POST,true);
-//        curl_setopt($ch, CURLOPT_POSTFIELDS,$data);
-//        curl_setopt($ch, CURLOPT_HTTPHEADER,$header);
-//        $sContent = curl_exec($ch);
-//        return $sContent;
-//
-//    }
+
     public function httpPost($url,$param,$post_file=false){
         $oCurl = curl_init();
         if (is_string($param) || $post_file) {
