@@ -133,7 +133,7 @@ class PriorModel
             ->field('id as llid,name,date,left(start_time,5) as start_time,left(end_time,5) as end_time,password,section,number,volume,introduction,annex')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>1])
             ->find();
-        $data['live']['annex']=json_decode($data['live']['annex'],true);
+        $data['live']['annex']=array_slice(json_decode($data['live']['annex'],true), 0, 9);
         $data['users'] = Db::name('users_detail')
             ->field('id as udid,nickname')
             ->where(['id'=>['in',$data['live']['section']]])
