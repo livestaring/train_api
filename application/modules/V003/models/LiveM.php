@@ -137,15 +137,15 @@ class LiveModel
         }
         switch ($data['status']){
             case 1:
+                $list['channel'] = $channel['channel'];
+                Db::name('live_list')->where(['id'=>$data['llid']])->inc('click')->setInc('viewing');
                 $live = new Lives();
                 $list['url'] = $live->getPlayUrl($channel['channel']);
                 $list['info'] = $this->infoAction($data['llid'],$firm);
-                $list['channel'] = $channel['channel'];
-                Db::name('live_list')->where(['id'=>$data['llid']])->inc('click')->setInc('viewing');
                 $list['message'] = '进入课堂';
                 break;
             case 2:
-                Db::name('live_list')->where(['id'=>$data['llid']])->setDec('viewing');
+                Db::name('live_list')->where(['id'=>$data['llid']])->setDec('click');
                 $list['message'] = '离开课堂';
                 break;
             default:
@@ -214,7 +214,7 @@ class LiveModel
     public function endAction($llid,$firm)
     {
         $data = Db::name('live_list')
-            ->field('ll.id as llid,ll.name,left(ll.play_time,16) as start_time,substring(DATE_ADD(ll.play_time, interval ll.play hour_second),12,5) as end_time,ll.play,ll.volume,ll.viewing,ll.annex,ud.id as udid,ud.nickname,ud.avatar')->alias('ll')
+            ->field('ll.id as llid,ll.name,left(ll.play_time,16) as start_time,substring(DATE_ADD(ll.play_time, interval ll.play hour_second),12,5) as end_time,ll.password,ll.play,ll.volume,ll.viewing,ll.annex,ud.id as udid,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->where(['ll.id'=>$llid,'ll.firm'=>$firm,'ll.status'=>['gt',4]])
             ->find();
