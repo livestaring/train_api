@@ -118,7 +118,7 @@ class PriorModel
             Db::name('enroll')->insertAll($add);
             Db::name('live_list')->where('id',$llid)->setInc('enrol',$inc);
         }
-        $msg['push'] = $this->smsAction($user['id'],$data['section'],$llid);
+        $msg['push'] = $this->smsAction($data['section'],$llid);
         $time = strtotime($data['date'].' '.$data['start_time']) - 1800;
         $redis = Yaf_Registry::get('redis');
         $redis->set('Push-'.$time, json_encode(['udid'=>$user['id'],'users'=>$data['section'],'llid'=>$llid]),$time - strtotime(date('Y-m-d h:i')));
@@ -221,7 +221,7 @@ class PriorModel
             Db::name('enroll')->insertAll($add);
         }
 
-        $msg['push'] = $this->smsAction($user['id'],$data['section'],$llid);
+        $msg['push'] = $this->smsAction($data['section'],$llid);
         $time = strtotime($data['date'].' '.$data['start_time']) - 1800;
         $redis = Yaf_Registry::get('redis');
         $redis->set('Push-'.$time, json_encode(['udid'=>$user['id'],'users'=>$data['section'],'llid'=>$llid]),$time - strtotime(date('Y-m-d h:i')));
@@ -229,15 +229,11 @@ class PriorModel
         return $msg;
     }
 
-    public function smsAction($udid,$users,$llid)
+    public function smsAction($users,$llid)
     {
         $live = Db::name('live_list')
             ->field('name,date')
             ->where(['id'=>$llid])
-            ->find();
-        $user = Db::name('users_detail')
-            ->field('nickname,section,duties')
-            ->where(['id'=>$udid])
             ->find();
         $users = Db::name('users_detail')
             ->field('phone')
@@ -249,7 +245,7 @@ class PriorModel
                 $phone[] =$v['phone'];
             }
             $data['phone'] = implode(',',$phone);
-            $data['content'] = $user['section'].'-'.$user['duties'].':'.$user['nickname'].'提示您注意参加培训：'.$live['name'].'('.$live['date'].')【天满星科技】';
+            $data['content'] ='Live training新培训通知！ 培训名称：'.$live['name'].'；培训时间：'.$live['date'].' '.$live['start_time'].'-'.$live['end_time'].'；请您准时参加！【天满星科技】';
             $sms = new Controller();
             $data = $sms->bindipSend($data);
         }else{
