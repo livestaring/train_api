@@ -84,7 +84,7 @@ class LoginController extends Controller
                 $ip = $this->ip(1,true);
                 $data['data'] = $login->signInAction($content,$ip);
                 $data['share'] = $login->shareAction($data['data']['firm']);
-                if(!empty($data['data'])){
+                if($data['data']['status']){
                     $message = new Messages();
                     $message->account_import([(string)$data['data']['id'],$data['data']['nickname'],$data['data']['avatar']]);
                     $data['tim'] = $message->usrsig($data['data']['id']);
@@ -93,8 +93,10 @@ class LoginController extends Controller
                     $data['udid'] = $data['data']['id'];
                     unset($data['data']['id']);
                     unset($data['device']);
+                }else{
+                    $code = 400;
+                    $data['message'] = '账户已被禁用';
                 }
-
             }elseif($vCode != $content['code']){
                 $code = 400;
                 $data['message'] = '验证码错误';
