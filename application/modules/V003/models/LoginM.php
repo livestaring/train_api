@@ -40,10 +40,10 @@ class LoginModel
         }else{
             if(empty($database['firm'])){
                 $updata['firm'] = $data['firm'];
+                $database['firm'] =$data['firm'];
             }
             $updata['lastip'] =$ip;
             Db::name('users_detail')->where(['phone'=>$data['phone'],'status'=>1])->update($updata);
-            $database['firm'] =$data['firm'];
         }
         return $database;
     }
