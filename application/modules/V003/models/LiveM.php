@@ -85,7 +85,7 @@ class LiveModel
     public function launchAction($data,$user)
     {
         $message = new Messages();
-        $liveList = Db::name('live_list')->field('channel')->where(['id'=>$data['llid'],'udid'=>$user['id']])->find();
+        $liveList = Db::name('live_list')->field('volume,channel')->where(['id'=>$data['llid'],'udid'=>$user['id']])->find();
         switch ($data['status']){
             case 1:
                 $message->create_group(['AVChatRoom',$liveList['channel'],(string)$user['id']]);
@@ -95,7 +95,15 @@ class LiveModel
                 $where['status'] = 1;
                 $ymd = date('Y-m-d H:i');
                 $time = strtotime($ymd) + 86400;
-                Db::name('live_list')->where($where)->update(['status'=>2,'play_time'=>$ymd]);
+                if($liveList['volume']){
+                    $question = Db::name('question')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$data['llid'],'status'=>1])->count();
+                    if(!$question){
+                        $update['volume'] = 0;
+                    }
+                }
+                $update['status'] = 2;
+                $update['play_time'] = $ymd;
+                Db::name('live_list')->where($where)->update($update);
                 $live = new Lives();
                 $list['udid'] = $user['id'];
                 $list['llid'] = $data['llid'];
@@ -199,7 +207,7 @@ class LiveModel
     public function infoAction($llid,$firm)
     {
         $data = Db::name('live_list')
-            ->field('ll.name,ll.start_time,ll.end_time,ll.number,ll.volume,ll.click,ll.introduction,ll.annex,ud.nickname,ud.avatar')->alias('ll')
+            ->field('ll.udid,ll.name,ll.start_time,ll.end_time,ll.number,ll.volume,ll.click,ll.introduction,ll.annex,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->where(['ll.id'=>$llid,'ll.firm'=>$firm])
             ->find();
