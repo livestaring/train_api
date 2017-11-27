@@ -232,7 +232,7 @@ class PriorModel
     public function smsAction($users,$llid)
     {
         $live = Db::name('live_list')
-            ->field('name,date')
+            ->field('name,date,left(start_time,5) as start_time,left(end_time,5) as end_time')
             ->where(['id'=>$llid])
             ->find();
         $users = Db::name('users_detail')
