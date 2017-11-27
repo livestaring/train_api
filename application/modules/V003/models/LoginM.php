@@ -96,9 +96,11 @@ class LoginModel
 
     public function listsAction($firm,$page,$number=PAGE_NUMBER)
     {
+        $where['firm']=$firm;
+        $where['status']=1;
         $data['lists'] = Db::name('users_detail')
             ->field('id as udid,phone,avatar,nickname,sex,section,duties')
-            ->where('firm',$firm)
+            ->where($where)
             ->page($page,$number)
             ->order('id desc')
             ->select();
