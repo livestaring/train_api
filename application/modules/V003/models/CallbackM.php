@@ -121,20 +121,16 @@ class CallbackModel
         $redis = Yaf_Registry::get('redis');
         $jsPush = json_decode($redis->get('Push-'.$time),true);
         if($jsPush){
-            $this->pushAction($jsPush['udid'],$jsPush['users'],$jsPush['llid']);
+            $this->pushAction($jsPush['users'],$jsPush['llid']);
             $redis->del('Push-'.$time);
         }
     }
 
-    public function pushAction($udid,$users,$llid)
+    public function pushAction($users,$llid)
     {
         $live = Db::name('live_list')
             ->field('name,date')
             ->where(['id'=>$llid])
-            ->find();
-        $user = Db::name('users_detail')
-            ->field('nickname,section,duties')
-            ->where(['id'=>$udid])
             ->find();
         $users = Db::name('users_detail')
             ->field('phone')
@@ -150,7 +146,7 @@ class CallbackModel
             }
 
             if(!empty($device)){
-                $alert = $user['section'].'-'.$user['duties'].':'.$user['nickname'].'提示您注意参加培训：'.$live['name'].'('.$live['date'].')';
+                $alert ='Live training新培训通知！ 培训名称：'.$live['name'].'；培训时间：'.$live['date'].' '.$live['start_time'].'-'.$live['end_time'].'；请您准时参加！【天满星科技】';
                 $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
                 $push = $client->push()
                     ->setPlatform('all')
