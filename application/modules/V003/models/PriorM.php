@@ -117,11 +117,11 @@ class PriorModel
             }
             Db::name('enroll')->insertAll($add);
             Db::name('live_list')->where('id',$llid)->setInc('enrol',$inc);
+            $msg['push'] = $this->smsAction($data['notify'],$llid);
+            $time = strtotime($data['date'].' '.$data['start_time']) - 1800;
+            $redis = Yaf_Registry::get('redis');
+            $redis->set('Push-'.$time, json_encode(['users'=>$data['notify'],'llid'=>$llid]),$time - strtotime(date('Y-m-d h:i')));
         }
-        $msg['push'] = $this->smsAction($data['section'],$llid);
-        $time = strtotime($data['date'].' '.$data['start_time']) - 1800;
-        $redis = Yaf_Registry::get('redis');
-        $redis->set('Push-'.$time, json_encode(['udid'=>$user['id'],'users'=>$data['section'],'llid'=>$llid]),$time - strtotime(date('Y-m-d h:i')));
         $msg['llid'] = $llid;
         $msg['message'] = '课程创建成功';
         return $msg;
@@ -219,12 +219,12 @@ class PriorModel
                 $add[$k]['status'] = 1;
             }
             Db::name('enroll')->insertAll($add);
+            $msg['push'] = $this->smsAction($data['notify'],$llid);
+            $time = strtotime($data['date'].' '.$data['start_time']) - 1800;
+            $redis = Yaf_Registry::get('redis');
+            $redis->set('Push-'.$time, json_encode(['users'=>$data['notify'],'llid'=>$llid]),$time - strtotime(date('Y-m-d h:i')));
         }
 
-        $msg['push'] = $this->smsAction($data['section'],$llid);
-        $time = strtotime($data['date'].' '.$data['start_time']) - 1800;
-        $redis = Yaf_Registry::get('redis');
-        $redis->set('Push-'.$time, json_encode(['udid'=>$user['id'],'users'=>$data['section'],'llid'=>$llid]),$time - strtotime(date('Y-m-d h:i')));
         $msg['message'] = '课程修改成功';
         return $msg;
     }
