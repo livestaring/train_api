@@ -214,6 +214,9 @@ class PriorController extends Controller
                 if($user){
                     $prior = new PriorModel();
                     $data = $prior->addAction($content,$user);
+                    if(!empty($data['push'])){
+                        $data = $this->bindipSend($data['push']);
+                    }
                     $code = 200;
                 }else{
                     $code = 300;
@@ -320,6 +323,9 @@ class PriorController extends Controller
                 if($user){
                     $prior = new PriorModel();
                     $data = $prior->editPostAction($content,$user);
+                    if($data['push']){
+                        $data = $this->bindipSend($data['push']);
+                    }
                     $code = 200;
                 }else{
                     $code = 300;

@@ -7,7 +7,6 @@
  */
 
 Yaf_Loader::import(MODULES_PATH.'V003/models/AboutM.php');
-Yaf_Loader::import(MODULES_PATH.'V003/controllers/Controller.php');
 
 class PriorModel
 {
@@ -246,8 +245,6 @@ class PriorModel
             }
             $data['phone'] = implode(',',$phone);
             $data['content'] ='Live training新培训通知！ 培训名称：'.$live['name'].'；培训时间：'.$live['date'].' '.$live['start_time'].'-'.$live['end_time'].'；请您准时参加！【天满星科技】';
-            $sms = new Controller();
-            $data = $sms->bindipSend($data);
         }else{
             $data = false;
         }
