@@ -29,17 +29,19 @@ class CallbackModel
                 if(!empty($getStatus['status'])){
                     if($getStatus['status'] != 1){
                         $message = new Messages();
-                        $message->destroy_group([$v['channel']]);
+                        $msg = '{"headPic":"","msg":"主播已断开","nickName":"【系统消息】","userAction":11}';
+                        $message->send_group_msg(['admin',$v['channel'],$msg]);
+//                        $message->destroy_group([$v['channel']]);
                         $where['id'] = $v['id'];
                         $where['channel'] = $v['channel'];
                         $where['status'] = 2;
-                        Db::name('live_list')->where($where)->update(['status'=>3]);
+                        Db::name('live_list')->where($where)->update(['status'=>1]);
                     }
                 }else{
                     $where['id'] = $v['id'];
                     $where['channel'] = $v['channel'];
                     $where['status'] = 2;
-                    Db::name('live_list')->where($where)->update(['status'=>3]);
+                    Db::name('live_list')->where($where)->update(['status'=>1]);
                 }
                 Log::write($getStatus,'status');
                 sleep(1);
@@ -102,7 +104,9 @@ class CallbackModel
                             ->message('您的企业流量已用完、系统将自动关闭您的直播',['extras'=>['type'=>2]])
                             ->send();
                         $message = new Messages();
-                        $message->destroy_group([$channel]);//解散群组
+                        $msg = '{"headPic":"","msg":"企业流量已用完，直播关闭","nickName":"【系统消息】","userAction":11}';
+                        $message->send_group_msg(['admin',$channel,$msg]);
+//                        $message->destroy_group([$channel]);//解散群组
                     }
                     $lastSql = Db::name('flow')->getLastSql();
                     Log::write($lastSql,'sql');
@@ -117,6 +121,7 @@ class CallbackModel
      */
     public function priorPushAction()
     {
+        Log::write('priorPush','call');
         $time = strtotime(date('Y-m-d h:i'));
         $redis = Yaf_Registry::get('redis');
         $jsPush = json_decode($redis->get('Push-'.$time),true);
@@ -124,6 +129,7 @@ class CallbackModel
             $this->pushAction($jsPush['users'],$jsPush['llid']);
             $redis->del('Push-'.$time);
         }
+        Log::write($jsPush,'array');
     }
 
     public function pushAction($users,$llid)
@@ -192,8 +198,8 @@ class CallbackModel
         $channel = substr($array['channel_id'],5);
         $liveSet = new Lives();
         $liveSet->channelSetStatus(strtotime(date('Y-m-d H:i'))+300,$channel,0);//关闭推流
-        $message = new Messages();
-        $message->destroy_group([$channel]);//解散群组
+//        $message = new Messages();
+//        $message->destroy_group([$channel]);//解散群组
         Log::write($array,'array');
     }
 
