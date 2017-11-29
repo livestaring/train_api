@@ -109,6 +109,7 @@ class LiveModel
                 $list['llid'] = $data['llid'];
                 $list['channel'] = $liveList['channel'];
                 $list['rtmp'] = $live->getPushUrl($liveList['channel'],$time);
+                $live->channelSetStatus($time,$liveList['channel'],1);//开启推流
                 $list['info'] = $this->infoAction($data['llid'],$user['firm']);
                 break;
             case 2:
