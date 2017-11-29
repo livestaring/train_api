@@ -109,6 +109,7 @@ class LiveModel
                 $list['llid'] = $data['llid'];
                 $list['channel'] = $liveList['channel'];
                 $list['rtmp'] = $live->getPushUrl($liveList['channel'],$time);
+                $live->channelSetStatus($time,$liveList['channel'],1);//开启推流
                 $list['info'] = $this->infoAction($data['llid'],$user['firm']);
                 break;
             case 2:
@@ -118,7 +119,10 @@ class LiveModel
                 $where['channel'] = $liveList['channel'];
                 $play = Db::name('live_list')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
                 Db::name('live_list')->where($where)->update(['play'=>$play['play'],'status'=>5]);
-                $message->send_group_system_notification([$liveList['channel'],'课程已结束-聊天室正在关闭']);
+                $msg = '{"headPic":"","msg":"课程已结束-聊天室正在关闭","nickName":"【系统消息】","userAction":11}';
+                $message->send_group_msg(['admin',$liveList['channel'],$msg]);
+                sleep(1);
+                $message->destroy_group([$liveList['channel']]);
                 $list['channel'] = $liveList['channel'];
                 $list['message'] = '课程结束';
                 break;
