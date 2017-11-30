@@ -88,6 +88,7 @@ class PriorController extends Controller
         }
         $this->returnApi($data,$code,$content);
     }
+
     /**
      * 待培训的
      */
@@ -218,6 +219,10 @@ class PriorController extends Controller
                     $data = $prior->addAction($content,$user);
                     if(!empty($data['push'])){
                         $data = $this->bindipSend($data['push']);
+                        if($content['phone']){
+                            $data['push']['phone'] = $this->bindipSend($data['push']);
+                            $data = $this->bindipSend($data['push']);
+                        }
                     }
                     $code = 200;
                 }else{
@@ -328,8 +333,12 @@ class PriorController extends Controller
                 if($user){
                     $prior = new PriorModel();
                     $data = $prior->editPostAction($content,$user);
-                    if($data['push']){
+                    if(!empty($data['push'])){
                         $data = $this->bindipSend($data['push']);
+                        if($content['phone']){
+                            $data['push']['phone'] = $this->bindipSend($data['push']);
+                            $data = $this->bindipSend($data['push']);
+                        }
                     }
                     $code = 200;
                 }else{
@@ -347,6 +356,7 @@ class PriorController extends Controller
         }
         $this->returnApi($data,$code,$content);
     }
+
     /**
      * 删除预播
      */
