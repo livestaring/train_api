@@ -306,4 +306,34 @@ class PriorModel
         $msg['number'] = $liveListDb['enrol'];
         return $msg;
     }
+
+    public function addPhoneAction($user,$phone)
+    {
+        $where['udid'] = $user['id'];
+        $where['firm'] =$user['firm'];
+        $where['phone'] = $phone;
+        if(Db::name('phones')->where($where)->find()){
+            $msg['message'] = '手机号已存在';
+        }else{
+            $where['status'] = 1;
+            Db::name('phones')->insert($where);
+            $msg['message'] = '手机号加入成功';
+        }
+        return $msg;
+    }
+
+    public function phoneListsAction($user)
+    {
+        $data['phone'] = Db::name('phones')
+            ->field('phone')
+            ->where(['udid'=>$user['id'],'status'=>1])
+            ->order('id desc')
+            ->select();
+        $data['user'] = Db::name('users_detail')
+            ->field('id as udid,phone,nickname,section,duties')
+            ->where(['firm'=>$user['firm'],'status'=>1])
+            ->order('id desc')
+            ->select();
+        return $data;
+    }
 }
