@@ -57,7 +57,7 @@ define('PAGE_NUMBER',  20);
 define('LOG_FILE', $logFile);
 
 function yofErrorHandler($errno, $errstr, $errfile, $errline, $sql = ''){
-    if(ENV == 'DEV' || ENV == 'TEST'){
+    if(ENV == 'DEV'){
         $str = date('Y-m-d').'===============================LOG==============================='.date('H:i:s').PHP_EOL;
         error_log($str,  3,LOG_FILE);
         error_log($errstr.PHP_EOL,  3,LOG_FILE);
