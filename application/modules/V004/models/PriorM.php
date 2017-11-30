@@ -135,7 +135,7 @@ class PriorModel
             ->find();
         $data['live']['annex']=array_slice(json_decode($data['live']['annex'],true), 0, 9);
         $data['users'] = Db::name('users_detail')
-            ->field('id as udid,nickname')
+            ->field('id as udid,nickname,phone')
             ->where(['id'=>['in',$data['live']['notify']]])
             ->select();
         $data['question'] = Db::name('question')
