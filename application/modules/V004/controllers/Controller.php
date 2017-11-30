@@ -47,7 +47,8 @@ class Controller extends Yaf_Controller_Abstract
             'content'  => $content,
         ];
         Log::write(json_encode($result),'info');
-        echo json_encode($result);die;
+        echo json_encode($result);
+        Yaf_Dispatcher::getInstance()->disableView();
     }
 
     /**
