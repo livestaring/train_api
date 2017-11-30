@@ -10,8 +10,24 @@ switch(ENV) {
         ini_set('display_errors', 'on');
         define('HTTP_LIVESTAR',  'http://192.168.1.111:8030');
         define('HTTP_WEB', 'http://192.168.1.111:8032/');
-        define('VERSION_LIVESTAR', 'v003');
-    break;
+        define('VERSION_LIVESTAR', 'v004');
+        define('IMG_LIVESTAR', APP_PATH.'/../trainimg_livestar/');
+        break;
+    case 'TEST':
+        $logPath = APP_PATH.'/runtime/php/'.date('Ym/');
+        if (!is_dir($logPath)) {
+            mkdir($logPath, 0755, true) ;
+        }
+        $logFile = $logPath.date('d').'.log';
+        ini_set('display_errors', 'off');
+        ini_set('log_errors', 'on');
+        ini_set('error_log', $logFile);
+        ini_set('display_errors', 'on');
+        define('HTTP_LIVESTAR',  'http://59.110.19.218:8030');
+        define('HTTP_WEB', 'http://59.110.19.218:8032/');
+        define('VERSION_LIVESTAR', 'v004');
+        define('IMG_LIVESTAR', APP_PATH.'/../LiveTrain-IMG/');
+        break;
     case 'PRODUCT':
         $logPath = APP_PATH.'/runtime/php/'.date('Ym/');
         if (!is_dir($logPath)) {
@@ -25,10 +41,10 @@ switch(ENV) {
         define('HTTP_WEB', 'http://train.img.livestaring.com/');
         define('HTTP_LIVESTAR',  'http://train.api.livestaring.com/');
         define('VERSION_LIVESTAR', 'v003');
+        define('IMG_LIVESTAR', APP_PATH.'/../trainimg_livestar/');
     break;
 }
 
-define('IMG_LIVESTAR', APP_PATH.'/../trainimg_livestar/');
 // 以下为需要 define 的常量
 define('LIB_PATH',     APP_PATH.'/application/library');
 define('START_TIME', microtime(true));
@@ -41,22 +57,11 @@ define('PAGE_NUMBER',  20);
 define('LOG_FILE', $logFile);
 
 function yofErrorHandler($errno, $errstr, $errfile, $errline, $sql = ''){
-    if(ENV != 'DEV'){
+    if(ENV == 'DEV' || ENV == 'TEST'){
         $str = date('Y-m-d').'===============================LOG==============================='.date('H:i:s').PHP_EOL;
         error_log($str,  3,LOG_FILE);
         error_log($errstr.PHP_EOL,  3,LOG_FILE);
         error_log($errfile.' - '.$errline.PHP_EOL, 3,LOG_FILE);
-        /**
-         *
-        header('HTTP/1.1 500 Internal Server Error');
-        $result = [
-        'data' => ['message'=>'不...不要...不要这样!!!你会把我玩坏的::>_<::'],
-        'code' => 666,
-        'time' => $_SERVER['REQUEST_TIME'],
-        'content'  => $_REQUEST,
-        ];
-        die(json_encode($result));
-         */
     }else{
         $error = '<link href="/css/bootstrap.min.css" rel="stylesheet">
             <link href="/css/bootstrap-responsive.min.css" rel="stylesheet">
