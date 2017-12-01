@@ -220,7 +220,8 @@ class PriorController extends Controller
                     if(!empty($data['content'])){
                         $push['llid'] = $data['llid'];
                         $push['content'] = $data['content'];
-                        $prior->sendSmsAction($push);
+                        $send = $prior->sendSmsAction($push);
+                        $this->bindipSend($send['push']);
                         unset($data['content']);
                     }
                     $code = 200;
@@ -332,9 +333,10 @@ class PriorController extends Controller
                     $prior = new PriorModel();
                     $data = $prior->editPostAction($content,$user);
                     if(!empty($data['content'])){
-                        $push['llid'] = $data['llid'];
+                        $push['llid'] = $content['llid'];
                         $push['content'] = $data['content'];
-                        $prior->sendSmsAction($push);
+                        $send = $prior->sendSmsAction($push);
+                        $this->bindipSend($send['push']);
                         unset($data['content']);
                     }
                     $code = 200;

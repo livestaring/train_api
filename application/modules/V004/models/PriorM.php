@@ -158,7 +158,8 @@ class PriorModel
             ->find();
         $userDec = explode(',',$live['notify']);
         $dec = count($userDec);
-        $phone = count(explode(',',$live['phone']));
+        $livePhone = explode(',',$live['phone']);
+        $phone = count($livePhone);
         Db::name('live_list')
             ->where('id',$llid)
             ->setDec('enrol',$dec+$phone);
@@ -174,7 +175,14 @@ class PriorModel
         $model = new AboutModel;
         $dataAnnex = json_decode($data['annex'],true);
         $liveAnnex = json_decode($live['annex'],true);
+        if(!$dataAnnex){
+            $dataAnnex = [];
+        }
+        if(!$liveAnnex){
+            $liveAnnex = [];
+        }
         $del = array_diff($liveAnnex,$dataAnnex);
+
         if(!empty($del)){
             foreach ($del as $v){
                 $url = parse_url($v);
@@ -182,7 +190,6 @@ class PriorModel
             }
         }
         $filePath = array_intersect($liveAnnex,$dataAnnex);
-
         if(!empty($data['path']) && !empty($data['file'])){
             $path = $data['path'];
             $file = $data['file'];
@@ -198,6 +205,7 @@ class PriorModel
         }
         $data['annex'] = json_encode(array_merge($filePath));
 
+
         Db::name('live_list')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>1])
             ->update($data);
@@ -207,6 +215,7 @@ class PriorModel
         Db::name('live_list')
             ->where('id',$llid)
             ->setInc('enrol',$inc+$phone);
+
         if($inc){
             $notify = implode(',',array_intersect($userDec,$userInc));
             $where['udid'] = ['in',$notify];
@@ -351,19 +360,24 @@ class PriorModel
         ->field('notify,phone')
         ->where(['id'=>$content['llid'],'status'=>1])
         ->find();
-        $userPhones = Db::name('users_detail')
-            ->field('phone')
-            ->where(['id'=>['in',$live['notify']],'status'=>1])
-            ->select();
-        $addphones = Db::name('phones')
-            ->field('phone')
-            ->where(['id'=>['in',$live['phone']],'status'=>1])
-            ->select();
-        foreach ($userPhones as $v){
-            $phone[] = $v['phone'];
+        $phone = [];
+        if($live['notify']){
+            $userPhones = Db::name('users_detail')
+                ->field('phone')
+                ->where(['id'=>['in',$live['notify']],'status'=>1])
+                ->select();
+            foreach ($userPhones as $v){
+                $phone[] = $v['phone'];
+            }
         }
-        foreach ($addphones as $v){
-            $phone[] = $v['phone'];
+        if($live['phone']){
+            $addphones = Db::name('phones')
+                ->field('phone')
+                ->where(['id'=>['in',$live['phone']],'status'=>1])
+                ->select();
+            foreach ($addphones as $v){
+                $phone[] = $v['phone'];
+            }
         }
         $data['push']['phone'] = implode(',',$phone);
         $data['push']['content'] = $content['content'];
