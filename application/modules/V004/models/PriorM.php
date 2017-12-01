@@ -104,7 +104,6 @@ class PriorModel
         unset($data['token']);
         $llid = Db::name('live_list')->insertGetId($data);
 
-        $msg['push'] = false;
         $userId = explode(',',$data['notify']);
         if(!empty($userId[0])){
             $add = [];
@@ -117,7 +116,7 @@ class PriorModel
             }
             Db::name('enroll')->insertAll($add);
             Db::name('live_list')->where('id',$llid)->setInc('enrol',$inc);
-            $msg['push'] = $this->smsAction($data['notify'],$llid);
+            $msg['content'] ='Live training新培训通知！ 培训名称：'.$data['name'].'；培训时间：'.$data['date'].' '.substr($data['start_time'],0,5).'-'.substr($data['end_time'],0,5).'；请您准时参加！';
             $time = strtotime($data['date'].' '.$data['start_time']) - 1800;
             $redis = Yaf_Registry::get('redis');
             $redis->set('Push-'.$time, json_encode(['users'=>$data['notify'],'llid'=>$llid]),$time - strtotime(date('Y-m-d h:i')));
@@ -130,13 +129,17 @@ class PriorModel
     public function editAction($llid,$user)
     {
         $data['live'] = Db::name('live_list')
-            ->field('id as llid,name,date,left(start_time,5) as start_time,left(end_time,5) as end_time,password,section,notify,number,volume,introduction,annex')
+            ->field('id as llid,name,date,left(start_time,5) as start_time,left(end_time,5) as end_time,password,section,notify,phone,number,share,view,volume,introduction,annex')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>1])
             ->find();
         $data['live']['annex']=array_slice(json_decode($data['live']['annex'],true), 0, 9);
         $data['users'] = Db::name('users_detail')
             ->field('id as udid,nickname,phone')
             ->where(['id'=>['in',$data['live']['notify']]])
+            ->select();
+        $data['phones'] = Db::name('phones')
+            ->field('id as pid,phone')
+            ->where(['id'=>['in',$data['live']['phone']]])
             ->select();
         $data['question'] = Db::name('question')
             ->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$llid,'status'=>1])
@@ -150,15 +153,16 @@ class PriorModel
         unset($data['llid']);
         unset($data['token']);
         $live = Db::name('live_list')
-            ->field('notify,annex')
+            ->field('notify,phone,annex')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>1])
             ->find();
         $userDec = explode(',',$live['notify']);
-        if(!empty($userDec[0])){
-            $dec = count($userDec);
-            Db::name('live_list')
-                ->where('id',$llid)
-                ->setDec('enrol',$dec);
+        $dec = count($userDec);
+        $phone = count(explode(',',$live['phone']));
+        Db::name('live_list')
+            ->where('id',$llid)
+            ->setDec('enrol',$dec+$phone);
+        if($dec){
             $where['udid'] = ['in',$live['notify']];
             $where['firm'] = $user['firm'];
             $where['follow'] = $llid;
@@ -197,13 +201,13 @@ class PriorModel
         Db::name('live_list')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>1])
             ->update($data);
-        $msg['push'] = false;
         $userInc = explode(',',$data['notify']);
-        if(!empty($userInc[0])){
-            $inc = count($userInc);
-            Db::name('live_list')
-                ->where('id',$llid)
-                ->setInc('enrol',$inc);
+        $inc = count($userInc);
+        $phone = count(explode(',',$data['phone']));
+        Db::name('live_list')
+            ->where('id',$llid)
+            ->setInc('enrol',$inc+$phone);
+        if($inc){
             $notify = implode(',',array_intersect($userDec,$userInc));
             $where['udid'] = ['in',$notify];
             $where['firm'] = $user['firm'];
@@ -220,7 +224,7 @@ class PriorModel
                 $add[$k]['status'] = 1;
             }
             Db::name('enroll')->insertAll($add);
-            $msg['push'] = $this->smsAction($data['notify'],$llid);
+            $msg['content'] ='Live training新培训通知！ 培训名称：'.$data['name'].'；培训时间：'.$data['date'].' '.substr($data['start_time'],0,5).'-'.substr($data['end_time'],0,5).'；请您准时参加！';
             $time = strtotime($data['date'].' '.$data['start_time']) - 1800;
             $redis = Yaf_Registry::get('redis');
             $redis->set('Push-'.$time, json_encode(['users'=>$data['notify'],'llid'=>$llid]),$time - strtotime(date('Y-m-d h:i')));
@@ -228,29 +232,6 @@ class PriorModel
 
         $msg['message'] = '课程修改成功';
         return $msg;
-    }
-
-    public function smsAction($users,$llid)
-    {
-        $live = Db::name('live_list')
-            ->field('name,date,left(start_time,5) as start_time,left(end_time,5) as end_time')
-            ->where(['id'=>$llid])
-            ->find();
-        $users = Db::name('users_detail')
-            ->field('phone')
-            ->where(['id'=>['in',$users]])
-            ->select();
-        if(!empty($users)){
-            $phone = [];
-            foreach ($users as $v){
-                $phone[] =$v['phone'];
-            }
-            $data['phone'] = implode(',',$phone);
-            $data['content'] ='Live training新培训通知！ 培训名称：'.$live['name'].'；培训时间：'.$live['date'].' '.$live['start_time'].'-'.$live['end_time'].'；请您准时参加！【天满星科技】';
-        }else{
-            $data = false;
-        }
-        return $data;
     }
 
     public function delPriorAction($user,$llid)
@@ -312,11 +293,14 @@ class PriorModel
         $where['udid'] = $user['id'];
         $where['firm'] =$user['firm'];
         $where['phone'] = $phone;
-        if(Db::name('phones')->where($where)->find()){
+        $phone = Db::name('phones')->field('id as pid,phone')->where($where)->find();
+        if($phone){
+            $msg['phone'] = $phone;
             $msg['message'] = '手机号已存在';
         }else{
             $where['status'] = 1;
-            Db::name('phones')->insert($where);
+            $pid = Db::name('phones')->insertGetId($where);
+            $msg['phone'] = ['pid'=>$pid,'phone'=>$where['phone']];
             $msg['message'] = '手机号加入成功';
         }
         return $msg;
@@ -325,8 +309,8 @@ class PriorModel
     public function phoneListsAction($user)
     {
         $data['phone'] = Db::name('phones')
-            ->field('phone')
-            ->where(['udid'=>$user['id'],'status'=>1])
+            ->field('id as pid,phone')
+            ->where(['firm'=>$user['firm'],'status'=>1])
             ->order('id desc')
             ->select();
         $data['user'] = Db::name('users_detail')
@@ -334,6 +318,56 @@ class PriorModel
             ->where(['firm'=>$user['firm'],'status'=>1])
             ->order('id desc')
             ->select();
+        return $data;
+    }
+
+    public function editPeopleAction($content)
+    {
+        $live = Db::name('live_list')
+            ->field('notify,phone')
+            ->where(['id'=>$content['llid'],'status'=>1])
+            ->find();
+        if($content['notify']){
+            $data['notify'] = $content['notify'].','.$live['notify'];
+        }
+        if($content['phone']){
+            $data['phone'] = $content['phone'].','.$live['notify'];
+        }
+        if($data){
+            Db::name('live_list')
+                ->where(['id'=>$content['llid'],'status'=>1])
+                ->update($data);
+            Db::name('live_list')
+                ->where('id',$content['llid'])
+                ->setInc('number',$content['count']);
+        }
+        $data['message'] = '修改成功';
+        return $data;
+    }
+
+    public function sendSmsAction($content)
+    {
+        $live = Db::name('live_list')
+        ->field('notify,phone')
+        ->where(['id'=>$content['llid'],'status'=>1])
+        ->find();
+        $userPhones = Db::name('users_detail')
+            ->field('phone')
+            ->where(['id'=>['in',$live['notify']],'status'=>1])
+            ->select();
+        $addphones = Db::name('phones')
+            ->field('phone')
+            ->where(['id'=>['in',$live['phone']],'status'=>1])
+            ->select();
+        foreach ($userPhones as $v){
+            $phone[] = $v['phone'];
+        }
+        foreach ($addphones as $v){
+            $phone[] = $v['phone'];
+        }
+        $data['push']['phone'] = implode(',',$phone);
+        $data['push']['content'] = $content['content'];
+        $data['message'] = '短信已下发';
         return $data;
     }
 }

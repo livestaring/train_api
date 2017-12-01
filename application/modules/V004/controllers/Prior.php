@@ -217,12 +217,11 @@ class PriorController extends Controller
                 if($user){
                     $prior = new PriorModel();
                     $data = $prior->addAction($content,$user);
-                    if(!empty($data['push'])){
-                        $data = $this->bindipSend($data['push']);
-                        if($content['phone']){
-                            $data['push']['phone'] = $this->bindipSend($data['push']);
-                            $data = $this->bindipSend($data['push']);
-                        }
+                    if(!empty($data['content'])){
+                        $push['llid'] = $data['llid'];
+                        $push['content'] = $data['content'];
+                        $prior->sendSmsAction($push);
+                        unset($data['content']);
                     }
                     $code = 200;
                 }else{
@@ -319,7 +318,6 @@ class PriorController extends Controller
                 'end_time.dateFormat' => '结束时间格式不正确',
                 'section.chsAlpha' => '自填部门只允许汉字、字母',
                 'section.max' => '自填部门不能超过16个字符',
-                'notify.require' => '自选通知不能为空',
                 'number.require' => '培训人数不能为空',
                 'number.number' => '培训人数类型错误',
                 'number.between' => '培训人数不在范围内',
@@ -333,12 +331,11 @@ class PriorController extends Controller
                 if($user){
                     $prior = new PriorModel();
                     $data = $prior->editPostAction($content,$user);
-                    if(!empty($data['push'])){
-                        $data = $this->bindipSend($data['push']);
-                        if($content['phone']){
-                            $data['push']['phone'] = $this->bindipSend($data['push']);
-                            $data = $this->bindipSend($data['push']);
-                        }
+                    if(!empty($data['content'])){
+                        $push['llid'] = $data['llid'];
+                        $push['content'] = $data['content'];
+                        $prior->sendSmsAction($push);
+                        unset($data['content']);
                     }
                     $code = 200;
                 }else{
@@ -511,4 +508,92 @@ class PriorController extends Controller
         }
         $this->returnApi($data,$code,$content);
     }
+
+    /**
+     * 选择推送人
+     */
+    public function editPeopleAction()
+    {
+        if($this->getRequest()->isPost()){
+            $content = $this->getRequest()->getPost();
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $prior = new PriorModel();
+                    $data = $prior->editPeopleAction($content);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $this->getRequest()->getRequest();
+        }
+        $this->returnApi($data,$code,$content);
+    }
+    /**
+     * 短信发送
+     */
+    public function sendSmsAction()
+    {
+        if($this->getRequest()->isPost()){
+            $content = $this->getRequest()->getPost();
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+                'content' => 'require|chsSymbol|min:2|max:64',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+                'content.require' => '短信内容不能为空',
+                'content.chsSymbol' => '短信内容只允许汉字、字母、数字和全角标点符号',
+                'content.min' => '短信内容不能小于2个字符',
+                'content.max' => '短信内容不能超过64个字符',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $prior = new PriorModel();
+                    $data = $prior->sendSmsAction($content);
+                    $this->bindipSend($data['push']);
+                    unset($data['push']);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $this->getRequest()->getRequest();
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
 }
