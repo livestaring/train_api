@@ -97,7 +97,7 @@ class FlowModel
             }
         }else{
             $msg['code'] = 400;
-            $msg['msg'] = '您所选择的商品已下架';
+            $msg['message'] = '您所选择的商品已下架';
         }
         return $msg;
     }
