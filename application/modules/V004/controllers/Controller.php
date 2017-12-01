@@ -145,7 +145,7 @@ class Controller extends Yaf_Controller_Abstract
         $code = rand(1000,9999);
         $redis = Yaf_Registry::get('redis');
         $redis->set('Code-'.$phone, $code,15*60);
-        $message['content'] = "提醒您本次操作的验证码是：$code 您不告诉别人验证码，也不会被打死哦。目前还没有客服热线【天满星科技】";
+        $message['content'] = "提醒您本次操作的验证码是：$code 您不告诉别人验证码，也不会被打死哦。目前还没有客服热线";
         $message['phone'] = $phone;
         $send = $this->bindipSend($message);
         if($send){
@@ -200,7 +200,7 @@ class Controller extends Yaf_Controller_Abstract
             'uid'=>1236,
             'passwd'=>'6fb643529d8aff2c9f86d1af722a0759',
             'phonelist'=>$data['phone'],
-            'content'=>$data['content']
+            'content'=>$data['content'].'【天满星科技】'
         ];
         $result = $this->httpPost('http://sms.bamikeji.com:8890/mtPort/mt/bindip/send', $data);
         if ($result) {
