@@ -19,7 +19,7 @@ class QuestionModel
             $data[$k]['option_a']=$v['option_a'];
             $data[$k]['option_b']=$v['option_b'];
             $data[$k]['option_c']=$v['option_c'];
-            $data[$k]['option']=$v['option'];
+            $data[$k]['correct']=$v['correct'];
             $data[$k]['status']=1;
         }
         if(!empty($data)){
@@ -50,14 +50,14 @@ class QuestionModel
         $result = json_decode($content['result'],true);
         $correct=0;
         foreach ($result as $k=>$v){
-            $question = Db::name('question')->field('id ,option')->where(['id'=>$v['qid']])->find();
+            $question = Db::name('question')->field('id ,correct')->where(['id'=>$v['qid']])->find();
             $data[$k]['qid'] = $question['id'];
             $data[$k]['udid'] = $user['id'];
             $data[$k]['firm'] = $user['firm'];
             $data[$k]['llid'] = $content['llid'];
-            $data[$k]['q_option'] = $question['option'];
-            $data[$k]['y_option'] = $v['option'];
-            if($question['option'] == $v['option']){
+            $data[$k]['q_correct'] = $question['correct'];
+            $data[$k]['y_correct'] = $v['correct'];
+            if($question['correct'] == $v['correct']){
                 $correct++;
             }
         }
@@ -77,7 +77,7 @@ class QuestionModel
     public function resultsAction($content,$user)
     {
         $answer = Db::name('answer')
-            ->field('q_option,y_option')
+            ->field('q_correct,y_correct')
             ->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$content['llid']])
             ->select();
         return $answer;

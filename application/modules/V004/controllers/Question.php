@@ -26,7 +26,7 @@ class QuestionController extends Controller
                 'option_a' => 'require|chsSymbol|min:2|max:32',
                 'option_b' => 'require|chsSymbol|min:2|max:32',
                 'option_c' => 'require|chsSymbol|min:2|max:32',
-                'option' => 'require|number|between:1,3',
+                'correct' => 'require|number|between:1,3',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
@@ -51,13 +51,11 @@ class QuestionController extends Controller
                 'option_c.chsAlphaNum' => 'C选项只允许汉字、字母、数字和全角标点符号',
                 'option_c.min' => 'C选项内容最小长度为2个字符',
                 'option_c.max' => 'C选项内容最大长度为32个字符',
-                'option.require' => '正确选项不可为空',
-                'option.number' => '正确选项只能为数字',
-                'option.between' => '正确选项不在范围内',
+                'correct.require' => '正确选项不可为空',
             ]);
             $validate->scene([
                 'basic'  => ['token','llid','result'],
-                'detailed'  => ['topic','option_a','option_b','option_c','option'],
+                'detailed'  => ['topic','option_a','option_b','option_c','correct'],
             ]);
             $arrResult = json_decode($content['result'],true);
             if (!is_array($arrResult)) {
