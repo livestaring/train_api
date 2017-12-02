@@ -76,7 +76,7 @@ class LiveModel
             ->where(['ll.id'=>$llid,'ll.status'=>['neq',0]])
             ->find();
         $data['users'] = Db::name('users_detail')
-            ->field('id as udid,nickname')
+            ->field('id as udid,phone,nickname')
             ->where(['id'=>['in',$data['notify']]])
             ->select();
         $data['phones'] = Db::name('phones')
