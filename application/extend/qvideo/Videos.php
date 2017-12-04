@@ -294,7 +294,7 @@ class Videos
         );
         $file = null;
         $coun = count($files);
-        for($i=$coun;$i>0;$i--){
+        for($i=$coun-1;$i>0;$i--){
             $file['srcFileList.'.$i.'.fileId'] = $files[$i]['fileId'];
         }
 //        foreach ($files as $k => $v){
