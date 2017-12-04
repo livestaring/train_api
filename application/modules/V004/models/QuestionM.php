@@ -19,6 +19,7 @@ class QuestionModel
             $data[$k]['option_a']=$v['option_a'];
             $data[$k]['option_b']=$v['option_b'];
             $data[$k]['option_c']=$v['option_c'];
+            $data[$k]['option_d']=$v['option_d'];
             $data[$k]['correct']=$v['correct'];
             $data[$k]['status']=1;
         }
@@ -34,7 +35,7 @@ class QuestionModel
     public function listsAction($content,$user)
     {
         $data['lists'] = Db::name('question')
-            ->field('id as qid,topic,option_a,option_b,option_c')
+            ->field('id as qid,topic,option_a,option_b,option_c,option_d')
             ->where(['firm'=>$user['firm'],'llid'=>$content['llid'],'status'=>1])
             ->page($content['page'],1)
             ->order('id desc')
