@@ -27,7 +27,7 @@ class QuestionController extends Controller
                 'option_b' => 'require|chsSymbol|min:2|max:32',
                 'option_c' => 'require|chsSymbol|min:2|max:32',
                 'option_d' => 'require|chsSymbol|min:2|max:32',
-                'correct' => 'require|number|between:1,3',
+                'correct' => 'require',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',

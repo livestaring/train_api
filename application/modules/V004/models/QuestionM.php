@@ -35,7 +35,7 @@ class QuestionModel
     public function listsAction($content,$user)
     {
         $data['lists'] = Db::name('question')
-            ->field('id as qid,topic,option_a,option_b,option_c,option_d')
+            ->field('id as qid,topic,option_a,option_b,option_c,option_d,type')
             ->where(['firm'=>$user['firm'],'llid'=>$content['llid'],'status'=>1])
             ->page($content['page'],1)
             ->order('id desc')
