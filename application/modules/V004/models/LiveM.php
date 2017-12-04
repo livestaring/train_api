@@ -24,7 +24,7 @@ class LiveModel
     public function priorListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.enrol,ud.nickname,ud.avatar,ifnull(e.status, 2) as booked')->alias('ll')
+                ->field('ll.id as llid,ll.name,ll.udid,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.enrol,ud.nickname,ud.avatar,ifnull(e.status, 2) as booked')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
                 ->join('enroll e','ll.id = e.follow AND e.udid = '.$user['id'],'LEFT')
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>1])
