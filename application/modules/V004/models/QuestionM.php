@@ -57,7 +57,7 @@ class QuestionModel
             $data[$k]['firm'] = $user['firm'];
             $data[$k]['llid'] = $content['llid'];
             $data[$k]['q_correct'] = $question['correct'];
-            $data[$k]['y_correct'] = $v['correct'];
+            $data[$k]['m_correct'] = $v['correct'];
             if($question['correct'] == $v['correct']){
                 $correct++;
             }
@@ -78,7 +78,7 @@ class QuestionModel
     public function resultsAction($content,$user)
     {
         $answer = Db::name('answer')
-            ->field('q_correct,y_correct')
+            ->field('q_correct,m_correct')
             ->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$content['llid']])
             ->select();
         return $answer;
