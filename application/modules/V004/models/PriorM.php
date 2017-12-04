@@ -82,7 +82,8 @@ class PriorModel
         $data['firm']=$user['firm'];
         $data['channel']=$user['firm'].'-'.dechex(strtotime($data['date'].' '.$data['start_time']));
         $data['status']=1;
-
+        $userId = explode(',',$data['notify']);
+        $data['enrol'] = count($userId);
         $filePath = [];
         if(!empty($data['path']) && !empty($data['file'])){
             $path = $data['path'];
@@ -104,10 +105,8 @@ class PriorModel
         unset($data['token']);
         $llid = Db::name('live_list')->insertGetId($data);
 
-        $userId = explode(',',$data['notify']);
         if(!empty($userId[0])){
             $add = [];
-            $inc = count($userId);
             foreach ($userId as $k => $v){
                 $add[$k]['udid'] = $v;
                 $add[$k]['firm'] = $user['firm'];
@@ -115,7 +114,6 @@ class PriorModel
                 $add[$k]['status'] = 1;
             }
             Db::name('enroll')->insertAll($add);
-            Db::name('live_list')->where('id',$llid)->setInc('enrol',$inc);
             $msg['content'] ='Live training新培训通知！ 培训名称：'.$data['name'].'；培训时间：'.$data['date'].' '.substr($data['start_time'],0,5).'-'.substr($data['end_time'],0,5).'；请您准时参加！';
             $time = strtotime($data['date'].' '.$data['start_time']) - 1800;
             $redis = Yaf_Registry::get('redis');
@@ -158,11 +156,11 @@ class PriorModel
             ->find();
         $userDec = explode(',',$live['notify']);
         $dec = count($userDec);
-        $livePhone = explode(',',$live['phone']);
-        $phone = count($livePhone);
+        $phone = count(explode(',',$data['phone']));
         Db::name('live_list')
             ->where('id',$llid)
-            ->setDec('enrol',$dec+$phone);
+            ->dec('number',$dec+$phone)
+            ->setDec('enrol',$dec);
         if($dec){
             $where['udid'] = ['in',$live['notify']];
             $where['firm'] = $user['firm'];
@@ -211,10 +209,11 @@ class PriorModel
             ->update($data);
         $userInc = explode(',',$data['notify']);
         $inc = count($userInc);
-        $phone = count(explode(',',$data['phone']));
+        $phoneInc = count(explode(',',$data['phone']));
         Db::name('live_list')
             ->where('id',$llid)
-            ->setInc('enrol',$inc+$phone);
+            ->inc('number',$inc+$phoneInc)
+            ->setInc('enrol',$inc);
 
         if($inc){
             $notify = implode(',',array_intersect($userDec,$userInc));
@@ -332,22 +331,35 @@ class PriorModel
 
     public function editPeopleAction($content)
     {
-        $live = Db::name('live_list')
-            ->field('notify,phone')
-            ->where(['id'=>$content['llid'],'status'=>1])
-            ->find();
         if($content['notify']){
-            $data['notify'] = $content['notify'].','.$live['notify'];
+            $data['notify'] = $content['notify'];
         }
         if($content['phone']){
-            $data['phone'] = $content['phone'].','.$live['notify'];
+            $data['phone'] = $content['phone'];
         }
         if($data){
+            $live = Db::name('live_list')
+                ->field('notify,phone,annex')
+                ->where(['id'=>$content['llid'],'status'=>1])
+                ->find();
+            $userDec = explode(',',$live['notify']);
+            $user = count($userDec);
+            $phoneDec = explode(',',$live['phone']);
+            $phone = count($phoneDec);
+            Db::name('live_list')
+                ->where('id',$content['llid'])
+                ->dec('enrol',$user)
+                ->setDec('number',$user+$phone);
+
+
             Db::name('live_list')
                 ->where(['id'=>$content['llid'],'status'=>1])
                 ->update($data);
+            $userInc = explode(',',$data['notify']);
+            $incUser = count($userInc);
             Db::name('live_list')
                 ->where('id',$content['llid'])
+                ->inc('enrol',$incUser)
                 ->setInc('number',$content['count']);
         }
         $data['message'] = '修改成功';
