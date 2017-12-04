@@ -238,6 +238,7 @@ class PriorModel
             $redis->set('Push-'.$time, json_encode(['users'=>$data['notify'],'llid'=>$llid]),$time - strtotime(date('Y-m-d h:i')));
         }
 
+        $msg['llid'] = $llid;
         $msg['message'] = '课程修改成功';
         return $msg;
     }
