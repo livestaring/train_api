@@ -293,9 +293,13 @@ class Videos
             'dstType.0' =>'m3u8',
         );
         $file = null;
-        foreach ($files as $k => $v){
-            $file['srcFileList.'.$k.'.fileId'] = $v['fileId'];
+        $coun = count($files);
+        for($i=$coun;$i>0;$i--){
+            $file['srcFileList.'.$i.'.fileId'] = $files[$i]['fileId'];
         }
+//        foreach ($files as $k => $v){
+//            $file['srcFileList.'.$k.'.fileId'] = $v['fileId'];
+//        }
         $data =array_merge($file,$data);
         $data =array_merge($this->checkAuth(),$data);
         ksort($data);
