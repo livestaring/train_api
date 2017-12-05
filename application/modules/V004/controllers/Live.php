@@ -29,11 +29,16 @@ class LiveController extends Controller
                 if($user){
                     $live = new LiveModel();
                     $data['myPrior'] = $live->homeAction($user);
-                    $priors = $live->priorListsAction($user,1,3);
-                    $data['prior'] = $priors['lists'];
                     $lives = $live->liveListsAction($user,1,3);
                     $data['live'] = $lives['lists'];
-                    $backs = $live->backListsAction($user,1,3);
+                    if($lives['count']){
+                        $num = 3;
+                    }else{
+                        $num = 5;
+                    }
+                    $priors = $live->priorListsAction($user,1,$num);
+                    $data['prior'] = $priors['lists'];
+                    $backs = $live->backListsAction($user,1,$num);
                     $data['back'] = $backs['lists'];
                     $code = 200;
                 }else{
