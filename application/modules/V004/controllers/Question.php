@@ -22,6 +22,7 @@ class QuestionController extends Controller
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
                 'result' => 'require',
+                'type' => 'require|number|between:1,2',
                 'topic' => 'require|chsSymbol|min:4|max:64',
                 'option_a' => 'require|chsSymbol|min:2|max:32',
                 'option_b' => 'require|chsSymbol|min:2|max:32',
@@ -36,6 +37,9 @@ class QuestionController extends Controller
                 'llid.egt' => '课程错误',
                 'llid.exist' => '课程不存在',
                 'result.require' => '题目不能为空',
+                'type.require' => '题目类型不可为空',
+                'type.number' => '题目类型只能为数字',
+                'type.between' => '题目类型不在范围内',
                 'topic.require' => '题目内容不可为空',
                 'topic.chsAlphaNum' => '题目只允许汉字、字母、数字和全角标点符号',
                 'topic.min' => '题目内容最小长度为4个字符',
@@ -60,7 +64,7 @@ class QuestionController extends Controller
             ]);
             $validate->scene([
                 'basic'  => ['token','llid','result'],
-                'detailed'  => ['topic','option_a','option_b','option_c','option_d','correct'],
+                'detailed'  => ['type','topic','option_a','option_b','option_c','option_d','correct'],
             ]);
             $arrResult = json_decode($content['result'],true);
             if (!is_array($arrResult)) {
