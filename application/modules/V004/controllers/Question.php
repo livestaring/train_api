@@ -303,4 +303,45 @@ class QuestionController extends Controller
         }
         $this->returnApi($data,$code,$content);
     }
+
+    /**
+     * 预览题目
+     */
+    public function previewAction()
+    {
+        if($this->getRequest()->isPost()){
+            $content = $this->getRequest()->getPost();
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $question = new QuestionModel();
+                    $data = $question->previewAction($content,$user);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $this->getRequest()->getRequest();
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
 }

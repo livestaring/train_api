@@ -110,4 +110,14 @@ class QuestionModel
             ->select();
         return $data;
     }
+
+    public function previewAction($content,$user)
+    {
+        $data = Db::name('question')
+            ->field('id as qid,topic,option_a,option_b,option_c,option_d,type,correct')
+            ->where(['firm'=>$user['firm'],'udid'=>$user['id'],'llid'=>$content['llid'],'status'=>1])
+            ->order('id asc')
+            ->select();
+        return $data;
+    }
 }
