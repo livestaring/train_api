@@ -97,8 +97,7 @@ class LiveModel
                 $where['udid'] = $user['id'];
                 $where['channel'] = $liveList['channel'];
                 $where['status'] = ['in','1,3'];
-                $ymd = date('Y-m-d H:i');
-                $time = strtotime($ymd) + 86400;
+                $time = strtotime(date('Y-m-d H:i')) + 86400;
                 if($liveList['volume']){
                     $question = Db::name('question')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$data['llid'],'status'=>1])->count();
                     if(!$question){
@@ -106,7 +105,7 @@ class LiveModel
                     }
                 }
                 $update['status'] = 2;
-                $update['play_time'] = $ymd;
+                $update['play_time'] = date('Y-m-d H:i:s');
                 Db::name('live_list')->where($where)->update($update);
                 $live = new Lives();
                 $list['udid'] = $user['id'];
