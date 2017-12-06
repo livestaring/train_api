@@ -31,17 +31,16 @@ class CallbackModel
                         $message = new Messages();
                         $msg = '{"headPic":"","msg":"主播已断开","nickName":"【系统消息】","userAction":11}';
                         $message->send_group_msg(['admin',$v['channel'],$msg]);
-//                        $message->destroy_group([$v['channel']]);
                         $where['id'] = $v['id'];
                         $where['channel'] = $v['channel'];
                         $where['status'] = 2;
-                        Db::name('live_list')->where($where)->update(['status'=>1]);
+                        Db::name('live_list')->where($where)->update(['status'=>3]);
                     }
                 }else{
                     $where['id'] = $v['id'];
                     $where['channel'] = $v['channel'];
                     $where['status'] = 2;
-                    Db::name('live_list')->where($where)->update(['status'=>1]);
+                    Db::name('live_list')->where($where)->update(['status'=>3]);
                 }
                 Log::write($getStatus,'status');
                 sleep(1);
@@ -106,7 +105,7 @@ class CallbackModel
                         $message = new Messages();
                         $msg = '{"headPic":"","msg":"企业流量已用完，直播关闭","nickName":"【系统消息】","userAction":11}';
                         $message->send_group_msg(['admin',$channel,$msg]);
-//                        $message->destroy_group([$channel]);//解散群组
+                        $message->destroy_group([$channel]);
                     }
                     $lastSql = Db::name('flow')->getLastSql();
                     Log::write($lastSql,'sql');
@@ -216,7 +215,7 @@ class CallbackModel
             sleep(6);
             $plays = $video->describeVodPlayInfo($channel);//依照视频名称前缀获取视频信息
             $i++;
-            if($i > 999)
+            if($i > 99)
             {
                 die;
             }
