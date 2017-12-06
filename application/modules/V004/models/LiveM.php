@@ -222,7 +222,7 @@ class LiveModel
 
         $play = Db::name('live_list')
             ->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')
-            ->where(['ll.id'=>$llid,'ll.firm'=>$firm])
+            ->where(['id'=>$llid,'firm'=>$firm])
             ->find();
         $data['play'] = $play['play'];
         $data['annex']=json_decode($data['annex'],true);
