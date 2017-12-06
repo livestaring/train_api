@@ -120,4 +120,20 @@ class QuestionModel
             ->select();
         return $data;
     }
+
+    public function editAction($content,$user)
+    {
+        $data['topic']=$content['topic'];
+        $data['option_a']=$content['option_a'];
+        $data['option_b']=$content['option_b'];
+        $data['option_c']=$content['option_c'];
+        $data['option_d']=$content['option_d'];
+        $data['correct']=$content['correct'];
+        $data['type']=$content['type'];
+        Db::name('question')
+            ->where(['id'=>$content['qid'],'firm'=>$user['firm'],'udid'=>$user['id'],'llid'=>$content['llid'],'status'=>1])
+            ->update($data);
+        $msg['message'] = '试卷修改成功';
+        return $msg;
+    }
 }

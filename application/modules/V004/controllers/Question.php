@@ -348,4 +348,80 @@ class QuestionController extends Controller
         $this->returnApi($data,$code,$content);
     }
 
+    /**
+     * 修改题目
+     */
+    public function editAction()
+    {
+        if($this->getRequest()->isPost()){
+            $content = $this->getRequest()->getPost();
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+                'qid' => 'require|number|egt:1|exist:question,id',
+                'type' => 'require|number|between:1,2',
+                'topic' => 'require|chsSymbol|min:4|max:64',
+                'option_a' => 'require|chsSymbol|min:2|max:32',
+                'option_b' => 'require|chsSymbol|min:2|max:32',
+                'option_c' => 'require|chsSymbol|min:2|max:32',
+                'option_d' => 'require|chsSymbol|min:2|max:32',
+                'correct' => 'require',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+                'qid.require' => '课程不能为空',
+                'qid.number' => '课程类型错误',
+                'qid.egt' => '课程错误',
+                'qid.exist' => '课程不存在',
+                'type.require' => '题目类型不可为空',
+                'type.number' => '题目类型只能为数字',
+                'type.between' => '题目类型不在范围内',
+                'topic.require' => '题目内容不可为空',
+                'topic.chsAlphaNum' => '题目只允许汉字、字母、数字和全角标点符号',
+                'topic.min' => '题目内容最小长度为4个字符',
+                'topic.max' => '题目内容最大长度为64个字符',
+                'option_a.require' => 'A选项内容不可为空',
+                'option_a.chsAlphaNum' => 'A选项只允许汉字、字母、数字和全角标点符号',
+                'option_a.min' => 'A选项内容最小长度为2个字符',
+                'option_a.max' => 'A选项内容最大长度为32个字符',
+                'option_b.require' => 'B选项内容不可为空',
+                'option_b.chsAlphaNum' => 'B选项只允许汉字、字母、数字和全角标点符号',
+                'option_b.min' => 'B选项内容最小长度为2个字符',
+                'option_b.max' => 'B选项内容最大长度为32个字符',
+                'option_c.require' => 'C选项内容不可为空',
+                'option_c.chsAlphaNum' => 'C选项只允许汉字、字母、数字和全角标点符号',
+                'option_c.min' => 'C选项内容最小长度为2个字符',
+                'option_c.max' => 'C选项内容最大长度为32个字符',
+                'option_d.require' => 'D选项内容不可为空',
+                'option_d.chsAlphaNum' => 'D选项只允许汉字、字母、数字和全角标点符号',
+                'option_d.min' => 'D选项内容最小长度为2个字符',
+                'option_d.max' => 'D选项内容最大长度为32个字符',
+                'correct.require' => '正确选项不可为空',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $question = new QuestionModel();
+                    $data = $question->editAction($content,$user);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '登录超时、请重新登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $this->getRequest()->getRequest();
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
 }
