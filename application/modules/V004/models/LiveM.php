@@ -32,7 +32,7 @@ class LiveModel
                 ->order('ll.id desc')
                 ->select();
         $data['page'] = $page;
-        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>1])->count();
+        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>['in','1,3']])->count();
         return $data;
     }
 

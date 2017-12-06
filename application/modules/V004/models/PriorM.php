@@ -15,12 +15,12 @@ class PriorModel
     {
         $data['lists'] = Db::name('live_list')
             ->field('id as llid,name,date')
-            ->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>1])
+            ->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>['in','1,3']])
             ->page($page,$number)
             ->order('id desc')
             ->select();
         $data['page'] = $page;
-        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>1])->count();
+        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>['in','1,3']])->count();
         return $data;
     }
 
@@ -128,7 +128,7 @@ class PriorModel
     {
         $data['live'] = Db::name('live_list')
             ->field('id as llid,name,date,left(start_time,5) as start_time,left(end_time,5) as end_time,password,section,notify,phone,number,share,view,volume,introduction,annex')
-            ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>1])
+            ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>['in','1,3']])
             ->find();
         $data['live']['annex']=array_slice(json_decode($data['live']['annex'],true), 0, 9);
         $data['users'] = Db::name('users_detail')
@@ -152,7 +152,7 @@ class PriorModel
         unset($data['token']);
         $live = Db::name('live_list')
             ->field('notify,phone,annex')
-            ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>1])
+            ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>['in','1,3']])
             ->find();
         $userDec = explode(',',$live['notify']);
         $dec = count($userDec);
@@ -205,7 +205,7 @@ class PriorModel
 
 
         Db::name('live_list')
-            ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>1])
+            ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>['in','1,3']])
             ->update($data);
         $userInc = explode(',',$data['notify']);
         $inc = count($userInc);
@@ -341,7 +341,7 @@ class PriorModel
         if($data){
             $live = Db::name('live_list')
                 ->field('notify,phone,annex')
-                ->where(['id'=>$content['llid'],'status'=>1])
+                ->where(['id'=>$content['llid'],'status'=>['in','1,3']])
                 ->find();
             $userDec = explode(',',$live['notify']);
             $user = count($userDec);
@@ -354,7 +354,7 @@ class PriorModel
 
 
             Db::name('live_list')
-                ->where(['id'=>$content['llid'],'status'=>1])
+                ->where(['id'=>$content['llid'],'status'=>['in','1,3']])
                 ->update($data);
             $userInc = explode(',',$data['notify']);
             $incUser = count($userInc);
@@ -371,7 +371,7 @@ class PriorModel
     {
         $live = Db::name('live_list')
         ->field('notify,phone')
-        ->where(['id'=>$content['llid'],'status'=>1])
+        ->where(['id'=>$content['llid'],'status'=>['in','1,3']])
         ->find();
         $phone = [];
         if($live['notify']){
