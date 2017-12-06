@@ -220,6 +220,11 @@ class LiveModel
             ->where(['ll.id'=>$llid,'ll.firm'=>$firm])
             ->find();
 
+        $play = Db::name('live_list')
+            ->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')
+            ->where(['ll.id'=>$llid,'ll.firm'=>$firm])
+            ->find();
+        $data['play'] = $play['play'];
         $data['annex']=json_decode($data['annex'],true);
         if(empty($data['annex'])){
             $data['annex'] = ['http://train.img.livestaring.com/annex/annex.jpg'];
