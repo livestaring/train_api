@@ -30,7 +30,7 @@ class SocietyController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $society = new SocietyModel();
-                    $society = $society->societyListsAction($user['firm'],1,3);
+                    $society = $society->listsAction($user['firm'],1,3);
                     $data['society'] = $society['lists'];
                     $question = new QuestionModel();
                     $question = $question->excellentAction($user['firm'],5);
