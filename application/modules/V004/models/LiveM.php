@@ -60,7 +60,7 @@ class LiveModel
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
                 ->page($page,$number)
 //                ->group('s.llid')
-                ->order('ll.id desc')
+                ->order('ll.play_time desc')
                 ->select();
         $data['page'] = $page;
         $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>9])->count();
