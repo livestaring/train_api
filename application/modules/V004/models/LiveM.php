@@ -214,7 +214,7 @@ class LiveModel
     public function infoAction($llid,$firm)
     {
         $data = Db::name('live_list')
-            ->field('ll.udid,ll.name,ll.start_time,ll.end_time,ll.share,ll.view,ll.number,ll.volume,ll.click,ll.introduction,ll.annex,ud.nickname,ud.avatar')->alias('ll')
+            ->field('ll.udid,ll.name,ll.start_time,ll.end_time,ll.share,ll.view,ll.number,ll.volume,ll.click,ll.introduction,ll.score,ll.annex,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->where(['ll.id'=>$llid,'ll.firm'=>$firm])
             ->find();
