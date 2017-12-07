@@ -13,14 +13,13 @@ class GiftModel
         $where['parent'] = 20;
         $where['type'] = 1;
         $where['enabled'] = 1;
-        $data = Db::name('config')->field('id as cid,name,description')->where($where)->order('sort asc')->select();
+        $data = Db::name('config')->field('id as cid,name,description as image')->where($where)->order('sort asc')->select();
         return $data;
     }
 
     public function sendAction($content,$user)
     {
         $live = Db::name('live_list')->field('id as cid,udid,status')->where('id',$content['llid'])->find();
-        $configDb = Db::name('config')->where('id',$content['cid'])->find();
         if($live['status'] != 2){
             $msg['message'] = '直播已结束';
             $msg['code'] = 400;
@@ -32,7 +31,8 @@ class GiftModel
             $data['receive'] = $live['udid'];
             $data['description'] = '礼物赠送';
             Db::name('prizes')->insert($data);
-            Db::name('live_list')->where('id',$content['llid'])->setInc('score');
+            $configDb = Db::name('config')->field('amount')->where('id',$content['cid'])->find();
+            Db::name('live_list')->where('id',$content['llid'])->setInc('score',$configDb['amount']);
             $msg['message'] = '已向主播送出 '.$configDb['name'];
         }
         return $msg;
