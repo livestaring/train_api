@@ -133,7 +133,22 @@ class QuestionModel
         Db::name('question')
             ->where(['id'=>$content['qid'],'firm'=>$user['firm'],'udid'=>$user['id'],'llid'=>$content['llid'],'status'=>1])
             ->update($data);
-        $msg['message'] = '试卷修改成功';
+        $msg['message'] = '题目修改成功';
+        return $msg;
+    }
+
+    public function delAction($content,$user)
+    {
+        $where['id']=$content['qid'];
+        $where['udid']=$user['id'];
+        $where['firm']=$user['firm'];
+        $where['llid']=$content['llid'];
+        $where['type']=$content['type'];
+        $where['status']=1;
+        Db::name('question')
+            ->where($where)
+            ->update(['status'=>0]);
+        $msg['message'] = '题目删除成功';
         return $msg;
     }
 }
