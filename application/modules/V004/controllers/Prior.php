@@ -522,7 +522,6 @@ class PriorController extends Controller
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
-                'llid' => 'require|number|egt:1|exist:live_list,id',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
