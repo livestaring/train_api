@@ -33,7 +33,7 @@ class GiftModel
             Db::name('prizes')->insert($data);
             $configDb = Db::name('config')->field('amount')->where('id',$content['cid'])->find();
             Db::name('live_list')->where('id',$content['llid'])->setInc('score',$configDb['amount']);
-            $msg['message'] = '已向主播送出 '.$configDb['name'];
+            $msg['message'] = '已向主播送出礼物';
         }
         return $msg;
     }
