@@ -10,7 +10,7 @@ Yaf_Loader::import(MODULES_PATH.'V004/models/AboutM.php');
 
 class SocietyModel
 {
-    public function societyListsAction($firm,$page,$number=PAGE_NUMBER)
+    public function listsAction($firm,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('society')
             ->field('s.id as sid,s.title,s.comment,s.createtime,ud.nickname,ud.avatar')->alias('s')
@@ -95,31 +95,6 @@ class SocietyModel
         Db::name('comment')->insert($data);
         Db::name('society')->where(['id'=>$data['sid'],'firm'=>$user['firm']])->setInc('comment');
         $msg['message'] = '评论发布成功';
-        return $msg;
-    }
-
-    public function demandListsAction($firm,$page,$number=PAGE_NUMBER)
-    {
-        $data['lists'] = Db::name('demand')
-            ->field('d.content,d.createtime,ud.nickname,ud.avatar')->alias('d')
-            ->join('users_detail ud','d.udid = ud.id')
-            ->where(['d.firm'=>$firm,'d.status'=>1])
-            ->page($page,$number)
-            ->order('d.id desc')
-            ->select();
-        $data['page'] = $page;
-        $data['count'] = Db::name('demand')->where(['firm'=>$firm,'status'=>1])->count();
-        return $data;
-    }
-
-    public function demandAddAction($user,$content)
-    {
-        $data['udid'] = $user['id'];
-        $data['firm'] = $user['firm'];
-        $data['content'] = $content['content'];
-        $data['status'] = 1;
-        Db::name('demand')->insert($data);
-        $msg['message'] = '需求发布成功';
         return $msg;
     }
 
