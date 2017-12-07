@@ -176,10 +176,10 @@ class CallbackModel
         $channel = substr($array['channel_id'],5);
         $jsOrder = json_decode($redis->get('Live-'.$channel),true);
         $usersDetail = Db::name('users_detail');
-        $class = $usersDetail->field('class')->where('id',$jsOrder['udid'])->find();
+        $class = $usersDetail->field('id,firm,class')->where('id',$jsOrder['udid'])->find();
         if(!$class['class']){
             $video = new Videos();
-            $classid = $video->createClass($usersDetail['firm'].'-'.$usersDetail['id']);
+            $classid = $video->createClass($class['firm'].'-'.$class['id']);
             $usersDetail->where('id',$jsOrder['udid'])->update(['class'=>$classid]);
         }
         $lastSql = Db::name('users_detail')->getLastSql();
