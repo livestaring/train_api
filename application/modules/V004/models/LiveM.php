@@ -214,7 +214,7 @@ class LiveModel
     public function infoAction($llid,$firm)
     {
         $data = Db::name('live_list')
-            ->field('ll.udid,ll.name,ll.start_time,ll.end_time,ll.share,ll.view,ll.number,ll.volume,ll.click,ll.introduction,ll.score,ll.annex,ud.nickname,ud.avatar')->alias('ll')
+            ->field('ll.udid,ll.name,ll.start_time,ll.end_time,ll.share,ll.view,ll.number,ll.volume,ll.click,ll.introduction,ll.annex,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->where(['ll.id'=>$llid,'ll.firm'=>$firm])
             ->find();
@@ -234,7 +234,7 @@ class LiveModel
     public function endAction($llid,$firm)
     {
         $data = Db::name('live_list')
-            ->field('ll.id as llid,ll.name,left(ll.play_time,16) as start_time,substring(DATE_ADD(ll.play_time, interval ll.play hour_second),12,5) as end_time,ll.password,ll.play,ll.view,ll.volume,ll.viewing,ll.annex,ud.id as udid,ud.nickname,ud.avatar')->alias('ll')
+            ->field('ll.id as llid,ll.name,left(ll.play_time,16) as start_time,substring(DATE_ADD(ll.play_time, interval ll.play hour_second),12,5) as end_time,ll.password,ll.play,ll.view,ll.volume,ll.viewing,ll.score,ll.annex,ud.id as udid,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->where(['ll.id'=>$llid,'ll.firm'=>$firm,'ll.status'=>['gt',4]])
             ->find();
