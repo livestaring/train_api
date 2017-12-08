@@ -111,7 +111,7 @@ class LoginModel
 
     public function removeAction($firm,$udid)
     {
-        Db::name('users_detail')->where(['id'=>$udid,'firm'=>$firm])->update(['firm'=>'1']);
+        Db::name('users_detail')->where(['id'=>$udid,'firm'=>$firm])->update(['firm'=>'']);
         $msg['message'] = '已解除与该员工的关系';
         return $msg;
     }
