@@ -123,6 +123,14 @@ class QuestionModel
 
     public function editAction($content,$user)
     {
+        $data = Db::name('question')
+            ->field('id as qid,topic,option_a,option_b,option_c,option_d,type,correct')
+            ->find();
+        return $data;
+    }
+
+    public function editPostAction($content,$user)
+    {
         $data['topic']=$content['topic'];
         $data['option_a']=$content['option_a'];
         $data['option_b']=$content['option_b'];
