@@ -125,6 +125,7 @@ class QuestionModel
     {
         $data = Db::name('question')
             ->field('id as qid,topic,option_a,option_b,option_c,option_d,type,correct')
+            ->where(['firm'=>$user['firm'],'udid'=>$user['id'],'llid'=>$content['llid'],'id'=>$content['qid']])
             ->find();
         return $data;
     }
