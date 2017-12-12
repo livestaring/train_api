@@ -320,6 +320,11 @@ class LoginController extends Controller
                     $code = 200;
                     $login = new LoginModel();
                     $data = $login->removeAction($user['firm'],$content['udid']);
+                    if(!empty($data['phone'])){
+                        $redis = Yaf_Registry::get('redis');
+                        $redis->del('User-'.$content['phone']);
+                        unset($data['phone']);
+                    }
                 }else{
                     $code = 300;
                     $data['message'] = '登录超时、请重新登录';
