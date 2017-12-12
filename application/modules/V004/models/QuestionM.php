@@ -21,15 +21,16 @@ class QuestionModel
             $data[$k]['option_c']=$v['option_c'];
             $data[$k]['option_d']=$v['option_d'];
             $data[$k]['correct']=$v['correct'];
+            $data[$k]['type']=$v['type'];
             $data[$k]['status']=1;
         }
         if(!empty($data)){
             Db::name('question')->insertAll($data);
-            $data['message'] = '试题添加成功并已启用';
+            $msg['message'] = '试题添加成功并已启用';
         }else{
-            $data['message'] = '你未提交试题';
+            $msg['message'] = '你未提交试题';
         }
-        return $data;
+        return $msg;
     }
 
     public function listsAction($content,$user)
