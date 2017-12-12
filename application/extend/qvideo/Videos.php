@@ -293,13 +293,14 @@ class Videos
             'dstType.0' =>'m3u8',
         );
         $file = null;
-//        $coun = count($files)-1;
-//        for($i=$coun;$i>=0;$i--){
-//            $file['srcFileList.'.$i.'.fileId'] = $files[$i]['fileId'];
-//        }
-        foreach ($files as $k => $v){
-            $file['srcFileList.'.$k.'.fileId'] = $v['fileId'];
+        $j=0;
+        for($i=count($files)-1;$i>=0;$i--){
+            $file['srcFileList.'.$j.'.fileId'] = $files[$i]['fileId'];
+            $j++;
         }
+//        foreach ($files as $k => $v){
+//            $file['srcFileList.'.$k.'.fileId'] = $v['fileId'];
+//        }
         $data =array_merge($file,$data);
         $data =array_merge($this->checkAuth(),$data);
         ksort($data);
