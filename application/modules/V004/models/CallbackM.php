@@ -291,9 +291,9 @@ class CallbackModel
             }
             $upData['video'] = $data['fileId'];
             Db::name('live_list')->where($where)->update($upData);
+            $class = Db::name('users_detail')->field('class')->where('id',$liveDb['udid'])->find();
             $video = new Videos();
-            $usersDetail = Db::name('users_detail')->where('id',$liveDb['udid'])->find();
-            $video->modifyVodInfo($data['fileId'],$usersDetail['class']);//修改视频属性
+            $video->modifyVodInfo($data['fileId'],$class['class']);//修改视频属性
         }
         $lastSql = Db::name('live_list')->getLastSql();
         Log::write($lastSql,'sql');
