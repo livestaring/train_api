@@ -226,7 +226,7 @@ class LiveModel
         $data['play'] = $play['play'];
         $data['annex']=json_decode($data['annex'],true);
         if(empty($data['annex'])){
-            $data['annex'] = ['http://livetrain-1253124583.cosbj.myqcloud.com/annex.jpg'];
+            $data['annex'] = ['http://img.livestaring.com/annex.jpg'];
         }
         return $data;
     }
@@ -240,7 +240,7 @@ class LiveModel
             ->find();
         $data['annex']=json_decode($data['annex'],true);
         if(empty($data['annex'])){
-            $data['annex'] = ['http://livetrain-1253124583.cosbj.myqcloud.com/annex.jpg'];
+            $data['annex'] = ['http://img.livestaring.com/annex.jpg'];
         }
         $rate = Db::name('score')
             ->field('ifnull(FORMAT(sum(score)/count(udid),0), 100) as score')
