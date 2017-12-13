@@ -261,12 +261,6 @@ class CallbackModel
                 $upData['task'] = $TaskId;
                 Db::name('live_list')->where($where)->update($upData);
             }
-            $plays = $video->describeVodPlayInfo($liveDb['channel']);//依照视频名称前缀获取视频信息
-            if(is_array($plays)) {
-                foreach ($plays as $k => $v) {
-                    $video->deleteVodFile($v['fileId']);//删除视频
-                }
-            }
             $lastSql = Db::name('live_list')->getLastSql();
             Log::write($lastSql,'sql');
         }
@@ -281,7 +275,7 @@ class CallbackModel
         Log::write('change','call');
         $where['status'] = 8;
         $where['task'] = $data['vodTaskId'];
-        $liveDb = Db::name('live_list')->field('id,udid,task')->where($where)->find();
+        $liveDb = Db::name('live_list')->field('id,udid,channel,task')->where($where)->find();
         if($data['vodTaskId'] == $liveDb['task'])
         {
             $where['id'] = $liveDb['id'];
@@ -293,7 +287,13 @@ class CallbackModel
             Db::name('live_list')->where($where)->update($upData);
             $class = Db::name('users_detail')->field('class')->where('id',$liveDb['udid'])->find();
             $video = new Videos();
-            $video->modifyVodInfo($data['fileId'],$class['class']);//修改视频属性
+            $video->modifyVodInfo($data['fileId'],$class['class'],$liveDb['channel']);//修改视频属性
+            $plays = $video->describeVodPlayInfo($liveDb['channel']);//依照视频名称前缀获取视频信息
+            if(is_array($plays)) {
+                foreach ($plays as $k => $v) {
+                    $video->deleteVodFile($v['fileId']);//删除视频
+                }
+            }
         }
         $lastSql = Db::name('live_list')->getLastSql();
         Log::write($lastSql,'sql');

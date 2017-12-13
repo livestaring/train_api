@@ -183,14 +183,16 @@ class Videos
      * 修改视频属性
      * @param string $fileId 视频ID
      * @param string $classId 分类ID
+     * @param string $fileName 视频名称
      * @return string $json 返回结果
      */
-    public function modifyVodInfo($fileId,$classId)
+    public function modifyVodInfo($fileId,$classId,$fileName)
     {
         $data = array(
             'Action' => self::MODIFYVODINFO,
             'fileId' =>$fileId,
             'classId' =>$classId,
+            'fileName' =>$fileName,
         );
         $data =array_merge($this->checkAuth(),$data);
         ksort($data);
