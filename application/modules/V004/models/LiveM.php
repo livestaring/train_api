@@ -191,7 +191,7 @@ class LiveModel
                 }else{
                     $member[$k]['udid']=$v['Member_Account'];
                     $member[$k]['nickname']='学员';
-                    $member[$k]['avatar']='';
+                    $member[$k]['avatar']='http://img.livestaring.com/log.png';
                 }
             }
             if(empty($udid)){
