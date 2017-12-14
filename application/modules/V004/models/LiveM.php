@@ -178,12 +178,13 @@ class LiveModel
             ->field('channel')
             ->where($where)
             ->find();
+        $user['lists'] = [];
+        $user['page'] = 0;
+        $user['count'] = 0;
         $offset = ($data['page']-1)*$number;
         $message = new Messages();
         $info = $message->get_group_member_info([$channel['channel'],$number,$offset]);
-        if(empty($info['MemberNum'])){
-            $user = [];
-        }else{
+        if(!empty($info['MemberNum'])){
             $users = $member = [];
             foreach ($info['MemberList'] as$k=> $v){
                 if($v['Member_Account'] < 100000000){
@@ -194,11 +195,7 @@ class LiveModel
                     $member[$k]['avatar']='http://img.livestaring.com/log.png';
                 }
             }
-            if(empty($udid)){
-                $user['lists'] = [];
-                $user['page'] = 0;
-                $user['count'] = 0;
-            }else{
+            if(!empty($udid)){
                 $users = Db::name('users_detail')
                     ->field('id as udid ,nickname,avatar')
                     ->where(['id'=>['in',$udid]])
