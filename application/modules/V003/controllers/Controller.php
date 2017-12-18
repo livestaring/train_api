@@ -8,7 +8,7 @@
 
 class Controller extends Yaf_Controller_Abstract
 {
-    protected $key='v003';
+    protected $key='Train-API/V003';
 
     public function init()
     {

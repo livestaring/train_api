@@ -8,7 +8,7 @@
 
 class Controller extends Yaf_Controller_Abstract
 {
-    protected $key='v001';
+    protected $key='Train-API/V001';
 
     /**
      * 登录验证
