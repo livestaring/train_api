@@ -10,7 +10,7 @@ switch(ENV) {
         ini_set('display_errors', 'on');
         define('HTTP_LIVESTAR',  'http://192.168.1.111:8030');
         define('HTTP_WEB', 'http://192.168.1.111:8032/');
-        define('VERSION_LIVESTAR', 'v004');
+        define('VERSION_LIVESTAR', 'v005');
         define('IMG_LIVESTAR', APP_PATH.'/../trainimg_livestar/');
         break;
     case 'TEST':
@@ -40,7 +40,7 @@ switch(ENV) {
 
         define('HTTP_WEB', 'http://train.img.livestaring.com/');
         define('HTTP_LIVESTAR',  'http://train.api.livestaring.com/');
-        define('VERSION_LIVESTAR', 'v003');
+        define('VERSION_LIVESTAR', 'v004');
         define('IMG_LIVESTAR', APP_PATH.'/../trainimg_livestar/');
     break;
 }
