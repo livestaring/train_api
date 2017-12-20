@@ -564,7 +564,7 @@ class Lives
             if ($json['code']) {
                 return $json['message'];
             }
-            return $json['output'];
+            return $json['message'];
         }
         return false;
     }
