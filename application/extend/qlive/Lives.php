@@ -31,7 +31,6 @@ class Lives
 
     const LIVE_CHANNEL_GETSTATUS = 'Live_Channel_GetStatus'; //仅查询某条流的状态信息（旧版本接口）
     const LIVE_CHANNEL_SETSTATUS = 'Live_Channel_SetStatus'; //对某条流实行禁播操作，主要用于鉴黄场景
-    const MIX_STREAMV2 = 'Mix_StreamV2'; //云端混流
     const LIVE_TAPE_GETFILELIST = 'Live_Tape_GetFilelist'; //查询某条流在直播过程中的录制文件列表
     const LIVE_QUEUE_GET = 'Live_Queue_Get'; //查询某条流在直播过程中的截图文件列表
     const LIVE_CHANNEL_GETCHANNELLIST = 'Live_Channel_GetChannelList'; //查询频道列表
@@ -130,9 +129,6 @@ class Lives
                 ));
         }
         return "rtmp://".$bizId.".livepush.myqcloud.com/live/".$liveCode.(isset($ext_str) ? $ext_str : "");
-
-
-//        $purl = $this->getPushUrl("8888","123456","69e0daf7234b01f257a7adb9f807ae9f","2016-09-11 20:08:07");
     }
     /**
      * 获取播放地址
@@ -154,58 +150,32 @@ class Lives
     /**
      * 查询频道列表
      * @param int $time 时间戳
+     * @param int $channel 房间号
      * @param int $status 状态
      * @param int $no 页码
      * @param int $size 每页数量
      * @return string $json 返回结果
      */
-    public function channelList($time, $no = self::PAGE_NO, $status = self::LIST_STATUS, $size = self::PAGE_SIZE)
+    public function channelStat($time,$channel, $no = self::PAGE_NO, $status = self::LIST_STATUS, $size = self::PAGE_SIZE)
     {
         if (!$this->checkAuth()) return false;
         $url = http_build_query(array(
             'appid' => self::APPID,
-            'interface' => self::LIVE_CHANNEL_GETCHANNELLIST,
+            'interface' => self::GET_LIVESTAT,
             't' => $time,
             'sign' => md5(self::APIKEY.$time),
             'Param.n.status' => $status,
             'Param.n.page_no' => $no,
-            'Param.n.page_size' => $size
+            'Param.n.page_size' => $size,
+            'Param.s.stream_id' => $channel
         ));
-        $result = $this->httpGet(self::API_BASE_LIVE_URL_PREFIX . $url);
+        $result = $this->httpGet(self::API_BASE_GET_URL_PREFIX . $url);
         if ($result) {
             $json = json_decode($result, true);
             if ($json['ret']) {
                 return $json['message'];
             }
-            return $json['output']['channel_list'];
-        }
-        return false;
-    }
-
-    /**
-     * 查询直播中频道列表
-     * @param int $time 时间戳
-     * @param int $status 状态
-     * @param int $no 页码
-     * @param int $size 每页数量
-     * @return string $json 返回结果
-     */
-    public function channeLivelList($time, $no = self::PAGE_NO, $status = self::LIST_STATUS, $size = self::PAGE_SIZE)
-    {
-        if (!$this->checkAuth()) return false;
-        $url = http_build_query(array(
-            'appid' => self::APPID,
-            'interface' => self::LIVE_CHANNEL_GETLIVECHANNELLIST,
-            't' => $time,
-            'sign' => md5(self::APIKEY.$time)
-        ));
-        $result = $this->httpGet(self::API_BASE_LIVE_URL_PREFIX . $url);
-        if ($result) {
-            $json = json_decode($result, true);
-            if ($json['ret']) {
-                return $json['message'];
-            }
-            return $json['output']['channel_list'];
+            return $json['output'];
         }
         return false;
     }
@@ -256,37 +226,6 @@ class Lives
             'Param.n.status' => $status,
         ));
         $result = $this->httpGet(self::API_BASE_LIVE_URL_PREFIX . $url);
-        if ($result) {
-            $json = json_decode($result, true);
-            if ($json['ret']) {
-                return $json['message'];
-            }
-            return $json['output'];
-        }
-        return false;
-    }
-
-    /**
-     * 云端混流
-     * @param int $time 时间戳
-     * @param int $channelId 直播码
-     * @param int $status 开关状态
-     * @return string $json 返回结果
-     */
-    public function stream()
-    {
-        if (!$this->checkAuth()) return false;
-        $time = strtotime(date('Y-m-d H:i'))+300;
-        $url = http_build_query(array(
-            'appid' => self::APPID,
-            'interface' => self::MIX_STREAMV2,
-            't' => $time,
-            'sign' => md5(self::APIKEY.$time)
-        ));
-        $data = [
-
-        ];
-        $result = $this->httpPost(self::API_BASE_LIVE_URL_PREFIX . $url,$data);
         if ($result) {
             $json = json_decode($result, true);
             if ($json['ret']) {
@@ -357,37 +296,228 @@ class Lives
         return false;
     }
 
-
     /**
      * 查询频道列表
      * @param int $time 时间戳
-     * @param int $channel 房间号
      * @param int $status 状态
      * @param int $no 页码
      * @param int $size 每页数量
      * @return string $json 返回结果
      */
-    public function channelStat($time,$channel, $no = self::PAGE_NO, $status = self::LIST_STATUS, $size = self::PAGE_SIZE)
+    public function channelList($time, $no = self::PAGE_NO, $status = self::LIST_STATUS, $size = self::PAGE_SIZE)
     {
         if (!$this->checkAuth()) return false;
         $url = http_build_query(array(
             'appid' => self::APPID,
-            'interface' => self::GET_LIVESTAT,
+            'interface' => self::LIVE_CHANNEL_GETCHANNELLIST,
             't' => $time,
             'sign' => md5(self::APIKEY.$time),
             'Param.n.status' => $status,
             'Param.n.page_no' => $no,
-            'Param.n.page_size' => $size,
-            'Param.s.stream_id' => $channel
+            'Param.n.page_size' => $size
         ));
-        $result = $this->httpGet(self::API_BASE_GET_URL_PREFIX . $url);
+        $result = $this->httpGet(self::API_BASE_LIVE_URL_PREFIX . $url);
         if ($result) {
             $json = json_decode($result, true);
             if ($json['ret']) {
+                return $json['message'];
+            }
+            return $json['output']['channel_list'];
+        }
+        return false;
+    }
+
+    /**
+     * 查询直播中频道列表
+     * @param int $time 时间戳
+     * @param int $status 状态
+     * @param int $no 页码
+     * @param int $size 每页数量
+     * @return string $json 返回结果
+     */
+    public function channeLivelList($time)
+    {
+        if (!$this->checkAuth()) return false;
+        $url = http_build_query(array(
+            'appid' => self::APPID,
+            'interface' => self::LIVE_CHANNEL_GETLIVECHANNELLIST,
+            't' => $time,
+            'sign' => md5(self::APIKEY.$time)
+        ));
+        $result = $this->httpGet(self::API_BASE_LIVE_URL_PREFIX . $url);
+        if ($result) {
+            $json = json_decode($result, true);
+            if ($json['ret']) {
+                return $json['message'];
+            }
+            return $json['output']['channel_list'];
+        }
+        return false;
+    }
+
+    /**
+     * 云端混流
+     * @param int $udid 用户ID
+     * @return string $json 返回结果
+     */
+    public function stream($udid=[])
+    {
+        if(!is_array($udid)){
+            return '用户ID需要是数组';
+        }
+        if (!$this->checkAuth()) return false;
+        $time = strtotime(date('Y-m-d H:i'))+300;
+        $url = http_build_query(array(
+            'appid' => self::APPID,
+            'interface' => self::MIX_STREAMV2_START_MIX_STREAM_ADVANCED,
+            't' => $time,
+            'sign' => md5(self::APIKEY.$time),
+        ));
+        switch (count($udid)){
+            case 1:
+                $udid1 =  self::BIZID .'_'. $udid[0];
+                $input_stream_list = [
+                    [
+                        'input_stream_id'=>$udid1,
+                        'layout_params'=>[
+                            'image_layer' => 1
+                        ]
+                    ]
+                ];
+                break;
+            case 2:
+                $udid1 =  self::BIZID .'_'. $udid[0];
+                $udid2 =  self::BIZID .'_'. $udid[1];
+                $input_stream_list = [
+                    [
+                        'input_stream_id'=>$udid1,
+                        'layout_params'=>[
+                            'image_layer' => 1
+                        ]
+                    ],
+                    [
+                        'input_stream_id'=>$udid2,
+                        'layout_params'=>[
+                            'image_layer' => 2,
+                            'image_width' => 640,
+                            'image_height' => 640,
+                            'location_x' => 640,
+                            'location_y' => 0
+                        ]
+
+                    ]
+                ];
+                break;
+            case 3:
+                $udid1 =  self::BIZID .'_'. $udid[0];
+                $udid2 =  self::BIZID .'_'. $udid[1];
+                $udid3 =  self::BIZID .'_'. $udid[2];
+                $input_stream_list = [
+                    [
+                        'input_stream_id'=>$udid1,
+                        'layout_params'=>[
+                            'image_layer' => 1
+                        ]
+                    ],
+                    [
+                        'input_stream_id'=>$udid2,
+                        'layout_params'=>[
+                            'image_layer' => 2,
+                            'image_width' => 640,
+                            'image_height' => 640,
+                            'location_x' => 640,
+                            'location_y' => 0
+                        ]
+
+                    ],
+                    [
+                        'input_stream_id'=>$udid3,
+                        'layout_params'=>[
+                            'image_layer' => 3,
+                            'image_width' => 1024,
+                            'image_height' => 640,
+                            'location_x' => 0,
+                            'location_y' => 640
+                        ]
+                    ]
+                ];
+                break;
+            case 4:
+                $udid1 =  self::BIZID .'_'. $udid[0];
+                $udid2 =  self::BIZID .'_'. $udid[1];
+                $udid3 =  self::BIZID .'_'. $udid[2];
+                $udid4 =  self::BIZID .'_'. $udid[3];
+                $input_stream_list = [
+                    [
+                        'input_stream_id'=>$udid1,
+                        'layout_params'=>[
+                            'image_layer' => 1
+                        ]
+                    ],
+                    [
+                        'input_stream_id'=>$udid2,
+                        'layout_params'=>[
+                            'image_layer' => 2,
+                            'image_width' => 640,
+                            'image_height' => 640,
+                            'location_x' => 640,
+                            'location_y' => 0
+                        ]
+
+                    ],
+                    [
+                        'input_stream_id'=>$udid3,
+                        'layout_params'=>[
+                            'image_layer' => 3,
+                            'image_width' => 640,
+                            'image_height' => 640,
+                            'location_x' => 0,
+                            'location_y' => 640
+                        ]
+                    ],
+                    [
+                        'input_stream_id'=>$udid4,
+                        'layout_params'=>[
+                            'image_layer' => 4,
+                            'image_width' => 640,
+                            'image_height' => 640,
+                            'location_x' => 640,
+                            'location_y' => 640
+                        ]
+                    ]
+                ];
+                break;
+            default:
+                $input_stream_list = [];
+        }
+        $body = [
+            'timestamp'=>$time,
+            'eventId'=>$time,
+            'interface'=>[
+                'interfaceName'=>"Mix_StreamV2",
+                'para'=>[
+                    'appid'=>self::APPID,
+                    'interface'=>'mix_streamv2.start_mix_stream_advanced',
+                    'mix_stream_session_id'=>$udid1,
+                    'output_stream_id'=>$udid1,
+                    'output_stream_type'=>0,
+                    'mix_stream_template_id'=>590,
+                    'input_type'=>0,
+                    'color'=>'0x000000',
+                    'input_stream_list'=>$input_stream_list
+                ]
+            ],
+        ];
+        $json = json_encode($body);
+        $result = $this->httpPost(self::API_BASE_LIVE_URL_PREFIX . $url,$json);
+        if ($result) {
+            $json = json_decode($result, true);
+            if ($json['code']) {
                 return $json['message'];
             }
             return $json['output'];
         }
         return false;
     }
+
 }
