@@ -21,7 +21,7 @@ class MeetingModel
         $data['status']=1;
         $play_time = date('Y-m-d H:i:s');
         $data['play_time'] = $play_time;
-        $channel = $user['firm'].'-'.dechex(strtotime($play_time));
+        $channel = $user['id'].'_'.dechex(strtotime($play_time));
         $data['channel'] = $channel;
         $data['click'] = 0;
         $data['viewing'] = 0;
@@ -204,7 +204,7 @@ class MeetingModel
             $msg['message'] = '麦序已满';
         }else{
             $meeting = Db::name('meeting')->field('udid,channel')->where(['id'=>$mid])->find();
-            $channel = $meeting['channel'].'-'.$user['id'];
+            $channel = $meeting['channel'].'_'.$user['id'];
             $live = new Lives();
             unset($where['status']);
             switch ($status){
@@ -219,7 +219,7 @@ class MeetingModel
                         ->select();
                     $channels[0] = $meeting['channel'];
                     foreach ($udids as$k=> $v){
-                        $channels[$k+1] = $meeting['channel'].'-'.$v['udid'];
+                        $channels[$k+1] = $meeting['channel'].'_'.$v['udid'];
                     }
                     $msg['stream'] = $live->stream([$channels]);
                     $live->channelSetStatus(strtotime(date('Y-m-d H:i'))+300,$channel,0);//关闭推流
@@ -230,6 +230,7 @@ class MeetingModel
                     $time = strtotime(date('Y-m-d H:i')) + 86400;
                     $msg['rtmp'] = $live->getPushUrl($channel,$time);
                     $mike->where($where)->setField('status', 1);
+                    $live->channelSetStatus(strtotime(date('Y-m-d H:i'))+300,$channel,1);//开启推流
                     break;
                 default:
                     $msg['message'] = '上麦成功';
@@ -238,6 +239,7 @@ class MeetingModel
                     $msg['rtmp'] = $live->getPushUrl($channel,$time);
                     $where['status'] = 1;
                     $mike->insert($where);
+                    $live->channelSetStatus(strtotime(date('Y-m-d H:i'))+300,$channel,1);//开启推流
                     break;
             }
             $msg['udid'] = $user['id'];
@@ -251,11 +253,10 @@ class MeetingModel
         $udids = Db::name('mike')->field('udid')->where(['firm'=>$user['firm'],'mid'=>$mid,'status'=>1,'udid'=>['not in',$meeting['udid']]])->select();
         $channels[0] = $meeting['channel'];
         foreach ($udids as$k=> $v){
-            $channels[$k+1] = $meeting['channel'].'-'.$v['udid'];
+            $channels[$k+1] = $meeting['channel'].'_'.$v['udid'];
         }
         $live = new Lives();
-        $msg['stream'] = $live->stream([$channels]);
-        $msg['message'] = '混流成功';
+        $msg['message'] = $live->stream($channels);
         return $msg;
     }
 }
