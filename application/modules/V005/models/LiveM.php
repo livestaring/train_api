@@ -16,7 +16,7 @@ class LiveModel
     public function meetingAction($firm)
     {
         $meeting = Db::name('meeting')
-            ->field('m.id as mid,m.play_time,m.click,CONCAT(ud.nickname,"的视频会议") as name,ud.avatar')->alias('m')
+            ->field('m.id as mid,m.play_time,m.password,m.click,CONCAT(ud.nickname,"的视频会议") as name,ud.avatar')->alias('m')
             ->join('users_detail ud','m.udid = ud.id')
             ->where(['m.firm'=>$firm,'m.status'=>1])
             ->select();
