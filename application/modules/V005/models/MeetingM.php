@@ -36,7 +36,8 @@ class MeetingModel
         $message = new Messages();
         $message->create_group(['AVChatRoom',$channel,(string)$user['id']]);
         $list['content'] ='Live training会议通知！目前有一个会议请您参加！';
-        $list['message'] ='会议开启成功，上麦成功';
+        $list['name'] ='会议开启成功，上麦成功';
+        $list['message'] =$user['nickname'].'的视频会议';
         $list['status'] = '1';
 
         $mike['udid'] = $user['id'];
@@ -54,7 +55,7 @@ class MeetingModel
         $where['firm']=$firm;
         $where['password']=$data['password'];
         $channel = Db::name('meeting')
-            ->field('channel')
+            ->field('channel,click')
             ->where($where)
             ->find();
         if(!$channel){
@@ -65,6 +66,7 @@ class MeetingModel
                 $list['channel'] = $channel['channel'];
                 $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
                 $list['play'] = $play['play'];
+                $list['click'] = $channel['click']+1;
                 Db::name('meeting')->where(['id'=>$data['llid']])->inc('click')->setInc('viewing');
                 $live = new Lives();
                 $list['url'] = $live->getPlayUrl($channel['channel']);

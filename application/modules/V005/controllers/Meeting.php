@@ -87,6 +87,11 @@ class MeetingController extends Controller
                 if($user){
                     $meeting = new MeetingModel();
                     $data = $meeting->enterAction($content,$user['firm']);
+                    if(!empty($data['channel'])){
+                        $redis = Yaf_Registry::get('redis');
+                        $meeting = json_decode($redis->get('Meeting-'.$data['channel']),true);
+                        $data['name'] =$meeting['name'];
+                    }
                     $code = 200;
                 }else{
                     $code = 300;
