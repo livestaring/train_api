@@ -38,7 +38,7 @@ class MeetingController extends Controller
                         $data['content'] = '短信已下发';
                     }
                     $redis = Yaf_Registry::get('redis');
-                    $redis->set('Meeting-'.$data['channel'], json_encode($data),12*60*60);
+                    $redis->set('Meeting-'.$data['channel'], json_encode($data),6*60*60);
                     $code = 200;
                 }else{
                     $code = 300;
