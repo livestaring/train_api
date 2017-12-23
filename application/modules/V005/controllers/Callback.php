@@ -18,6 +18,7 @@ class CallbackController extends Controller
         $call = new CallbackModel();
         $call->liveListAction();
         $call->liveFlowAction();
+        $call->meetingFlowAction();
         $call->priorPushAction();
     }
 

@@ -43,7 +43,31 @@ class CallbackModel
                     $where['status'] = 2;
                     Db::name('live_list')->where($where)->update(['status'=>3]);
                 }
-                Log::write($getStatus,'status');
+                Log::write($getStatus,'liveListStatus');
+                sleep(1);
+            }
+        }
+        $meeting = Db::name('meeting')->where('status',1)->select();
+        if(!empty($meeting)){
+            foreach ($meeting as $v){
+                $getStatus = $lives->channelGetStatus($stime,$v['channel']);
+                if(!empty($getStatus['status'])){
+                    if($getStatus['status'] != 1){
+                        $message = new Messages();
+                        $msg = '{"headPic":"","msg":"主播已断开","nickName":"【系统消息】","userAction":12}';
+                        $message->send_group_msg(['admin',$v['channel'],$msg]);
+                        $where['id'] = $v['id'];
+                        $where['channel'] = $v['channel'];
+                        $where['status'] = 1;
+                        Db::name('meeting')->where($where)->update(['status'=>3]);
+                    }
+                }else{
+                    $where['id'] = $v['id'];
+                    $where['channel'] = $v['channel'];
+                    $where['status'] = 1;
+                    Db::name('meeting')->where($where)->update(['status'=>3]);
+                }
+                Log::write($getStatus,'meetingStatus');
                 sleep(1);
             }
         }
@@ -68,45 +92,110 @@ class CallbackModel
                     $channel = substr($list['channel_id'],5);
                     $redis = Yaf_Registry::get('redis');
                     $jsLive = json_decode($redis->get('Live-'.$channel),true);
-                    $fid = Db::name('users_detail')
-                        ->field('fi.id,fi.code,ud.phone')->alias('ud')
-                        ->join('firm fi','fi.code = ud.firm')
-                        ->where(['ud.id'=>$jsLive['udid']])
-                        ->find();
-                    $where['fid'] = $fid['id'];
-                    $where['parent'] = 0;
-                    $where['cid'] = 0;
-                    Db::name('flow')->where($where)->setInc('consume',round($channelStat['total_bandwidth']*60));
-                    $flow = Db::name('flow')->field('mbyte,consume')->where($where)->find();
-                    $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
-                    $jsUser = json_decode($redis->get('User-'.$fid['phone']),true);
-                    $jsFlow = json_decode($redis->get('Flow-'.$channel),true);
-                    if(round($flow['mbyte']*0.8) <= $flow['consume'] && empty($jsFlow)){
-                        $client->push()
-                            ->setPlatform('all')
-                            ->addRegistrationId($jsUser['device'])
-                            ->message('您的企业流量不足，请及时充值！',['extras'=>['type'=>1,'mbyte'=>$flow['mbyte'],'consume'=>$flow['consume']]])
-                            ->send();
-                        $data['time'] = time();
-                        $data['udid'] = $jsLive['udid'];
-                        $data['channel'] = $channel;
-                        $redis->set('Flow-'.$channel, json_encode($data),5*60);
-                    }
-                    if(!empty($jsFlow)){
-                        if($jsFlow['time']+300 < time()){
-                            $redis->del('Flow-'.$channel);
+                    if(!empty($jsLive)) {
+                        $fid = Db::name('users_detail')
+                            ->field('fi.id,fi.code,ud.phone')->alias('ud')
+                            ->join('firm fi', 'fi.code = ud.firm')
+                            ->where(['ud.id' => $jsLive['udid']])
+                            ->find();
+                        $where['fid'] = $fid['id'];
+                        $where['parent'] = 0;
+                        $where['cid'] = 0;
+                        Db::name('flow')->where($where)->setInc('consume', round($channelStat['total_bandwidth'] * 60));
+                        $flow = Db::name('flow')->field('mbyte,consume')->where($where)->find();
+                        $client = new Client('b5186d3dd094e8a1dd6ed8be', 'a3d0ac6a4531c95b89dddbb3');
+                        $jsUser = json_decode($redis->get('User-' . $fid['phone']), true);
+                        $jsFlow = json_decode($redis->get('Flow-' . $channel), true);
+                        if (round($flow['mbyte'] * 0.8) <= $flow['consume'] && empty($jsFlow)) {
+                            $client->push()
+                                ->setPlatform('all')
+                                ->addRegistrationId($jsUser['device'])
+                                ->message('您的企业流量不足，请及时充值！', ['extras' => ['type' => 1, 'mbyte' => $flow['mbyte'], 'consume' => $flow['consume']]])
+                                ->send();
+                            $data['time'] = time();
+                            $data['udid'] = $jsLive['udid'];
+                            $data['channel'] = $channel;
+                            $redis->set('Flow-' . $channel, json_encode($data), 5 * 60);
+                        }
+                        if (!empty($jsFlow)) {
+                            if ($jsFlow['time'] + 300 < time()) {
+                                $redis->del('Flow-' . $channel);
+                            }
+                        }
+                        if ($flow['mbyte'] <= $flow['consume']) {
+                            $client->push()
+                                ->setPlatform('all')
+                                ->addRegistrationId($jsUser['device'])
+                                ->message('您的企业流量已用完、系统将自动关闭您的直播', ['extras' => ['type' => 2]])
+                                ->send();
+                            $message = new Messages();
+                            $msg = '{"headPic":"","msg":"企业流量已用完，直播关闭","nickName":"【系统消息】","userAction":12}';
+                            $message->send_group_msg(['admin', $channel, $msg]);
+                            $message->destroy_group([$channel]);
                         }
                     }
-                    if($flow['mbyte'] <= $flow['consume']){
-                        $client->push()
-                            ->setPlatform('all')
-                            ->addRegistrationId($jsUser['device'])
-                            ->message('您的企业流量已用完、系统将自动关闭您的直播',['extras'=>['type'=>2]])
-                            ->send();
-                        $message = new Messages();
-                        $msg = '{"headPic":"","msg":"企业流量已用完，直播关闭","nickName":"【系统消息】","userAction":11}';
-                        $message->send_group_msg(['admin',$channel,$msg]);
-                        $message->destroy_group([$channel]);
+                    $lastSql = Db::name('flow')->getLastSql();
+                    Log::write($lastSql,'sql');
+                }
+                Log::write($channelStat,'array');
+            }
+        }
+    }
+
+    public function meetingFlowAction()
+    {
+        Log::write('meetingFlow','call');
+        $lives = new Lives();
+        $stime = strtotime(date('Y-m-d H:i'))+300;
+        $lists = $lives->channelList($stime,null,1);
+        if(!empty($lists) && is_array($lists)){
+            foreach($lists as $k => $list){
+                $channelStat = $lives->channelStat($stime,$list['channel_id'],1);
+                if(!empty($channelStat) && is_array($channelStat)){
+                    $channel = substr($list['channel_id'],5);
+                    $redis = Yaf_Registry::get('redis');
+                    $jsMeeting = json_decode($redis->get('Meeting-'.$channel),true);
+                    if(!empty($jsMeeting)){
+                        $fid = Db::name('users_detail')
+                            ->field('fi.id,fi.code,ud.phone')->alias('ud')
+                            ->join('firm fi','fi.code = ud.firm')
+                            ->where(['ud.id'=>$jsMeeting['udid']])
+                            ->find();
+                        $where['fid'] = $fid['id'];
+                        $where['parent'] = 0;
+                        $where['cid'] = 0;
+                        Db::name('flow')->where($where)->setInc('consume',round($channelStat['total_bandwidth']*60));
+                        $flow = Db::name('flow')->field('mbyte,consume')->where($where)->find();
+                        $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
+                        $jsUser = json_decode($redis->get('User-'.$fid['phone']),true);
+                        $jsFlow = json_decode($redis->get('Flow-'.$channel),true);
+                        if(round($flow['mbyte']*0.8) <= $flow['consume'] && empty($jsFlow)){
+                            $client->push()
+                                ->setPlatform('all')
+                                ->addRegistrationId($jsUser['device'])
+                                ->message('您的企业流量不足，请及时充值！',['extras'=>['type'=>1,'mbyte'=>$flow['mbyte'],'consume'=>$flow['consume']]])
+                                ->send();
+                            $data['time'] = time();
+                            $data['udid'] = $jsMeeting['udid'];
+                            $data['channel'] = $channel;
+                            $redis->set('Flow-'.$channel, json_encode($data),5*60);
+                        }
+                        if(!empty($jsFlow)){
+                            if($jsFlow['time']+300 < time()){
+                                $redis->del('Flow-'.$channel);
+                            }
+                        }
+                        if($flow['mbyte'] <= $flow['consume']){
+                            $client->push()
+                                ->setPlatform('all')
+                                ->addRegistrationId($jsUser['device'])
+                                ->message('您的企业流量已用完、系统将自动关闭您的会议',['extras'=>['type'=>2]])
+                                ->send();
+                            $message = new Messages();
+                            $msg = '{"headPic":"","msg":"企业流量已用完，会议关闭","nickName":"【系统消息】","userAction":12}';
+                            $message->send_group_msg(['admin',$channel,$msg]);
+                            $message->destroy_group([$channel]);
+                        }
                     }
                     $lastSql = Db::name('flow')->getLastSql();
                     Log::write($lastSql,'sql');
