@@ -30,7 +30,7 @@ class CallbackModel
                 if(!empty($getStatus['status'])){
                     if($getStatus['status'] != 1){
                         $message = new Messages();
-                        $msg = '{"headPic":"","msg":"主播已断开","nickName":"【系统消息】","userAction":11}';
+                        $msg = '{"headPic":"","msg":"主播已断开","nickName":"【系统消息】","userAction":12}';
                         $message->send_group_msg(['admin',$v['channel'],$msg]);
                         $where['id'] = $v['id'];
                         $where['channel'] = $v['channel'];

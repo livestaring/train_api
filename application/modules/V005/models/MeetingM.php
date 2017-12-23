@@ -91,7 +91,7 @@ class MeetingModel
         $where['channel'] = $meeting['channel'];
         $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
         Db::name('meeting')->where($where)->update(['play'=>$play['play'],'status'=>5]);
-        $msg = '{"headPic":"","msg":"会议已结束-会议室正在关闭","nickName":"【系统消息】","userAction":11}';
+        $msg = '{"headPic":"","msg":"会议已结束-会议室正在关闭","nickName":"【系统消息】","userAction":12}';
         $message = new Messages();
         $message->send_group_msg(['admin',$meeting['channel'],$msg]);
         sleep(1);
