@@ -66,7 +66,6 @@ class MeetingController extends Controller
             $validate = new Validate([
                 'token' => 'require',
                 'mid' => 'require|number|egt:1|exist:meeting,id',
-                'password' => 'number|length:6|between:100000,999999',
                 'status' => 'require|number|between:1,2',
             ]);
             $validate->message([
@@ -75,9 +74,6 @@ class MeetingController extends Controller
                 'mid.number' => '会议类型错误',
                 'mid.egt' => '会议错误',
                 'mid.exist' => '会议不存在',
-                'password.number' => '密码只能是数字',
-                'password.length' => '密码长度只能为6位',
-                'password.between' => '密码不在范围内',
                 'status.require' => '房间操作类型不能为空',
                 'status.number' => '房间操作类型错误',
                 'status.between' => '房间操作类型不在范围内',

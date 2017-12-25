@@ -53,7 +53,6 @@ class MeetingModel
         $where['id']=$data['mid'];
         $where['status']=1;
         $where['firm']=$firm;
-        $where['password']=$data['password'];
         $channel = Db::name('meeting')
             ->field('channel,click')
             ->where($where)
