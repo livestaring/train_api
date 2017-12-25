@@ -93,8 +93,6 @@ class MeetingModel
         $msg = '{"headPic":"","msg":"会议已结束-会议室正在关闭","nickName":"【系统消息】","userAction":12}';
         $message = new Messages();
         $message->send_group_msg(['admin',$meeting['channel'],$msg]);
-        sleep(1);
-        $message->destroy_group([$meeting['channel']]);
         $list['channel'] = $meeting['channel'];
         $list['message'] = '会议关闭成功';
         //不需要回放。删除视频
@@ -106,7 +104,7 @@ class MeetingModel
             $i++;
             if($i > 9)
             {
-                return $list;
+                break;
             }
         }while(!is_array($plays));
         if(is_array($plays)){
@@ -114,46 +112,40 @@ class MeetingModel
                 $video->deleteVodFile($v['fileId']);//删除视频
             }
         }
+        $message->destroy_group([$meeting['channel']]);
         return $list;
     }
 
     public function onlineAction($data,$firm,$number=PAGE_NUMBER)
     {
         $where['id']=$data['mid'];
-        $where['status']=2;
+        $where['status']=1;
         $where['firm']=$firm;
         $channel = Db::name('meeting')
             ->field('channel')
             ->where($where)
             ->find();
-        $user['lists'] = [];
-        $user['page'] = 0;
-        $user['count'] = 0;
         $offset = ($data['page']-1)*$number;
         $message = new Messages();
         $info = $message->get_group_member_info([$channel['channel'],$number,$offset]);
+        $users = [];
         if(!empty($info['MemberNum'])){
-            $users = $member = [];
             foreach ($info['MemberList'] as$k=> $v){
                 if($v['Member_Account'] < 100000000){
                     $udid[] = $v['Member_Account'];
-                }else{
-                    $member[$k]['udid']=$v['Member_Account'];
-                    $member[$k]['nickname']='学员'.substr($v['Member_Account'],-3);
-                    $member[$k]['avatar']='http://img.livestaring.com/log.png';
                 }
             }
             if(!empty($udid)){
                 $users = Db::name('users_detail')
                     ->field('ud.id as udid ,ud.nickname,ud.avatar,ifnull(m.status, 2) as mike')->alias('ud')
-                    ->join('mike m','m.udid = ud.id','LEFT')
+                    ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'])
                     ->where(['ud.id'=>['in',$udid]])
                     ->select();
             }
-            $user['lists'] = array_merge($member,$users);
-            $user['page'] = $data['page'];
-            $user['count'] = $info['MemberNum'];
         }
+        $user['lists'] = $users;
+        $user['page'] = $data['page'];
+        $user['count'] = count($users);
         return $user;
     }
 
