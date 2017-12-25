@@ -148,7 +148,7 @@ class Controller extends Yaf_Controller_Abstract
         $message['content'] = "提醒您本次操作的验证码是：$code 您不告诉别人验证码，也不会被打死哦。目前还没有客服热线";
         $message['phone'] = $phone;
         $send = $this->bindipSend($message);
-        if($send){
+        if(!$send['code']){
           return true;
         }else{
           return false;
@@ -206,7 +206,7 @@ class Controller extends Yaf_Controller_Abstract
         if ($result) {
             $json = json_decode($result, true);
             if ($json['code']) {
-                return false;
+                return $json['msg'];
             }
             return $json;
         }
