@@ -13,6 +13,8 @@ Yaf_Loader::import(EXTEND_PATH.'/qsms/VoicePromptSender.php');
 Yaf_Loader::import(EXTEND_PATH.'/qsms/VoiceVerifyCodeSender.php');
 Yaf_Loader::import(EXTEND_PATH.'/qsms/SenderUtil.php');
 
+//https://github.com/qcloudsms/qcloudsms_php
+
 class Sms
 {
     private $appid = '1400043256';
