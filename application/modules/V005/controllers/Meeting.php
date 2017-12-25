@@ -34,9 +34,7 @@ class MeetingController extends Controller
                     $meeting = new MeetingModel();
                     $data = $meeting->startAction($content,$user);
                     $send = $meeting->sendSmsAction(['mid'=>$data['mid'],'content'=>$data['content']]);
-                    if($this->bindipSend($send['push'])){
-                        $data['content'] = '短信已下发';
-                    }
+                    $this->bindipSend($send['push']);
                     $redis = Yaf_Registry::get('redis');
                     $redis->set('Meeting-'.$data['channel'], json_encode($data),6*60*60);
                     $code = 200;
