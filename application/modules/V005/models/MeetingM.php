@@ -36,8 +36,8 @@ class MeetingModel
         $message = new Messages();
         $message->create_group(['AVChatRoom',$channel,(string)$user['id']]);
         $list['content'] ='Live training会议通知！目前有一个会议请您参加！';
-        $list['name'] ='会议开启成功，上麦成功';
-        $list['message'] =$user['nickname'].'的视频会议';
+        $list['message'] ='会议开启成功，上麦成功';
+        $list['name'] =$user['nickname'].'的视频会议';
         $list['status'] = '1';
 
         $mike['udid'] = $user['id'];
