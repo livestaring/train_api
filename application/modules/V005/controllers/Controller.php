@@ -6,6 +6,8 @@
  * Time: 10:15
  */
 
+Yaf_Loader::import(EXTEND_PATH.'/qsms/Sms.php');
+
 class Controller extends Yaf_Controller_Abstract
 {
     protected $key='Train-API/V005';
@@ -145,13 +147,18 @@ class Controller extends Yaf_Controller_Abstract
         $code = rand(1000,9999);
         $redis = Yaf_Registry::get('redis');
         $redis->set('Code-'.$phone, $code,15*60);
-        $message['content'] = "提醒您本次操作的验证码是：$code 您不告诉别人验证码，也不会被打死哦。目前还没有客服热线";
+        $message['content'] = '您本次操作的验证码是:'.$code.'有效期15分钟.您不告诉别人验证码,也不会被打死哦.目前还没有客服热线';
         $message['phone'] = $phone;
         $send = $this->bindipSend($message);
         if(!$send['code']){
-          return true;
+            return true;
         }else{
-          return false;
+            $send = $this->qSms($message);
+            if(!$send['result']){
+                return true;
+            }else{
+                return false;
+            }
         }
     }
 
@@ -207,6 +214,23 @@ class Controller extends Yaf_Controller_Abstract
             $json = json_decode($result, true);
             if ($json['code']) {
                 return $json['msg'];
+            }
+            return $json;
+        }
+        return false;
+    }
+
+    /**
+     * 短信下发
+     */
+    public function qSms($data)
+    {
+        $qSms = new Sms();
+        $result = $qSms ->SingleSender($data['phone'],$data['content']);
+        if ($result) {
+            $json = json_decode($result, true);
+            if ($json['result']) {
+                return $json['errmsg'];
             }
             return $json;
         }
