@@ -130,6 +130,7 @@ class Lives
         }
         return "rtmp://".$bizId.".livepush.myqcloud.com/live/".$liveCode.(isset($ext_str) ? $ext_str : "");
     }
+
     /**
      * 获取播放地址
      * @param int $bizId 您在腾讯云分配到的bizid
@@ -144,6 +145,21 @@ class Lives
             'http://'.$bizId.'.liveplay.myqcloud.com/live/'.$livecode.'.flv',
             'http://'.$bizId.'.liveplay.myqcloud.com/live/'.$livecode.'.m3u8'
         );
+        return $url;
+    }
+
+    /**
+     * 获取播放地址
+     * @param int $bizId 您在腾讯云分配到的bizid
+     * @param String $streamId 您用来区别不通推流地址的唯一id
+     * @return String url
+     */
+    public function rtmpLivePlay($streamId,$time,$bizId = self::BIZID,$key = self::KEY)
+    {
+        $txTime = dechex($time);
+        $liveCode = $bizId."_".$streamId; //直播码
+        $txSecret = md5($key.$liveCode.$txTime);
+        $url = 'rtmp://'.$bizId.'.liveplay.myqcloud.com/live/'.$liveCode.'?bizid='.$bizId.'&txSecret='.$txSecret.'&txTime='.$txTime;
         return $url;
     }
 
