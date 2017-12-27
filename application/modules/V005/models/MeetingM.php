@@ -191,7 +191,7 @@ class MeetingModel
         $where['firm'] = $user['firm'];
         $where['mid'] = $mid;
         $where['status'] = 1;
-        $number = $mike->where($where)->count();
+        $mikes = $mike->where($where)->select();
         $where['udid'] = $user['id'];
         $mikeDb = $mike->field('status')->where($where)->find();
         unset($where['status']);
@@ -199,51 +199,41 @@ class MeetingModel
         if($mikeDb){
             $status = $mikeDb['status'];
         }
-        if($number >=4 && $status != 1){
+        if(count($mikes) >=4 && $status != 1){
             $msg['code'] = 400;
             $msg['message'] = '麦序已满';
         }else{
             $meeting = Db::name('meeting')->field('udid,channel')->where(['id'=>$mid])->find();
             $channel = $meeting['channel'].'_'.$user['id'];
-            $time = strtotime(date('Y-m-d H:i')) + 86400;
+            $time = strtotime(date('Y-m-d H:i'))+300;
             $live = new Lives();
+            $channels[0] = $meeting['channel'];
+            foreach ($mikes as$k=> $v){
+                if($v['udid'] != $user['id']){
+                    if($status != 1){
+                        $msg['allurl'][$k]['udid'] = $v['udid'];
+                        $msg['allurl'][$k]['url'] = $live->rtmpLivePlay($meeting['channel'].'_'.$v['udid'],$time);
+                    }else{
+                        $channels[$k+1] = $meeting['channel'].'_'.$v['udid'];
+                    }
+                }
+            }
             switch ($status){
                 case 1:
                     $where['status'] = 1;
                     $mike->where($where)->setField('status', 2);
                     $msg['message'] = '您已下麦';
                     $msg['status'] = '2';
-                    $udids = Db::name('mike')
-                        ->field('udid')
-                        ->where(['firm'=>$user['firm'],'mid'=>$mid,'status'=>1])
-                        ->select();
-                    $channels[0] = $meeting['channel'];
-                    foreach ($udids as$k=> $v){
-                        $channels[$k+1] = $meeting['channel'].'_'.$v['udid'];
-                    }
                     $msg['stream'] = $live->stream($channels);
-                    $mikes = Db::name('mike')
-                        ->field('udid')
-                        ->where(['firm'=>$user['firm'],'mid'=>$mid,'status'=>1])
-                        ->select();
-                    foreach ($mikes as$k=> $v){
-                        $msg['allurl'][$k] = $live->rtmpLivePlay($meeting['channel'].'_'.$v['udid'],$time);
-                    }
-                    $live->channelSetStatus(strtotime(date('Y-m-d H:i'))+300,$channel,0);//关闭推流
+                    $msg['url'] = $live->getPlayUrl($meeting['channel']);
+                    $live->channelSetStatus($time,$channel,0);//关闭推流
                     break;
                 case 2:
                     $msg['message'] = '上麦成功';
                     $msg['status'] = '1';
                     $msg['rtmp'] = $live->getPushUrl($channel,$time);
                     $msg['myurl'] = $live->rtmpLivePlay($channel,$time);
-                    $mikes = Db::name('mike')
-                        ->field('udid')
-                        ->where(['firm'=>$user['firm'],'mid'=>$mid,'status'=>1])
-                        ->select();
-                    foreach ($mikes as$k=> $v){
-                        $msg['allUrl'][$k] = $live->rtmpLivePlay($meeting['channel'].'_'.$v['udid'],$time);
-                    }
-                    $live->channelSetStatus(strtotime(date('Y-m-d H:i'))+300,$channel,1);//开启推流
+                    $live->channelSetStatus($time,$channel,1);//开启推流
                     $where['status'] = 2;
                     $mike->where($where)->setField('status', 1);
                     break;
@@ -252,14 +242,7 @@ class MeetingModel
                     $msg['status'] = '1';
                     $msg['rtmp'] = $live->getPushUrl($channel,$time);
                     $msg['myurl'] = $live->rtmpLivePlay($channel,$time);
-                    $mikes = Db::name('mike')
-                        ->field('udid')
-                        ->where(['firm'=>$user['firm'],'mid'=>$mid,'status'=>1])
-                        ->select();
-                    foreach ($mikes as$k=> $v){
-                        $msg['allurl'][$k] = $live->rtmpLivePlay($meeting['channel'].'_'.$v['udid'],$time);
-                    }
-                    $live->channelSetStatus(strtotime(date('Y-m-d H:i'))+300,$channel,1);//开启推流
+                    $live->channelSetStatus($time,$channel,1);//开启推流
                     $where['status'] = 1;
                     $mike->insert($where);
                     break;
