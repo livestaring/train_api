@@ -36,7 +36,7 @@ class MeetingModel
         $list['mid'] = $mid;
         $list['channel'] = $data['channel'];
         $live = new Lives();
-        $time = strtotime(date('Y-m-d H:i')) + 86400;
+        $time = strtotime(date('Y-m-d H:i')) + 300;
         $list['rtmp'] = $live->getPushUrl($channel,$time);
         $list['myurl'] = $live->rtmpLivePlay($channel,$time);
         $message = new Messages();
