@@ -247,7 +247,7 @@ class PriorModel
     {
         $where['id'] =$llid;
         $where['firm'] =$user['firm'];
-        $where['status'] =['in','1,9'];
+        $where['status'] =['in','1,3,9'];
         if(!$user['type']){
             $where['udid'] =$user['id'];
         }
