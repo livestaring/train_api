@@ -22,7 +22,7 @@ class CallbackModel
     {
         Log::write('liveList','call');
         $lives = new Lives();
-        $stime = strtotime(date('Y-m-d H:i'))+300;
+        $stime = strtotime(date('Y-m-d H:i'))+60;
         $liveList = Db::name('live_list')->where('status',2)->select();
         if(!empty($liveList)){
             foreach ($liveList as $v){
@@ -83,7 +83,7 @@ class CallbackModel
     {
         Log::write('liveFlow','call');
         $lives = new Lives();
-        $stime = strtotime(date('Y-m-d H:i'))+300;
+        $stime = strtotime(date('Y-m-d H:i'))+60;
         $lists = $lives->channelList($stime,null,1);
         if(!empty($lists) && is_array($lists)){
             foreach($lists as $k => $list){
@@ -146,7 +146,7 @@ class CallbackModel
     {
         Log::write('meetingFlow','call');
         $lives = new Lives();
-        $stime = strtotime(date('Y-m-d H:i'))+300;
+        $stime = strtotime(date('Y-m-d H:i'))+60;
         $lists = $lives->channelList($stime,null,1);
         if(!empty($lists) && is_array($lists)){
             foreach($lists as $k => $list){
@@ -286,7 +286,7 @@ class CallbackModel
         Log::write('closeRoom','call');
         $channel = substr($array['channel_id'],5);
         $liveSet = new Lives();
-        $liveSet->channelSetStatus(strtotime(date('Y-m-d H:i'))+300,$channel,0);//关闭推流
+        $liveSet->channelSetStatus(strtotime(date('Y-m-d H:i'))+60,$channel,0);//关闭推流
 //        $message = new Messages();
 //        $message->destroy_group([$channel]);//解散群组
         Log::write($array,'array');
