@@ -31,12 +31,12 @@ class PriorModel
             ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.viewing,ll.enrol,ll.status,100 as score,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
 //            ->join('score s','ll.id = s.llid','LEFT')//批量计算评分暂时不可用
-            ->where(['ll.firm'=>$user['firm'],'ll.udid'=>$user['id'],'ll.status'=>['in','1,9']])
+            ->where(['ll.firm'=>$user['firm'],'ll.udid'=>$user['id'],'ll.status'=>['in','1,3,9']])
             ->page($page,$number)
             ->order('ll.id desc')
             ->select();
         $data['page'] = $page;
-        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>['in','1,9']])->count();
+        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>['in','1,3,9']])->count();
         return $data;
     }
 
