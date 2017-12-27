@@ -24,7 +24,7 @@ class Sms
     public function MultiSender($phone,$msg)
     {
         $MultiSender = new MultiSender($this->appid,$this->appkey);
-        $send = $MultiSender->send(1,86,$phone,$msg);
+        $send = $MultiSender->send(0,86,$phone,$msg);
         return $send;
     }
 
@@ -32,7 +32,7 @@ class Sms
     public function SingleSender($phone,$msg)
     {
         $SingleSender = new SingleSender($this->appid,$this->appkey);
-        $send = $SingleSender->send(1,86,$phone,$msg);
+        $send = $SingleSender->send(0,86,$phone,$msg);
         return $send;
     }
 
