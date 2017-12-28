@@ -144,7 +144,7 @@ class MeetingModel
             if(!empty($udid)){
                 $users = Db::name('users_detail')
                     ->field('ud.id as udid ,ud.nickname,ud.avatar,ifnull(m.status, 2) as mike')->alias('ud')
-                    ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'])
+                    ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
                     ->where(['ud.id'=>['in',$udid]])
                     ->select();
             }
