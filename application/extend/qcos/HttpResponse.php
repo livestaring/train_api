@@ -1,6 +1,5 @@
 <?php
 
-namespace QCloud\Cos;
 
 class HttpResponse {
     public $curlErrorCode;    // int: curl last error code.

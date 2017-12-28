@@ -1,10 +1,9 @@
 <?php
 
-namespace QCloud\Cos;
-
 /**
  * Uploading file to cos slice by slice.
  */
+
 class SliceUploading {
     // default task number for concurrently uploading slices.
     const DEFAULT_CONCURRENT_TASK_NUMBER = 3;

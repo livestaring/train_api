@@ -1,6 +1,5 @@
 <?php
 
-namespace QCloud\Cos;
 
 // A simple wrapper for libcurl using multi interface to do transfers in parallel.
 class LibcurlWrapper {

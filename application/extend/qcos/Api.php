@@ -1,6 +1,12 @@
 <?php
 
-namespace QCloud\Cos;
+Yaf_Loader::import(EXTEND_PATH.'/qcos/Auth.php');
+Yaf_Loader::import(EXTEND_PATH.'/qcos/Helper.php');
+Yaf_Loader::import(EXTEND_PATH.'/qcos/HttpClient.php');
+Yaf_Loader::import(EXTEND_PATH.'/qcos/HttpRequest.php');
+Yaf_Loader::import(EXTEND_PATH.'/qcos/HttpResponse.php');
+Yaf_Loader::import(EXTEND_PATH.'/qcos/LibcurlWrapper.php');
+Yaf_Loader::import(EXTEND_PATH.'/qcos/SliceUploading.php');
 
 class Api {
     //版本

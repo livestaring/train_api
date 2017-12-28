@@ -1,7 +1,5 @@
 <?php
 
-namespace QCloud\Cos;
-
 class Helper {
     /**
     * Build custom post fields for safe multipart POST request for php before 5.5.

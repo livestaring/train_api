@@ -1,7 +1,5 @@
 <?php
 
-namespace QCloud\Cos;
-
 class HttpClient {
     private $httpInfo = '';
     private $curlHandler;

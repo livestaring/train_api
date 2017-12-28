@@ -3,11 +3,10 @@
  * Signature create related functions for authenticating with cos system.
  */
 
-namespace QCloud\Cos;
-
 /**
  * Auth class for creating reusable or nonreusable signature.
  */
+
 class Auth {
     // Secret id or secret key is not valid.
     const AUTH_SECRET_ID_KEY_ERROR = -1;

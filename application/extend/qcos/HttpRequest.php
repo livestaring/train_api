@@ -1,6 +1,5 @@
 <?php
 
-namespace QCloud\Cos;
 
 class HttpRequest {
     public $timeoutMs;        // int: the maximum number of milliseconds to perform this request.
