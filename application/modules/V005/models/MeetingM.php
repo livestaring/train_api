@@ -8,7 +8,6 @@
 
 Yaf_Loader::import(EXTEND_PATH.'/qmessage/Messages.php');
 Yaf_Loader::import(EXTEND_PATH.'/qlive/Lives.php');
-Yaf_Loader::import(EXTEND_PATH.'/qvideo/Videos.php');
 
 class MeetingModel
 {
@@ -90,34 +89,18 @@ class MeetingModel
     public function endAction($data,$user)
     {
         $meeting = Db::name('meeting')->field('channel')->where(['id'=>$data['mid'],'udid'=>$user['id']])->find();
+        $msg = '{"headPic":"","msg":"会议已结束-会议室正在关闭","nickName":"【系统消息】","userAction":12}';
+        $message = new Messages();
+        $message->send_group_msg(['admin',$meeting['channel'],$msg]);
         $where['id'] = $data['mid'];
         $where['udid'] = $user['id'];
         $where['status'] = 1;
         $where['channel'] = $meeting['channel'];
         $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
         Db::name('meeting')->where($where)->update(['play'=>$play['play'],'status'=>5]);
-        $msg = '{"headPic":"","msg":"会议已结束-会议室正在关闭","nickName":"【系统消息】","userAction":12}';
-        $message = new Messages();
-        $message->send_group_msg(['admin',$meeting['channel'],$msg]);
         $list['channel'] = $meeting['channel'];
         $list['message'] = '会议关闭成功';
-        //不需要回放。删除视频
-        $video = new Videos();
-        $i=0;
-        do{
-            sleep(1);
-            $plays = $video->describeVodPlayInfo($meeting['channel']);//依照视频名称前缀获取视频信息
-            $i++;
-            if($i > 9)
-            {
-                break;
-            }
-        }while(!is_array($plays));
-        if(is_array($plays)){
-            foreach ($plays as $v) {
-                $video->deleteVodFile($v['fileId']);//删除视频
-            }
-        }
+        sleep(1);
         $message->destroy_group([$meeting['channel']]);
         return $list;
     }
