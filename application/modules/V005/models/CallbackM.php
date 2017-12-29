@@ -319,11 +319,11 @@ class CallbackModel
             if($live){
                 Db::name('live_list')->where(['id'=>$live['id']])->update(['status'=>7,'task'=>$TaskId]);
             }else{
-                $where['status'] = 2;
-                Db::name('live_list')->where($where)->update(['status'=>3]);
                 foreach ($plays as $v) {
                     $video->deleteVodFile($v['fileId']);//删除视频
                 }
+                $where['status'] = 2;
+                Db::name('live_list')->where($where)->update(['status'=>3]);
             }
             $lastSql = Db::name('live_list')->getLastSql();
             Log::write($lastSql,'sql');
