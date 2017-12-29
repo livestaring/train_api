@@ -258,7 +258,12 @@ class MeetingController extends Controller
                 if($user){
                     $meeting = new MeetingModel();
                     $data = $meeting->streamAction($content['mid'],$user);
-                    $code = 200;
+                    if(empty($data['code'])){
+                        $code = 200;
+                    }else{
+                        $code = 400;
+                    }
+                    unset($data['code']);
                 }else{
                     $code = 300;
                     $data['message'] = '登录超时、请重新登录';

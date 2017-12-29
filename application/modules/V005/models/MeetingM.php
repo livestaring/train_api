@@ -130,6 +130,7 @@ class MeetingModel
                     ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
                     ->where(['ud.id'=>['in',$udid]])
                     ->select();
+
             }
         }
         $user['lists'] = $users;
@@ -174,10 +175,10 @@ class MeetingModel
         $where['firm'] = $user['firm'];
         $where['mid'] = $mid;
         $where['status'] = 1;
-        $mikes = $mike->where($where)->select();
+        $mikes = $mike->field('udid')->where($where)->select();
         $where['udid'] = $user['id'];
-        $mikeDb = $mike->field('status')->where($where)->find();
         unset($where['status']);
+        $mikeDb = $mike->field('status')->where($where)->find();
         $status = 0;
         if($mikeDb){
             $status = $mikeDb['status'];
@@ -190,28 +191,33 @@ class MeetingModel
             $channel = $meeting['channel'].'_'.$user['id'];
             $time = strtotime(date('Y-m-d H:i'))+60;
             $live = new Lives();
-            $channels[0] = $meeting['channel'];
-            foreach ($mikes as$k=> $v){
-                if($v['udid'] != $user['id']){
-                    if($status != 1){
-                        $msg['allurl'][$k]['udid'] = $v['udid'];
-                        if($meeting['udid'] != $v['udid']){
-                            $msg['allurl'][$k]['url'] = $live->rtmpLivePlay($meeting['channel'].'_'.$v['udid'],$time);
-                        }else{
-                            $msg['allurl'][$k]['url'] = $live->rtmpLivePlay($meeting['channel'],$time);
+            $channels[] = $meeting['channel'];
+            $i=0;
+            foreach ($mikes as $v){
+                if($v['udid'] != $user['id']) {
+                    if ($status == 1) {
+                        if ($meeting['udid'] != $v['udid']) {
+                            $channels[] = $meeting['channel'] . '_' . $v['udid'];
                         }
-                    }else{
-                        $channels[$k+1] = $meeting['channel'].'_'.$v['udid'];
+                    } else {
+                        $msg['allurl'][$i]['udid'] = $v['udid'];
+                        if ($meeting['udid'] != $v['udid']) {
+                            $msg['allurl'][$i]['url'] = $live->rtmpLivePlay($meeting['channel'] . '_' . $v['udid'], $time);
+                        } else {
+                            $msg['allurl'][$i]['url'] = $live->rtmpLivePlay($meeting['channel'], $time);
+                        }
+                        $i++;
                     }
                 }
             }
+
             switch ($status){
                 case 1:
+                    $msg['stream'] = $live->stream($channels);
                     $where['status'] = 1;
                     $mike->where($where)->setField('status', 2);
                     $msg['message'] = '您已下麦';
                     $msg['status'] = '2';
-                    $msg['stream'] = $live->stream($channels);
                     $msg['url'] = $live->getPlayUrl($meeting['channel']);
                     $live->channelSetStatus($time,$channel,0);//关闭推流
                     break;
@@ -248,7 +254,13 @@ class MeetingModel
             $channels[$k+1] = $meeting['channel'].'_'.$v['udid'];
         }
         $live = new Lives();
-        $msg['message'] = $live->stream($channels);
+        $msg = $live->stream($channels);
+        if(empty($msg)){
+            $msg['message'] ='混流成功';
+        }else{
+            $msg['code'] =400;
+            $msg['message'] =$msg;
+        }
         return $msg;
     }
 }
