@@ -249,9 +249,9 @@ class MeetingModel
     {
         $meeting = Db::name('meeting')->field('udid,channel')->where(['id'=>$mid])->find();
         $udids = Db::name('mike')->field('udid')->where(['firm'=>$user['firm'],'mid'=>$mid,'status'=>1,'udid'=>['not in',$meeting['udid']]])->select();
-        $channels[0] = $meeting['channel'];
-        foreach ($udids as$k=> $v){
-            $channels[$k+1] = $meeting['channel'].'_'.$v['udid'];
+        $channels[] = $meeting['channel'];
+        foreach ($udids as $v){
+            $channels[] = $meeting['channel'].'_'.$v['udid'];
         }
         $live = new Lives();
         $msg = $live->stream($channels);
