@@ -617,8 +617,6 @@ class Lives
                 $body = [];
         }
         $json = json_encode($body);
-        Log::write(self::API_BASE_LIVE_URL_PREFIX . $url,'url');
-        Log::write($json,'json_body');
         $result = $this->httpPost(self::API_BASE_LIVE_URL_PREFIX . $url,$json);
         if ($result) {
             $json = json_decode($result, true);
