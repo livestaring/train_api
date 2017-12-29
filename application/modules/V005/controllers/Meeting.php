@@ -262,8 +262,8 @@ class MeetingController extends Controller
                         $code = 200;
                     }else{
                         $code = 400;
+                        unset($data['code']);
                     }
-                    unset($data['code']);
                 }else{
                     $code = 300;
                     $data['message'] = '登录超时、请重新登录';
