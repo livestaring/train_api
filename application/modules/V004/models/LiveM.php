@@ -192,7 +192,7 @@ class LiveModel
                 }else{
                     $member[$k]['udid']=$v['Member_Account'];
                     $member[$k]['nickname']='学员';
-                    $member[$k]['avatar']='http://img.livestaring.com/log.png';
+                    $member[$k]['avatar']='http://train.img.livestaring.com/log.png';
                 }
             }
             if(!empty($udid)){
@@ -223,7 +223,7 @@ class LiveModel
         $data['play'] = $play['play'];
         $data['annex']=json_decode($data['annex'],true);
         if(empty($data['annex'])){
-            $data['annex'] = ['http://img.livestaring.com/annex.jpg'];
+            $data['annex'] = ['http://train.img.livestaring.com/annex.jpg'];
         }
         return $data;
     }
@@ -237,7 +237,7 @@ class LiveModel
             ->find();
         $data['annex']=json_decode($data['annex'],true);
         if(empty($data['annex'])){
-            $data['annex'] = ['http://img.livestaring.com/annex.jpg'];
+            $data['annex'] = ['http://train.img.livestaring.com/annex.jpg'];
         }
         $rate = Db::name('score')
             ->field('ifnull(FORMAT(sum(score)/count(udid),0), 100) as score')
