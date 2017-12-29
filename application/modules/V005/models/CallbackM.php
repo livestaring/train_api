@@ -65,10 +65,8 @@ class CallbackModel
                     Db::name('meeting')->where($where)->update(['status'=>3]);
                 }
                 $message = new Messages();
-                $msg = '{"headPic":"","msg":"主播已断开","nickName":"【系统消息】","userAction":12}';
+                $msg = '{"headPic":"","msg":"已断开","nickName":"【系统消息】","userAction":12}';
                 $message->send_group_msg(['admin',$v['channel'],$msg]);
-                sleep(1);
-                $message->destroy_group([$v['channel']]);
                 Log::write($getStatus,'meetingStatus');
                 sleep(1);
             }
