@@ -195,7 +195,11 @@ class MeetingModel
                 if($v['udid'] != $user['id']){
                     if($status != 1){
                         $msg['allurl'][$k]['udid'] = $v['udid'];
-                        $msg['allurl'][$k]['url'] = $live->rtmpLivePlay($meeting['channel'].'_'.$v['udid'],$time);
+                        if($meeting['udid'] != $v['udid']){
+                            $msg['allurl'][$k]['url'] = $live->rtmpLivePlay($meeting['channel'].'_'.$v['udid'],$time);
+                        }else{
+                            $msg['allurl'][$k]['url'] = $live->rtmpLivePlay($meeting['channel'],$time);
+                        }
                     }else{
                         $channels[$k+1] = $meeting['channel'].'_'.$v['udid'];
                     }
