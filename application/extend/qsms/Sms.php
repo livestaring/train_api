@@ -6,12 +6,12 @@
  * Time: 14:36
  */
 
+Yaf_Loader::import(EXTEND_PATH.'/qsms/SenderUtil.php');
 Yaf_Loader::import(EXTEND_PATH.'/qsms/MultiSender.php');
 Yaf_Loader::import(EXTEND_PATH.'/qsms/SingleSender.php');
 Yaf_Loader::import(EXTEND_PATH.'/qsms/StatusPuller.php');
 Yaf_Loader::import(EXTEND_PATH.'/qsms/VoicePromptSender.php');
 Yaf_Loader::import(EXTEND_PATH.'/qsms/VoiceVerifyCodeSender.php');
-Yaf_Loader::import(EXTEND_PATH.'/qsms/SenderUtil.php');
 
 //https://github.com/qcloudsms/qcloudsms_php
 
@@ -21,37 +21,37 @@ class Sms
     private $appkey = '26ef46998bdda4d2c0dd020d9ca3a733';
 
     //群发短信类
-    public function MultiSender($phone,$msg)
+    public function multiSender($phone,$msg)
     {
-        $MultiSender = new MultiSender($this->appid,$this->appkey);
-        $send = $MultiSender->send(0,86,$phone,$msg);
+        $multiSender = new MultiSender($this->appid,$this->appkey);
+        $send = $multiSender->send(0,86,$phone,$msg);
         return $send;
     }
 
     //单发短信类
-    public function SingleSender($phone,$msg)
+    public function singleSender($phone,$msg)
     {
-        $SingleSender = new SingleSender($this->appid,$this->appkey);
-        $send = $SingleSender->send(0,86,$phone,$msg);
+        $singleSender = new SingleSender($this->appid,$this->appkey);
+        $send = $singleSender->send(0,86,$phone,$msg);
         return $send;
     }
 
     //拉取短信状态类
-    public function StatusPuller()
+    public function statusPuller()
     {
-        $StatusPuller = new StatusPuller($this->appid,$this->appkey);
+        $statusPuller = new StatusPuller($this->appid,$this->appkey);
     }
 
     //发送语音通知类
-    public function VoicePromptSender()
+    public function voicePromptSender()
     {
-        $VoicePromptSender = new VoicePromptSender($this->appid,$this->appkey);
+        $voicePromptSender = new VoicePromptSender($this->appid,$this->appkey);
     }
 
     //发送语音验证码类
-    public function VoiceVerifyCodeSender()
+    public function voiceVerifyCodeSender()
     {
-        $VoiceVerifyCodeSender = new VoiceVerifyCodeSender($this->appid,$this->appkey);
+        $voiceVerifyCodeSender = new VoiceVerifyCodeSender($this->appid,$this->appkey);
     }
 
 }
