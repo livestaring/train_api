@@ -53,9 +53,6 @@ class CallbackModel
                 $getStatus = $lives->channelGetStatus($stime,$v['channel']);
                 if(!empty($getStatus['status'])){
                     if($getStatus['status'] != 1){
-                        $message = new Messages();
-                        $msg = '{"headPic":"","msg":"主播已断开","nickName":"【系统消息】","userAction":12}';
-                        $message->send_group_msg(['admin',$v['channel'],$msg]);
                         $where['id'] = $v['id'];
                         $where['channel'] = $v['channel'];
                         $where['status'] = 1;
@@ -67,6 +64,11 @@ class CallbackModel
                     $where['status'] = 1;
                     Db::name('meeting')->where($where)->update(['status'=>3]);
                 }
+                $message = new Messages();
+                $msg = '{"headPic":"","msg":"主播已断开","nickName":"【系统消息】","userAction":12}';
+                $message->send_group_msg(['admin',$v['channel'],$msg]);
+                sleep(1);
+                $message->destroy_group([$v['channel']]);
                 Log::write($getStatus,'meetingStatus');
                 sleep(1);
             }
