@@ -97,10 +97,10 @@ class MeetingModel
         $where['status'] = 1;
         $where['channel'] = $meeting['channel'];
         $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
+        Db::name('mike')->where(['mid'=>$data['mid'],'status'=>1])->update(['status'=>2]);
         Db::name('meeting')->where($where)->update(['play'=>$play['play'],'status'=>5]);
         $list['channel'] = $meeting['channel'];
         $list['message'] = '会议关闭成功';
-        Db::name('mike')->where(['mid'=>$data['mid'],'status'=>1])->update(['status'=>2]);
         sleep(1);
         $message->destroy_group([$meeting['channel']]);
         return $list;
