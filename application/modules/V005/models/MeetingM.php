@@ -35,7 +35,7 @@ class MeetingModel
         $list['mid'] = $mid;
         $list['channel'] = $data['channel'];
         $live = new Lives();
-        $time = strtotime(date('Y-m-d H:i')) +60;
+        $time = strtotime(date('Y-m-d H:i')) +300;
         $list['rtmp'] = $live->getPushUrl($channel,$time);
         $list['myurl'] = $live->rtmpLivePlay($channel,$time);
         $message = new Messages();
@@ -189,7 +189,7 @@ class MeetingModel
         }else{
             $meeting = Db::name('meeting')->field('udid,channel')->where(['id'=>$mid])->find();
             $channel = $meeting['channel'].'_'.$user['id'];
-            $time = strtotime(date('Y-m-d H:i'))+60;
+            $time = strtotime(date('Y-m-d H:i'))+300;
             $live = new Lives();
             $channels[] = $meeting['channel'];
             $i=0;
