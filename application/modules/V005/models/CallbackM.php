@@ -50,6 +50,7 @@ class CallbackModel
         $lastSql = Db::name('live_list')->getLastSql();
         Log::write($lastSql,'live_listSql');
         Log::write($liveList,'liveListArray');
+
         $meeting = Db::name('meeting')->field('id,udid,channel')->where('status',1)->select();
         if($meeting){
             foreach ($meeting as $v1){
@@ -60,36 +61,40 @@ class CallbackModel
                     ->join('users_detail ud','m.udid = ud.id','LEFT')
                     ->where($where)
                     ->select();
-                foreach ($mikes as $v2){
-                    if ($v1['udid'] != $v2['udid']) {
-                        $channel = $v1['channel'] . '_' . $v2['udid'];
-                        $getStatus = $lives->channelGetStatus($stime, $channel);
-                        if($getStatus['status'] != 1){
-                            $msg = '{"headPic":"","msg":"小主播【'.$v2['nickname'].'】已断开","nickName":"【系统消息】","userAction":12}';
-                            $message->send_group_msg(['admin',$v1['channel'],$msg]);
-                            $where['m.udid'] = $v2['udid'];
-                            Db::name('mike')->alias('m')->where($where)->update(['status'=>2]);
-                            $udids = Db::name('mike')->field('udid')->where(['mid'=>$v1['id'],'status'=>1,'udid'=>['not in',$v1['udid']]])->select();
-                            $channels[] = $v1['channel'];
-                            foreach ($udids as $v3){
-                                $channels[] = $v1['channel'].'_'.$v3['udid'];
+                if($mikes){
+                    foreach ($mikes as $v2){
+                        if ($v1['udid'] != $v2['udid']) {
+                            $channel = $v1['channel'] . '_' . $v2['udid'];
+                            $getStatus = $lives->channelGetStatus($stime, $channel);
+                            if($getStatus['status'] != 1){
+                                $msg = '{"headPic":"","msg":"小主播【'.$v2['nickname'].'】已断开","nickName":"【系统消息】","userAction":12}';
+                                $message->send_group_msg(['admin',$v1['channel'],$msg]);
+                                $where['m.udid'] = $v2['udid'];
+                                Db::name('mike')->alias('m')->where($where)->update(['status'=>2]);
+                                $udids = Db::name('mike')->field('udid')->where(['mid'=>$v1['id'],'status'=>1,'udid'=>['not in',$v1['udid']]])->select();
+                                $channels[] = $v1['channel'];
+                                foreach ($udids as $v3){
+                                    $channels[] = $v1['channel'].'_'.$v3['udid'];
+                                }
+                                $lives->stream($channels);
+                                $lives->channelSetStatus($stime,$channel,0);
                             }
-                            $lives->stream($channels);
-                            $lives->channelSetStatus($stime,$channel,0);
+                        }else{
+                            $getStatus = $lives->channelGetStatus($stime, $v1['channel']);
+                            if($getStatus['status'] != 1){
+                                $msg = '{"headPic":"","msg":"房主【'.$v2['nickname'].'】已断开，会议结束","nickName":"【系统消息】","userAction":12}';
+                                $message->send_group_msg(['admin',$v1['channel'],$msg]);
+                                Db::name('mike')->alias('m')->where($where)->update(['status'=>2]);
+                                $lives->channelSetStatus($stime,$v1['channel'],0);
+                                Db::name('meeting')->where('id',$v1['id'])->update(['status'=>3]);
+                                $message->destroy_group([$v1['channel']]);
+                                break;
+                            }
                         }
-                    }else{
-                        $getStatus = $lives->channelGetStatus($stime, $v1['channel']);
-                        if($getStatus['status'] != 1){
-                            $msg = '{"headPic":"","msg":"房主【'.$v2['nickname'].'】已断开，会议结束","nickName":"【系统消息】","userAction":12}';
-                            $message->send_group_msg(['admin',$v1['channel'],$msg]);
-                            Db::name('mike')->alias('m')->where($where)->update(['status'=>2]);
-                            $lives->channelSetStatus($stime,$v1['channel'],0);
-                            Db::name('meeting')->where('id',$v1['id'])->update(['status',3]);
-                            $message->destroy_group([$v1['channel']]);
-                            break;
-                        }
+                        sleep(1);
                     }
-                    sleep(1);
+                }else{
+                    Db::name('meeting')->where('id',$v1['id'])->update(['status'=>3]);
                 }
             }
         }
