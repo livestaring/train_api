@@ -450,16 +450,16 @@ class Lives
                                         'image_layer' => 1,
                                         'input_type'=>3,
                                         'color'=>$color,
-                                        'image_width'=>1080,
-                                        'image_height'=>1440
+                                        'image_width'=>750,
+                                        'image_height'=>750
                                     ]
                                 ],
                                 [
                                     'input_stream_id'=>$udid1,
                                     'layout_params'=>[
                                         'image_layer' => 2,
-                                        'image_width'=>540,
-                                        'image_height'=>720,
+                                        'image_width'=>375,
+                                        'image_height'=>750,
                                         'location_x'=>0,
                                         'location_y'=>0
                                     ]
@@ -468,9 +468,9 @@ class Lives
                                     'input_stream_id'=>$udid2,
                                     'layout_params'=>[
                                         'image_layer' => 3,
-                                        'image_width'=>540,
-                                        'image_height'=>720,
-                                        'location_x'=>540,
+                                        'image_width'=>375,
+                                        'image_height'=>750,
+                                        'location_x'=>375,
                                         'location_y'=>0
                                     ]
 
@@ -501,16 +501,16 @@ class Lives
                                         'image_layer' => 1,
                                         'input_type'=>3,
                                         'color'=>$color,
-                                        'image_width'=>1080,
-                                        'image_height'=>1440
+                                        'image_width'=>750,
+                                        'image_height'=>750
                                     ]
                                 ],
                                 [
                                     'input_stream_id'=>$udid1,
                                     'layout_params'=>[
                                         'image_layer' => 2,
-                                        'image_width'=>540,
-                                        'image_height'=>720,
+                                        'image_width'=>375,
+                                        'image_height'=>375,
                                         'location_x'=>0,
                                         'location_y'=>0
                                     ]
@@ -519,20 +519,21 @@ class Lives
                                     'input_stream_id'=>$udid2,
                                     'layout_params'=>[
                                         'image_layer' => 3,
-                                        'image_width'=>540,
-                                        'image_height'=>720,
-                                        'location_x'=>540,
+                                        'image_width'=>375,
+                                        'image_height'=>375,
+                                        'location_x'=>375,
                                         'location_y'=>0
                                     ]
+
                                 ],
                                 [
                                     'input_stream_id'=>$udid3,
                                     'layout_params'=>[
                                         'image_layer' => 4,
-                                        'image_width'=>540,
-                                        'image_height'=>720,
+                                        'image_width'=>375,
+                                        'image_height'=>375,
                                         'location_x'=>0,
-                                        'location_y'=>720
+                                        'location_y'=>375
                                     ]
                                 ]
                             ]
@@ -564,16 +565,16 @@ class Lives
                                         'image_layer' => 1,
                                         'input_type'=>3,
                                         'color'=>$color,
-                                        'image_width'=>1080,
-                                        'image_height'=>1440
+                                        'image_width'=>750,
+                                        'image_height'=>750
                                     ]
                                 ],
                                 [
                                     'input_stream_id'=>$udid1,
                                     'layout_params'=>[
                                         'image_layer' => 2,
-                                        'image_width'=>540,
-                                        'image_height'=>720,
+                                        'image_width'=>375,
+                                        'image_height'=>375,
                                         'location_x'=>0,
                                         'location_y'=>0
                                     ]
@@ -582,30 +583,31 @@ class Lives
                                     'input_stream_id'=>$udid2,
                                     'layout_params'=>[
                                         'image_layer' => 3,
-                                        'image_width'=>540,
-                                        'image_height'=>720,
-                                        'location_x'=>540,
+                                        'image_width'=>375,
+                                        'image_height'=>375,
+                                        'location_x'=>375,
                                         'location_y'=>0
                                     ]
+
                                 ],
                                 [
                                     'input_stream_id'=>$udid3,
                                     'layout_params'=>[
                                         'image_layer' => 4,
-                                        'image_width'=>540,
-                                        'image_height'=>720,
+                                        'image_width'=>375,
+                                        'image_height'=>375,
                                         'location_x'=>0,
-                                        'location_y'=>720
+                                        'location_y'=>375
                                     ]
                                 ],
                                 [
                                     'input_stream_id'=>$udid4,
                                     'layout_params'=>[
                                         'image_layer' => 5,
-                                        'image_width'=>540,
-                                        'image_height'=>720,
-                                        'location_x'=>540,
-                                        'location_y'=>720
+                                        'image_width'=>375,
+                                        'image_height'=>375,
+                                        'location_x'=>375,
+                                        'location_y'=>375
                                     ]
                                 ]
                             ]
