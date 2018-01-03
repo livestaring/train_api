@@ -239,8 +239,8 @@ class CallbackModel
         if($jsPush){
             $this->pushAction($jsPush['users'],$jsPush['llid']);
             $redis->del('Push-'.$time);
+            Log::write($jsPush,'array');
         }
-        Log::write($jsPush,'array');
     }
 
     public function pushAction($users,$llid)
