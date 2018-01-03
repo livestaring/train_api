@@ -254,12 +254,12 @@ class MeetingModel
             $channels[] = $meeting['channel'].'_'.$v['udid'];
         }
         $live = new Lives();
-        $msg = $live->stream($channels);
-        if(empty($msg)){
+        $stream = $live->stream($channels);
+        if(empty($stream)){
             $msg['message'] ='混流成功';
         }else{
             $msg['code'] =400;
-            $msg['message'] =$msg;
+            $msg['message'] =$stream;
         }
         return $msg;
     }
