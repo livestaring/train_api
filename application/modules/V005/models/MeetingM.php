@@ -100,6 +100,7 @@ class MeetingModel
         Db::name('meeting')->where($where)->update(['play'=>$play['play'],'status'=>5]);
         $list['channel'] = $meeting['channel'];
         $list['message'] = '会议关闭成功';
+        Db::name('mike')->where(['mid'=>$data['mid'],'status'=>1])->update(['status'=>2]);
         sleep(1);
         $message->destroy_group([$meeting['channel']]);
         return $list;
