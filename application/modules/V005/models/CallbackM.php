@@ -47,6 +47,9 @@ class CallbackModel
                 sleep(1);
             }
         }
+        $lastSql = Db::name('live_list')->getLastSql();
+        Log::write($lastSql,'live_listSql');
+        Log::write($liveList,'liveListArray');
         $meeting = Db::name('meeting')->field('id,udid,channel')->where('status',1)->select();
         if($meeting){
             foreach ($meeting as $v1){
@@ -90,9 +93,9 @@ class CallbackModel
                 }
             }
         }
-        $lastSql = Db::name('live_list')->getLastSql();
-        Log::write($lastSql,'sql');
-        Log::write($liveList,'array');
+        $mikeSql = Db::name('mike')->getLastSql();
+        Log::write($mikeSql,'mikeSql');
+        Log::write($meeting,'meetingArray');
     }
 
     /**
