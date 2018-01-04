@@ -36,7 +36,7 @@ class Lives
     const LIVE_CHANNEL_GETCHANNELLIST = 'Live_Channel_GetChannelList'; //查询频道列表
     const LIVE_CHANNEL_GETLIVECHANNELLIST = 'Live_Channel_GetLiveChannelList'; //查询直播中频道列表
 
-    const MIX_STREAMV2_START_MIX_STREAM_ADVANCED = 'mix_streamv2.start_mix_stream_advanced'; //云端混流操作接口
+    const MIX_STREAMV2 = 'Mix_StreamV2'; //云端混流操作接口
     const CHANNEL_MANAGER = 'channel_manager'; //暂停并延迟恢复——可针对某路流禁止推流
     const LIVE_TAPE_START = 'Live_Tape_Start'; //创建录制任务——可实现定时录制任务或者实时视频录制
     const LIVE_TAPE_STOP = 'Live_Tape_Stop'; //结束录制任务
@@ -385,7 +385,7 @@ class Lives
         $time = strtotime(date('Y-m-d H:i'))+300;
         $url = http_build_query(array(
             'appid' => self::APPID,
-            'interface' => self::MIX_STREAMV2_START_MIX_STREAM_ADVANCED,
+            'interface' => self::MIX_STREAMV2,
             't' => $time,
             'sign' => md5(self::APIKEY.$time),
         ));
@@ -411,16 +411,16 @@ class Lives
                                         'image_layer' => 1,
                                         'input_type'=>3,
                                         'color'=>$color,
-                                        'image_width'=>1080,
-                                        'image_height'=>1440
+                                        'image_width'=>750,
+                                        'image_height'=>750
                                     ]
                                 ],
                                 [
                                     'input_stream_id'=>$udid1,
                                     'layout_params'=>[
                                         'image_layer' => 2,
-                                        'image_width'=>1080,
-                                        'image_height'=>1440
+                                        'image_width'=>750,
+                                        'image_height'=>750
                                     ]
                                 ]
                             ]
@@ -458,20 +458,12 @@ class Lives
                                     'input_stream_id'=>$udid1,
                                     'layout_params'=>[
                                         'image_layer' => 2,
-                                        'image_width'=>375,
-                                        'image_height'=>750,
-                                        'location_x'=>0,
-                                        'location_y'=>0
                                     ]
                                 ],
                                 [
                                     'input_stream_id'=>$udid2,
                                     'layout_params'=>[
                                         'image_layer' => 3,
-                                        'image_width'=>375,
-                                        'image_height'=>750,
-                                        'location_x'=>375,
-                                        'location_y'=>0
                                     ]
 
                                 ]
@@ -575,8 +567,6 @@ class Lives
                                         'image_layer' => 2,
                                         'image_width'=>375,
                                         'image_height'=>375,
-                                        'location_x'=>0,
-                                        'location_y'=>0
                                     ]
                                 ],
                                 [
@@ -585,8 +575,6 @@ class Lives
                                         'image_layer' => 3,
                                         'image_width'=>375,
                                         'image_height'=>375,
-                                        'location_x'=>375,
-                                        'location_y'=>0
                                     ]
 
                                 ],
@@ -596,8 +584,6 @@ class Lives
                                         'image_layer' => 4,
                                         'image_width'=>375,
                                         'image_height'=>375,
-                                        'location_x'=>0,
-                                        'location_y'=>375
                                     ]
                                 ],
                                 [
@@ -606,8 +592,6 @@ class Lives
                                         'image_layer' => 5,
                                         'image_width'=>375,
                                         'image_height'=>375,
-                                        'location_x'=>375,
-                                        'location_y'=>375
                                     ]
                                 ]
                             ]
