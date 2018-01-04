@@ -31,6 +31,11 @@ class MeetingModel
             $data['phone'] = '';
         }
         $mid = Db::name('meeting')->insertGetId($data);
+        $mike['udid'] = $user['id'];
+        $mike['firm'] = $user['firm'];
+        $mike['mid'] = $mid;
+        $mike['status'] = 1;
+        Db::name('mike')->insert($mike);
         $list['udid'] = $user['id'];
         $list['mid'] = $mid;
         $list['channel'] = $data['channel'];
@@ -45,11 +50,6 @@ class MeetingModel
         $list['name'] =$user['nickname'].'的视频会议';
         $list['status'] = '1';
 
-        $mike['udid'] = $user['id'];
-        $mike['firm'] = $user['firm'];
-        $mike['mid'] = $mid;
-        $mike['status'] = 1;
-        Db::name('mike')->insert($mike);
         return $list;
     }
 
@@ -259,6 +259,11 @@ class MeetingModel
         if(empty($stream)){
             $msg['message'] ='混流成功';
         }else{
+            $where['firm'] = $user['firm'];
+            $where['mid'] = $mid;
+            $where['status'] = 1;
+            $where['udid'] = $user['id'];
+            Db::name('mike')->where($where)->setField('status', 2);
             $msg['code'] =400;
             $msg['message'] =$stream;
         }
