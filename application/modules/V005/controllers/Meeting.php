@@ -26,7 +26,7 @@ class MeetingController extends Controller
                 'token.require' => 'token不能为空',
                 'password.number' => '密码只能是数字',
                 'password.length' => '密码长度只能为6位',
-                'password.between' => '密码不在范围内',
+                'password.between' => '密码范围只能在100000~999999之间',
             ]);
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);
