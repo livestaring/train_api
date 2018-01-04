@@ -25,6 +25,7 @@ class CallbackModel
         $message = new Messages();
         $stime = strtotime(date('Y-m-d H:i'))+300;
         $liveList = Db::name('live_list')->field('id,channel')->where('status',2)->select();
+        $where = [];
         if($liveList){
             foreach ($liveList as $v){
                 $getStatus = $lives->channelGetStatus($stime,$v['channel']);
@@ -52,6 +53,7 @@ class CallbackModel
         Log::write($liveList,'liveListArray');
 
         $meeting = Db::name('meeting')->field('id,udid,channel')->where('status',1)->select();
+        $where = [];
         if($meeting){
             foreach ($meeting as $v1){
                 $where['m.mid'] = $v1['id'];
