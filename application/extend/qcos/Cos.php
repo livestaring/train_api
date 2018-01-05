@@ -19,7 +19,6 @@ class Cos
     ];
     private $bucket = 'livetrain';
 
-
     //上传文件
     public function upload($file)
     {
