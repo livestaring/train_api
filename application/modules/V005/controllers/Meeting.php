@@ -80,7 +80,7 @@ class MeetingController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $meeting = new MeetingModel();
-                    $data = $meeting->enterAction($content,$user['firm']);
+                    $data = $meeting->enterAction($content,$user);
                     if(!empty($data['channel'])){
                         $redis = Yaf_Registry::get('redis');
                         $meeting = json_decode($redis->get('Meeting-'.$data['channel']),true);
