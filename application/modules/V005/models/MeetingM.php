@@ -53,11 +53,11 @@ class MeetingModel
         return $list;
     }
 
-    public function enterAction($data,$firm)
+    public function enterAction($data,$user)
     {
         $where['id']=$data['mid'];
         $where['status']=1;
-        $where['firm']=$firm;
+        $where['firm']=$user['firm'];
         $channel = Db::name('meeting')
             ->field('channel,click')
             ->where($where)
@@ -71,13 +71,14 @@ class MeetingModel
                 $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
                 $list['play'] = $play['play'];
                 $list['click'] = $channel['click']+1;
-                Db::name('meeting')->where(['id'=>$data['llid']])->inc('click')->setInc('viewing');
+                Db::name('meeting')->where(['id'=>$data['mid']])->inc('click')->setInc('viewing');
                 $live = new Lives();
                 $list['url'] = $live->getPlayUrl($channel['channel']);
                 $list['message'] = '进入会议';
+                $list['mid'] = $data['mid'];
                 break;
             case 2:
-                Db::name('meeting')->where(['id'=>$data['llid']])->setDec('click');
+                Db::name('meeting')->where(['id'=>$data['mid']])->setDec('click');
                 $list['message'] = '离开会议';
                 break;
             default:
@@ -89,9 +90,6 @@ class MeetingModel
     public function endAction($data,$user)
     {
         $meeting = Db::name('meeting')->field('channel')->where(['id'=>$data['mid'],'udid'=>$user['id']])->find();
-        $msg = '{"headPic":"","msg":"会议已结束-会议室正在关闭","nickName":"【系统消息】","userAction":12}';
-        $message = new Messages();
-        $message->send_group_msg(['admin',$meeting['channel'],$msg]);
         $where['id'] = $data['mid'];
         $where['udid'] = $user['id'];
         $where['status'] = 1;
@@ -102,6 +100,7 @@ class MeetingModel
         $list['channel'] = $meeting['channel'];
         $list['message'] = '会议关闭成功';
         sleep(1);
+        $message = new Messages();
         $message->destroy_group([$meeting['channel']]);
         return $list;
     }
