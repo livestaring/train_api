@@ -69,7 +69,7 @@ class CallbackModel
                             $channel = $v1['channel'] . '_' . $v2['udid'];
                             $getStatus = $lives->channelGetStatus($stime, $channel);
                             if($getStatus['status'] != 1){
-                                $msg = '{"headPic":"","msg":"小主播【'.$v2['nickname'].'】已断开","nickName":"【系统消息】","userAction":12}';
+                                $msg = '{"headPic":"","msg":"小主播【'.$v2['nickname'].'】已断开,'.$v2['udid'].'","nickName":"【系统消息】","userAction":12}';
                                 $message->send_group_msg(['admin',$v1['channel'],$msg]);
                                 $where['m.udid'] = $v2['udid'];
                                 Db::name('mike')->alias('m')->where($where)->update(['status'=>2]);
@@ -82,15 +82,18 @@ class CallbackModel
                                 $lives->channelSetStatus($stime,$channel,0);
                             }
                         }else{
-                            $getStatus = $lives->channelGetStatus($stime, $v1['channel']);
+                            $channel = $v1['channel'];
+                            $getStatus = $lives->channelGetStatus($stime, $channel);
                             if($getStatus['status'] != 1){
-                                $msg = '{"headPic":"","msg":"房主【'.$v2['nickname'].'】已断开，会议结束","nickName":"【系统消息】","userAction":12}';
-                                $message->send_group_msg(['admin',$v1['channel'],$msg]);
+                                $msg = '{"headPic":"","msg":"房主【'.$v2['nickname'].'】已离开，会议结束","nickName":"【系统消息】","userAction":9}';
+                                $message->send_group_msg(['admin',$channel,$msg]);
                                 Db::name('mike')->alias('m')->where($where)->update(['status'=>2]);
-                                $lives->channelSetStatus($stime,$v1['channel'],0);
-                                Db::name('meeting')->where('id',$v1['id'])->update(['status'=>3]);
-                                $message->destroy_group([$v1['channel']]);
-                                break;
+                                $lives->channelSetStatus($stime,$channel,0);
+                                $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where('id',$v1['id'])->find();
+                                Db::name('meeting')->where('id',$v1['id'])->update(['status'=>3,'play'=>$play['play']]);
+                                $message->destroy_group([$channel]);
+                                $redis = Yaf_Registry::get('redis');
+                                $redis->del('Meeting-' . $channel);
                             }
                         }
                         sleep(1);
