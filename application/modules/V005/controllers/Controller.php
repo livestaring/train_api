@@ -24,7 +24,7 @@ class Controller extends Yaf_Controller_Abstract
     {
         $key = $this->passport_decrypt($token);
         $redis = Yaf_Registry::get('redis');
-        $jsToken = json_decode($redis->get('User-'.$key),true);
+        $jsToken = json_decode($redis->hget('User',$key),true);
         if($jsToken['token'] == $token) {
             return $jsToken['data'];
         }else{
@@ -62,7 +62,8 @@ class Controller extends Yaf_Controller_Abstract
             $token = $this->passport_encrypt($name);
             $redis = Yaf_Registry::get('redis');
             $content['token'] = $token;
-            $redis->set('User-'.$name, json_encode($content),15*24*60*60);
+            $content['create'] = date('Y-m-d H:i:s');
+            $redis->hset('User',$name, json_encode($content));
         }else{
             $token = NULL;
         }
@@ -146,8 +147,8 @@ class Controller extends Yaf_Controller_Abstract
     {
         $code = rand(1000,9999);
         $redis = Yaf_Registry::get('redis');
-        $redis->set('Code-'.$phone, $code,15*60);
-        $message['content'] = '您本次操作的验证码是:'.$code.'有效期15分钟.您不告诉别人验证码,也不会被打死哦.目前还没有客服热线';
+        $redis->hset('Code',$phone, $code);
+        $message['content'] = '您本次操作的验证码是:'.$code.'您可千万不要不告诉任何人哦.目前还没有客服热线呐';
         $message['phone'] = $phone;
         $send = $this->bindipSend($message);
         if(!$send['code']){

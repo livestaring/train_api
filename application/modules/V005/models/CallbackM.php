@@ -136,7 +136,7 @@ class CallbackModel
                         Db::name('flow')->where($where)->setInc('consume', round($channelStat['total_bandwidth'] * 60));
                         $flow = Db::name('flow')->field('mbyte,consume')->where($where)->find();
                         $client = new Client('b5186d3dd094e8a1dd6ed8be', 'a3d0ac6a4531c95b89dddbb3');
-                        $jsUser = json_decode($redis->get('User-' . $fid['phone']), true);
+                        $jsUser = json_decode($redis->hget('User',$fid['phone']), true);
                         $jsFlow = json_decode($redis->get('Flow-' . $channel), true);
                         if (round($flow['mbyte'] * 0.8) <= $flow['consume'] && empty($jsFlow)) {
                             $client->push()
@@ -199,7 +199,7 @@ class CallbackModel
                         Db::name('flow')->where($where)->setInc('consume',round($channelStat['total_bandwidth']*60));
                         $flow = Db::name('flow')->field('mbyte,consume')->where($where)->find();
                         $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
-                        $jsUser = json_decode($redis->get('User-'.$fid['phone']),true);
+                        $jsUser = json_decode($redis->hget('User',$fid['phone']),true);
                         $jsFlow = json_decode($redis->get('Flow-'.$channel),true);
                         if(round($flow['mbyte']*0.8) <= $flow['consume'] && empty($jsFlow)){
                             $client->push()
@@ -266,7 +266,7 @@ class CallbackModel
         if(!empty($users)){
             $redis = Yaf_Registry::get('redis');
             foreach ($users as $v){
-                $devices = json_decode($redis->get('User-'.$v['phone']),true);
+                $devices = json_decode($redis->hget('User',$v['phone']),true);
                 if($devices['device']){
                     $device[] = $devices['device'];
                 }

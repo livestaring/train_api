@@ -75,9 +75,9 @@ class LoginController extends Controller
                 'device.alphaDash' => '设备编码只能是字母、数字和下划线_及破折号-',
             ]);
             $redis = Yaf_Registry::get('redis');
-            $vCode = $redis->get('Code-'.$content['phone']);
+            $vCode = $redis->hget('Code',$content['phone']);
             if ($validate->check($content) && $vCode == $content['code']){
-                $redis->del('Code-'.$content['phone']);
+                $redis->hdel('Code',$content['phone']);
                 $code = 200;
                 $login = new LoginModel();
                 $ip = $this->ip(1,true);
@@ -130,7 +130,7 @@ class LoginController extends Controller
                     $code = 200;
                     $data['message'] = '成功退出登录';
                     $redis = Yaf_Registry::get('redis');
-                    $redis->del('User-'.$content['phone']);
+                    $redis->hdel('User',$content['phone']);
                 }else{
                     $code = 300;
                     $data['message'] = '登录超时、请重新登录';
@@ -321,7 +321,7 @@ class LoginController extends Controller
                     $data = $login->removeAction($user['firm'],$content['udid']);
                     if(!empty($data['phone'])){
                         $redis = Yaf_Registry::get('redis');
-                        $redis->del('User-'.$content['phone']);
+                        $redis->hdel('User',$content['phone']);
                         unset($data['phone']);
                     }
                 }else{
