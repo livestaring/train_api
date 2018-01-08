@@ -154,14 +154,24 @@ class PriorModel
             ->field('notify,phone,annex')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>['in','1,3']])
             ->find();
-        $userDec = explode(',',$live['notify']);
-        $dec = count($userDec);
-        $phone = count(explode(',',$data['phone']));
+        if(empty($live['notify'])){
+            $userDec = [];
+            $decNotify = 0;
+        }else{
+            $userDec = explode(',',$live['notify']);
+            $decNotify = count($userDec);
+        }
+        if(empty($data['phone'])){
+            $phone = 0;
+        }else{
+            $phoneDec = explode(',',$data['phone']);
+            $phone = count($phoneDec);
+        }
         Db::name('live_list')
             ->where('id',$llid)
-            ->dec('number',$dec+$phone)
-            ->setDec('enrol',$dec);
-        if($dec){
+            ->dec('number',$decNotify+$phone)
+            ->setDec('enrol',$decNotify);
+        if($decNotify){
             $where['udid'] = ['in',$live['notify']];
             $where['firm'] = $user['firm'];
             $where['follow'] = $llid;
@@ -207,15 +217,21 @@ class PriorModel
         Db::name('live_list')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>['in','1,3']])
             ->update($data);
-        $userInc = explode(',',$data['notify']);
-        $inc = count($userInc);
-        $phoneInc = count(explode(',',$data['phone']));
+
+        if(empty($data['notify'])){
+            $userInc = [];
+            $incNotify = 0;
+        }else{
+            $userInc = explode(',',$data['notify']);
+            $incNotify = count($userInc);
+        }
+
         Db::name('live_list')
             ->where('id',$llid)
-            ->inc('number',$inc+$phoneInc)
-            ->setInc('enrol',$inc);
+            ->inc('number',$incNotify+$phone)
+            ->setInc('enrol',$incNotify);
 
-        if($inc){
+        if($incNotify){
             $notify = implode(',',array_intersect($userDec,$userInc));
             $where['udid'] = ['in',$notify];
             $where['firm'] = $user['firm'];
