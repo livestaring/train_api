@@ -123,7 +123,7 @@ class CallbackModel
                 if(!empty($channelStat) && is_array($channelStat)){
                     $channel = substr($list['channel_id'],5);
                     $redis = Yaf_Registry::get('redis');
-                    $jsLive = json_decode($redis->get('Live-'.$channel),true);
+                    $jsLive = json_decode($redis->hget('Live',$channel),true);
                     if(!empty($jsLive)) {
                         $fid = Db::name('users_detail')
                             ->field('fi.id,fi.code,ud.phone')->alias('ud')
@@ -137,7 +137,7 @@ class CallbackModel
                         $flow = Db::name('flow')->field('mbyte,consume')->where($where)->find();
                         $client = new Client('b5186d3dd094e8a1dd6ed8be', 'a3d0ac6a4531c95b89dddbb3');
                         $jsUser = json_decode($redis->hget('User',$fid['phone']), true);
-                        $jsFlow = json_decode($redis->get('Flow-' . $channel), true);
+                        $jsFlow = json_decode($redis->hget('Flow',$channel), true);
                         if (round($flow['mbyte'] * 0.8) <= $flow['consume'] && empty($jsFlow)) {
                             $client->push()
                                 ->setPlatform('all')
@@ -147,11 +147,11 @@ class CallbackModel
                             $data['time'] = time();
                             $data['udid'] = $jsLive['udid'];
                             $data['channel'] = $channel;
-                            $redis->set('Flow-' . $channel, json_encode($data), 5 * 60);
+                            $redis->hset('Flow',$channel, json_encode($data));
                         }
                         if (!empty($jsFlow)) {
                             if ($jsFlow['time'] + 300 < time()) {
-                                $redis->del('Flow-' . $channel);
+                                $redis->hdel('Flow',$channel);
                             }
                         }
                         if ($flow['mbyte'] <= $flow['consume']) {
@@ -186,7 +186,7 @@ class CallbackModel
                 if(!empty($channelStat) && is_array($channelStat)){
                     $channel = substr($list['channel_id'],5);
                     $redis = Yaf_Registry::get('redis');
-                    $jsMeeting = json_decode($redis->get('Meeting-'.$channel),true);
+                    $jsMeeting = json_decode($redis->hget('Meeting',$channel),true);
                     if(!empty($jsMeeting)){
                         $fid = Db::name('users_detail')
                             ->field('fi.id,fi.code,ud.phone')->alias('ud')
@@ -200,7 +200,7 @@ class CallbackModel
                         $flow = Db::name('flow')->field('mbyte,consume')->where($where)->find();
                         $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
                         $jsUser = json_decode($redis->hget('User',$fid['phone']),true);
-                        $jsFlow = json_decode($redis->get('Flow-'.$channel),true);
+                        $jsFlow = json_decode($redis->hget('Flow',$channel),true);
                         if(round($flow['mbyte']*0.8) <= $flow['consume'] && empty($jsFlow)){
                             $client->push()
                                 ->setPlatform('all')
@@ -210,11 +210,11 @@ class CallbackModel
                             $data['time'] = time();
                             $data['udid'] = $jsMeeting['udid'];
                             $data['channel'] = $channel;
-                            $redis->set('Flow-'.$channel, json_encode($data),5*60);
+                            $redis->hset('Flow',$channel, json_encode($data));
                         }
                         if(!empty($jsFlow)){
                             if($jsFlow['time']+300 < time()){
-                                $redis->del('Flow-'.$channel);
+                                $redis->hdel('Flow',$channel);
                             }
                         }
                         if($flow['mbyte'] <= $flow['consume']){
@@ -245,10 +245,10 @@ class CallbackModel
         Log::write('priorPush','call');
         $time = strtotime(date('Y-m-d h:i'));
         $redis = Yaf_Registry::get('redis');
-        $jsPush = json_decode($redis->get('Push-'.$time),true);
+        $jsPush = json_decode($redis->hget('Push',$time),true);
         if($jsPush){
             $this->pushAction($jsPush['users'],$jsPush['llid']);
-            $redis->del('Push-'.$time);
+            $redis->hdel('Push',$time);
             Log::write($jsPush,'array');
         }
     }
@@ -296,7 +296,7 @@ class CallbackModel
         Log::write('createRoom','call');
         $redis = Yaf_Registry::get('redis');
         $channel = substr($array['channel_id'],5);
-        $jsOrder = json_decode($redis->get('Live-'.$channel),true);
+        $jsOrder = json_decode($redis->hget('Live',$channel),true);
         $usersDetail = Db::name('users_detail');
         $class = $usersDetail->field('id,firm,class')->where('id',$jsOrder['udid'])->find();
         if(!$class['class']){
@@ -307,7 +307,7 @@ class CallbackModel
         $lastSql = Db::name('users_detail')->getLastSql();
         Log::write($lastSql,'sql');
         Log::write($array,'array');
-        $redis->del('Live-'.$channel);
+        $redis->hdel('Live',$channel);
     }
 
     /**
@@ -428,7 +428,7 @@ class CallbackModel
         $aop = new AopClient;
         $aop->alipayrsaPublicKey = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnAovl5swrFclV2BkKI7dLAf5rmMv9hSa3IvgixQ9KyJHlYnVklFLpTWs3PYd3O2A0x8z8ef8GFzQ5E0lgD8qS1+OAuj9IqccQrQns95HRLE1BxV1AeFcGP9PmpWu1cIyue3f4eeswn5UI7SFh3h89WmYd851+JmFhcs13LMb6uVAmLc5OYS2EEIjNGpmSuVvkB0ADEdcRCEjtXZVhxK1ZM89LctblpdZvJU5kPxypZV8QjDcn+QUv2+2Iz0iUVNjBCpCGVeB6UC6Qs3TecjjXdBtlFivR7yznHxrqE1ll/mQCV4jks/BbgJ6tgmbZugIyFqw6EoRVeoy4c6VuPgNFQIDAQAB';
         $redis = Yaf_Registry::get('redis');
-        $jsOrder = json_decode($redis->get('Order-'.$content['out_trade_no']),true);
+        $jsOrder = json_decode($redis->hget('Order',$content['out_trade_no']),true);
         $status = $aop->rsaCheckV1($content, null, "RSA2");
         if($status == true){
             if($this->paySuccessAction($jsOrder,$content)){
@@ -441,7 +441,7 @@ class CallbackModel
             Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>3,'callpost'=>json_encode($content)]);
         }
         Log::write($content,'array');
-        $redis->del('Order-'.$content['out_trade_no']);
+        $redis->hdel('Order',$content['out_trade_no']);
     }
 
     public function wxPayAction($content)

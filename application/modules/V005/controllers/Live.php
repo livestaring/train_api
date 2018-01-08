@@ -252,9 +252,9 @@ class LiveController extends Controller
                     $data = $live->launchAction($content,$user);
                     $redis = Yaf_Registry::get('redis');
                     if($content['status'] == 1){
-                        $redis->set('Live-'.$data['channel'], json_encode($data),12*60*60);
+                        $redis->hset('Live',$data['channel'], json_encode($data));
                     }else{
-                        $redis->del('Live-'.$data['channel']);
+                        $redis->hdel('Live',$data['channel']);
                         unset($data['channel']);
                     }
                     $code = 200;

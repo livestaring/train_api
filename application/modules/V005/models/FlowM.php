@@ -87,7 +87,7 @@ class FlowModel
                         . "\"product_code\":\"QUICK_MSECURITY_PAY\"
                            }";
                     $msg['number'] = $aop->pay($content);
-                    $redis->set('Order-'.$number, json_encode($send),30*60);
+                    $redis->hset('Order',$number, json_encode($send));
                     $order->where('id',$oid)->update(['status'=>2,'sendpost'=>json_encode($content)]);
                     break;
                 default:
