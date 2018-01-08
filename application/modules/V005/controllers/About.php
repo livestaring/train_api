@@ -50,7 +50,7 @@ class AboutController extends Controller
                     }
                 }else{
                     $code = 300;
-                    $data['message'] = '登录超时、请重新登录';
+                    $data['message'] = '您的账户已在其他设备上登录';
                 }
             }else{
                 $code = 400;
@@ -114,7 +114,7 @@ class AboutController extends Controller
                     $data = $About->area();
                 }else{
                     $code = 300;
-                    $data['message'] = '登录超时、请重新登录';
+                    $data['message'] = '您的账户已在其他设备上登录';
                 }
             }else{
                 $code = 400;

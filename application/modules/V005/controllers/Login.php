@@ -133,7 +133,7 @@ class LoginController extends Controller
                     $redis->hdel('User',$content['phone']);
                 }else{
                     $code = 300;
-                    $data['message'] = '登录超时、请重新登录';
+                    $data['message'] = '您的账户已在其他设备上登录';
                 }
             }else{
                 $code = 400;
@@ -203,7 +203,7 @@ class LoginController extends Controller
                     $data = $login->editAction($data,$user['id'],$path,$file);
                 }else{
                     $code = 300;
-                    $data['message'] = '登录超时、请重新登录';
+                    $data['message'] = '您的账户已在其他设备上登录';
                 }
             }else{
                 $code = 400;
@@ -242,7 +242,7 @@ class LoginController extends Controller
                     $data = $login->recordAction($user['id'],$content['page']);
                 }else{
                     $code = 300;
-                    $data['message'] = '登录超时、请重新登录';
+                    $data['message'] = '您的账户已在其他设备上登录';
                 }
             }else{
                 $code = 400;
@@ -281,7 +281,7 @@ class LoginController extends Controller
                     $data = $login->listsAction($user['firm'],$content['page']);
                 }else{
                     $code = 300;
-                    $data['message'] = '登录超时、请重新登录';
+                    $data['message'] = '您的账户已在其他设备上登录';
                 }
             }else{
                 $code = 400;
@@ -326,7 +326,7 @@ class LoginController extends Controller
                     }
                 }else{
                     $code = 300;
-                    $data['message'] = '登录超时、请重新登录';
+                    $data['message'] = '您的账户已在其他设备上登录';
                 }
             }else{
                 $code = 400;
