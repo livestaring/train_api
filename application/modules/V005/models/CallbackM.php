@@ -93,7 +93,7 @@ class CallbackModel
                                 Db::name('meeting')->where('id',$v1['id'])->update(['status'=>3,'play'=>$play['play']]);
                                 $message->destroy_group([$channel]);
                                 $redis = Yaf_Registry::get('redis');
-                                $redis->del('Meeting-' . $channel);
+                                $redis->hdel('Meeting',$channel);
                             }
                         }
                         sleep(1);

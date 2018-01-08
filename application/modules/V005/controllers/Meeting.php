@@ -36,7 +36,7 @@ class MeetingController extends Controller
                     $send = $meeting->sendSmsAction(['mid'=>$data['mid'],'content'=>$data['content']]);
                     $this->bindipSend($send['push']);
                     $redis = Yaf_Registry::get('redis');
-                    $redis->set('Meeting-'.$data['channel'], json_encode($data),6*60*60);
+                    $redis->hset('Meeting',$data['channel'], json_encode($data));
                     $code = 200;
                 }else{
                     $code = 300;
@@ -83,7 +83,7 @@ class MeetingController extends Controller
                     $data = $meeting->enterAction($content,$user);
                     if(!empty($data['channel'])){
                         $redis = Yaf_Registry::get('redis');
-                        $meeting = json_decode($redis->get('Meeting-'.$data['channel']),true);
+                        $meeting = json_decode($redis->hget('Meeting',$data['channel']),true);
                         $data['name'] =$meeting['name'];
                     }
                     $code = 200;
@@ -127,7 +127,7 @@ class MeetingController extends Controller
                     $meeting = new MeetingModel();
                     $data = $meeting->endAction($content,$user);
                     $redis = Yaf_Registry::get('redis');
-                    $redis->del('Meeting-'.$data['channel']);
+                    $redis->hdel('Meeting',$data['channel']);
                     unset($data['channel']);
                     $code = 200;
                 }else{
