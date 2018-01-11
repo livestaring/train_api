@@ -6,6 +6,8 @@
  * Time: 18:02
  */
 
+Yaf_Loader::import(EXTEND_PATH.'/qcos/Cos.php');
+
 class AboutModel
 {
     /**
@@ -13,12 +15,13 @@ class AboutModel
      */
     public function uploadAction($file)
     {
-        $root = IMG_LIVESTAR.VERSION_LIVESTAR.'/Default/';
-        $pathName = $this->pathName();
+        $root = VERSION_LIVESTAR.'/Default/';
+        $pathName['path'] = date('Y/m/');
+        $pathName['name'] = dechex(microtime (true)*10000);
         $path = $root.$pathName['path'];
-        $this->checkPath($path);
+        $cos = new Cos();
         $type = pathinfo($file["name"]);
-        $info = move_uploaded_file($file["tmp_name"],$path.$pathName['name'].'.'.$type['extension']);
+        $info = $cos->upload($file["tmp_name"],$path.$pathName['name'].'.'.$type['extension']);
         if($info){
             $data['path'] = $pathName['path'];
             $data['file'] = $pathName['name'].'.'.$type['extension'];
@@ -29,59 +32,44 @@ class AboutModel
         return $data;
     }
 
-    public function pathName()
-    {
-        $data['path'] = date('Y/m/');
-        $data['name'] = dechex(microtime (true)*10000);
-        return $data;
-    }
-
     public function moveImg($path,$file,$type)
     {
-        $root = IMG_LIVESTAR.VERSION_LIVESTAR;
-        $original = $root.'/Default/'.$path.$file;
+        $original = VERSION_LIVESTAR.'/Default/'.$path.$file;
         switch ($type){
             case 1:
-                $address = $root.'/User/'.$path;
+                $address = VERSION_LIVESTAR.'/User/'.$path;
                 $filePath = HTTP_WEB.VERSION_LIVESTAR.'/User/'.$path.$file;
                 break;
             case 2:
-                $address = $root.'/Society/'.$path;
+                $address = VERSION_LIVESTAR.'/Society/'.$path;
                 $filePath = HTTP_WEB.VERSION_LIVESTAR.'/Society/'.$path.$file;
                 break;
             case 3:
-                $address = $root.'/Live/'.$path;
+                $address = VERSION_LIVESTAR.'/Live/'.$path;
                 $filePath = HTTP_WEB.VERSION_LIVESTAR.'/Live/'.$path.$file;
                 break;
             default:
-                $address = $root.'/Default/'.$path;
+                $address = VERSION_LIVESTAR.'/Default/'.$path;
                 $filePath = HTTP_WEB.VERSION_LIVESTAR.'/Default/'.$path.$file;
                 break;
         }
-        $this->checkPath($address);
-        $new = $address.$file;
-        rename($original, $new);
+        $cos = new Cos();
+        $cos->moveFile($original, '/'.$address.$file);
         return $filePath;
     }
 
     public function deleteImg($pathFile)
     {
-        $root = IMG_LIVESTAR.$pathFile;
-        @unlink($root);
+        $cos = new Cos();
+        $del = $cos->delFile($pathFile); 
+        if($del['code']){
+            $msg['message'] = '图片删除错误:'.$del['message'];
+        }else{
+            $msg['message'] = '图片删除成功';
+        }
+        return $msg;
     }
 
-    protected function checkPath($path)
-    {
-        if (is_dir($path)) {
-            return true;
-        }
-        if (mkdir($path, 0755, true)) {
-            return true;
-        } else {
-            $error = "目录 {$path} 创建失败！";
-            return false;
-        }
-    }
 
     /**
      * 版本控制
