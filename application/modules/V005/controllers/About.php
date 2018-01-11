@@ -63,6 +63,7 @@ class AboutController extends Controller
         }
         $this->returnApi($data,$code,$content);
     }
+
     /**
      * 版本
      */
