@@ -37,25 +37,21 @@ class AboutModel
         $original = VERSION_LIVESTAR.'/Default/'.$path.$file;
         switch ($type){
             case 1:
-                $address = VERSION_LIVESTAR.'/User/'.$path;
-                $filePath = HTTP_WEB.VERSION_LIVESTAR.'/User/'.$path.$file;
+                $address = VERSION_LIVESTAR.'/User/'.$path.$file;
                 break;
             case 2:
-                $address = VERSION_LIVESTAR.'/Society/'.$path;
-                $filePath = HTTP_WEB.VERSION_LIVESTAR.'/Society/'.$path.$file;
+                $address = VERSION_LIVESTAR.'/Society/'.$path.$file;
                 break;
             case 3:
-                $address = VERSION_LIVESTAR.'/Live/'.$path;
-                $filePath = HTTP_WEB.VERSION_LIVESTAR.'/Live/'.$path.$file;
+                $address = VERSION_LIVESTAR.'/Live/'.$path.$file;
                 break;
             default:
-                $address = VERSION_LIVESTAR.'/Default/'.$path;
-                $filePath = HTTP_WEB.VERSION_LIVESTAR.'/Default/'.$path.$file;
+                $address = VERSION_LIVESTAR.'/Default/'.$path.$file;
                 break;
         }
         $cos = new Cos();
-        $cos->moveFile($original, '/'.$address.$file);
-        return $filePath;
+        $cos->moveFile($original, '/'.$address);
+        return HTTP_WEB.$address;
     }
 
     public function deleteImg($pathFile)
