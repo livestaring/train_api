@@ -25,7 +25,7 @@ switch(ENV) {
 
         define('HTTP_WEB', 'http://train.img.livestaring.com/');
         define('HTTP_LIVESTAR',  'http://train.api.livestaring.com/');
-        define('VERSION_LIVESTAR', 'v004');
+        define('VERSION_LIVESTAR', 'v005');
         define('IMG_LIVESTAR', APP_PATH.'/../img_livestar/');
     break;
 }
