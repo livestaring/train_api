@@ -61,7 +61,7 @@ class AboutModel
     public function deleteImg($pathFile)
     {
         $cos = new Cos();
-        $del = $cos->delFile($pathFile); 
+        $del = $cos->delFile($pathFile);
         if($del['code']){
             $msg['message'] = '图片删除错误:'.$del['message'];
         }else{

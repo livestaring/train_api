@@ -6,7 +6,6 @@
 /**
  * Auth class for creating reusable or nonreusable signature.
  */
-
 class Auth {
     // Secret id or secret key is not valid.
     const AUTH_SECRET_ID_KEY_ERROR = -1;
@@ -27,7 +26,7 @@ class Auth {
      * Return the signature on success.
      * Return error code if parameter is not valid.
      */
-    public function createReusableSignature($expiration, $bucket, $filepath = null) {
+    public function createReusableSignature($expiration, $bucket, $filepath = null, $uploadFlag = true) {
         $appId = $this->appId;
         $secretId = $this->secretId;
         $secretKey = $this->secretKey;
@@ -43,7 +42,11 @@ class Auth {
                 $filepath = '/' . $filepath;
             }
 
-            $fileId = '/' . $appId . '/' . $bucket . $filepath;
+            if ($uploadFlag) {
+                $fileId = '/' . $appId . '/' . $bucket . $filepath;
+            } else {
+                $fileId = $filepath;
+            }
             return $this->createSignature($appId, $secretId, $secretKey, $expiration, $bucket, $fileId);
         }
     }
@@ -66,8 +69,8 @@ class Auth {
         if (preg_match('/^\//', $filepath) == 0) {
             $filepath = '/' . $filepath;
         }
-        $fileId = '/' . $appId . '/' . $bucket . $filepath;
 
+        $fileId = '/' . $appId . '/' . $bucket . $filepath;
         return $this->createSignature($appId, $secretId, $secretKey, 0, $bucket, $fileId);
     }
 
