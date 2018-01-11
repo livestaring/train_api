@@ -20,30 +20,26 @@ class Cos
     private $bucket = 'livetrain';
 
     //上传文件
-    public function upload($file)
+    public function upload($src,$dst)
     {
         $cosApi = new Api($this->config);
-        $ret = $cosApi->upload($this->bucket, $file, $file);
+        $ret = $cosApi->upload($this->bucket, $src, $dst);
         return $ret;
     }
 
     //创建文件夹
-    public function createFolder($file)
+    public function createFolder($folder)
     {
         $cosApi = new Api($this->config);
-        $ret = $cosApi->createFolder($this->bucket, $file);
+        $ret = $cosApi->createFolder($this->bucket, $folder);
         return $ret;
     }
 
     //下载文件
-    public function download($dst,$dst2)
+    public function download($src,$dst)
     {
-//cospath
-//        $dst = '/testfolder/hello.txt';
-//downloadlocalpath
-//        $dst2 = 'hello2.txt';
         $cosApi = new Api($this->config);
-        $ret = $cosApi->download($this->bucket, $dst, $dst2);
+        $ret = $cosApi->download($this->bucket,$src,$dst);
         return $ret;
     }
 
@@ -67,7 +63,6 @@ class Cos
     //更新文件信息
     public function update($dst)
     {
-//        $dst = '/testfolder/hello.txt';
         $bizAttr = '';
         $authority = 'eWPrivateRPublic';
         $customerHeaders = array(
@@ -89,34 +84,34 @@ class Cos
     }
 
     //统计文件
-    public function stat($dst)
+    public function stat($path)
     {
         $cosApi = new Api($this->config);
-        $ret = $cosApi->stat($this->bucket, $dst);
+        $ret = $cosApi->stat($this->bucket, $path);
         return $ret;
     }
 
     //复制文件
-    public function copyFile($dst)
+    public function copyFile($src,$dst)
     {
         $cosApi = new Api($this->config);
-        $ret = $cosApi->copyFile($this->bucket, $dst,$dst . '_copy');
+        $ret = $cosApi->copyFile($this->bucket,$src,$dst);
         return $ret;
     }
 
     //移动文件
-    public function moveFile($dst)
+    public function moveFile($src,$dst)
     {
         $cosApi = new Api($this->config);
-        $ret = $cosApi->moveFile($this->bucket, $dst,$dst . '_move');
+        $ret = $cosApi->moveFile($this->bucket,$src,$dst);
         return $ret;
     }
 
     //删除文件
-    public function delFile($dst)
+    public function delFile($path)
     {
         $cosApi = new Api($this->config);
-        $ret = $cosApi->delFile($this->bucket, $dst);
+        $ret = $cosApi->delFile($this->bucket,$path);
         return $ret;
     }
 
