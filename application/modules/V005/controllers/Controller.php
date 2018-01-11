@@ -151,7 +151,7 @@ class Controller extends Yaf_Controller_Abstract
         $message['content'] = '您本次操作的验证码是:'.$code.'您可千万不要不告诉任何人哦.目前还没有客服热线呐';
         $message['phone'] = $phone;
         $send = $this->bindipSend($message);
-        if(!$send['code']){
+        if(!empty($send['code'])){
             return true;
         }else{
             $send = $this->qSms($message);
