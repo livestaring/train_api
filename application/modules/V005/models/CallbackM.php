@@ -446,7 +446,8 @@ class CallbackModel
 
     public function wxPayAction($content)
     {
-        return 0;
+        Log::write($content,'array');
+        Log::record(json_encode($content));
     }
 
     public function paySuccessAction($order,$pay)
