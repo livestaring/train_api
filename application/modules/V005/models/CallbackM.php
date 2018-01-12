@@ -11,6 +11,7 @@ Yaf_Loader::import(EXTEND_PATH.'/qmessage/Messages.php');
 Yaf_Loader::import(EXTEND_PATH.'/qvideo/Videos.php');
 Yaf_Loader::import(EXTEND_PATH.'/jpush/Client.php');
 Yaf_Loader::import(EXTEND_PATH.'/alipay/AopClient.php');
+Yaf_Loader::import(EXTEND_PATH.'/wxpay/PayNotifyCallBack.php');
 
 
 class CallbackModel
@@ -446,8 +447,27 @@ class CallbackModel
 
     public function wxPayAction($content)
     {
+        Log::write('wxPay','call');
+        $payNotify = new PayNotifyCallBack;
+        $msg = $payNotify->queryOrder($content);
+        Log::write($msg,'queryOrder');
+        /*
+        $redis = Yaf_Registry::get('redis');
+        $jsOrder = json_decode($redis->hget('Order',$content['out_trade_no']),true);
+        $status = $aop->rsaCheckV1($content, null, "RSA2");
+        if($status == true){
+            if($this->paySuccessAction($jsOrder,$content)){
+                Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>5,'callpost'=>json_encode($content)]);
+                Db::name('users_detail')->where('id',$jsOrder['udid'])->setInc('consume',$content['receipt_amount']*100);
+            }else{
+                Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>4,'callpost'=>json_encode($content)]);
+            }
+        }else{
+            Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>3,'callpost'=>json_encode($content)]);
+        }
+        $redis->hdel('Order',$content['out_trade_no']);
+        */
         Log::write($content,'array');
-        Log::record(json_encode($content));
     }
 
     public function paySuccessAction($order,$pay)
