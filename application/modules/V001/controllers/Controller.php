@@ -30,7 +30,7 @@ class Controller extends Yaf_Controller_Abstract
      */
     public function returnApi($data = [], $code = 100, $content = [])
     {
-        header("Access-Control-Allow-Origin:http://train.livestaring.com");
+        header("Access-Control-Allow-Origin:https://train.livestaring.com");
         header('Access-Control-Allow-Methods: POST');
         header('Access-Control-Max-Age: 600');
         unset($content['s']);
