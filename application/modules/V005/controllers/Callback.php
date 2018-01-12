@@ -67,14 +67,14 @@ class CallbackController extends Controller
     public function aliPayAction()
     {
         $call = new CallbackModel();
-        $call->aliPayAction($_POST);
+        $data = json_decode(file_get_contents("php://input"),true);
+        $call->aliPayAction($data);
     }
 
     public function wxPayAction()
     {
         $call = new CallbackModel();
-        $call->wxPayAction($_POST);
-        $data['Callback/wxPay'] = $_POST;
-        Log::record(json_encode($data));
+        $data = json_decode(file_get_contents("php://input"),true);
+        $call->wxPayAction($data);
     }
 }
