@@ -27,19 +27,13 @@ class WxPayApi
             $input = new WxPayUnifiedOrder();
             $input->setOutTradeNo($content['trade']);
             $input->setBody($content['body']);
-            $input->setTotalFee($content['total']);
+            $input->setTotalFee($content['total']*100);
             $input->setTradeType('APP');
             $msg = $this->unifiedOrder($input);
         }else{
             $msg = '订单参数错误';
         }
         return $msg;
-        /*
-        $input->setOutTradeNo($number);
-        $input->setBody($description);
-        $input->setTotalFee(round($commodity['c_value'],2));
-        $input->setTradeType('APP');
-        */
     }
     /**
      * 统一下单，WxPayUnifiedOrder中out_trade_no、body、total_fee、trade_type必填

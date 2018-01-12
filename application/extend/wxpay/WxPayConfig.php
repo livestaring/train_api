@@ -31,7 +31,7 @@ class WxPayConfig
      * @var string
      */
 
-    public static $APPID = 'wxd911bf08d627971f';
+    public static $APPID = 'wxe0b4ca94e2b637dc';
     public static $MCHID = '1489419232';
     public static $KEY = 'be95a3727807ceaa2e57d554f68e2987';//md5('www.livestaring.com')
     public static $APPSECRET = 'd4a9a3d32a4b3942db70e880c4f9bdf8';
