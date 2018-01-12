@@ -31,10 +31,10 @@ class WxPayConfig
      * @var string
      */
 
-    public static $APPID = 'wxfbabc1b09e267f31';
-    public static $MCHID = '123123';
-    public static $KEY = '123123';
-    public static $APPSECRET = 'd8745ba9b90b6255c330025baf28fe45';
+    public static $APPID = 'wxd911bf08d627971f';
+    public static $MCHID = '1489419232';
+    public static $KEY = 'be95a3727807ceaa2e57d554f68e2987';//md5('www.livestaring.com')
+    public static $APPSECRET = 'd4a9a3d32a4b3942db70e880c4f9bdf8';
     public static $NOTIFY_URL = HTTP_LIVESTAR.VERSION_LIVESTAR.'/Callbacks/wxPay';
 
     //=======【证书路径设置】=====================================
@@ -44,8 +44,8 @@ class WxPayConfig
      * API证书下载地址：https://pay.weixin.qq.com/index.php/account/api_cert，下载之前需要安装商户操作证书）
      * @var string path
      */
-    public static $SSLCERT_PATH = '../cert/apiclient_cert.pem';
-    public static $SSLKEY_PATH = '../cert/apiclient_key.pem';
+    public static $SSLCERT_PATH = '';
+    public static $SSLKEY_PATH = '';
 
     //=======【curl代理设置】===================================
     /**
