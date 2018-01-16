@@ -151,16 +151,22 @@ class Controller extends Yaf_Controller_Abstract
         $message['content'] = '您本次操作的验证码是:'.$code.'您可千万不要不告诉任何人哦.目前还没有客服热线呐';
         $message['phone'] = $phone;
         $send = $this->bindipSend($message);
-        if(!empty($send['code'])){
-            return true;
-        }else{
+        if($send['code']){
             $send = $this->qSms($message);
-            if(!$send['result']){
-                return true;
+            if($send['result']){
+                $msg['message'] = '短信下发失败';
+                $msg['bami'] = $send['msg'];
+                $msg['tencent'] = $send['errmsg'];
+                $msg['code'] = 400;
             }else{
-                return false;
+                $msg['message'] = '验证码通过腾讯云下发，请注意查收';
+                $msg['code'] = 200;
             }
+        }else{
+            $msg['message'] = '验证码通过八米科技下发，请注意查收';
+            $msg['code'] = 200;
         }
+        return $msg;
     }
 
     /**
@@ -213,9 +219,6 @@ class Controller extends Yaf_Controller_Abstract
         $result = $this->httpPost('http://sms.bamikeji.com:8890/mtPort/mt/bindip/send', $data);
         if ($result) {
             $json = json_decode($result, true);
-            if ($json['code']) {
-                return $json['msg'];
-            }
             return $json;
         }
         return false;
@@ -230,9 +233,6 @@ class Controller extends Yaf_Controller_Abstract
         $result = $qSms ->SingleSender($data['phone'],$data['content']);
         if ($result) {
             $json = json_decode($result, true);
-            if ($json['result']) {
-                return $json['errmsg'];
-            }
             return $json;
         }
         return false;
