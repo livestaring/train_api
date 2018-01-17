@@ -63,14 +63,14 @@ class CallbackController extends Controller
         }
     }
 
-    //支付回调
+    //支付婊支付回调
     public function aliPayAction()
     {
         $call = new CallbackModel();
         $data = json_decode(file_get_contents("php://input"),true);
         $call->aliPayAction($data);
     }
-
+    //微信支付回调
     public function wxPayAction()
     {
         $call = new CallbackModel();
