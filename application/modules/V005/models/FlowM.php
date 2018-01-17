@@ -62,6 +62,11 @@ class FlowModel
             switch ($content['type'])
             {
                 case 1:
+                    $send['oid'] = $oid;
+                    $send['cid'] = $cid;
+                    $send['udid'] = $udId;
+                    $send['money'] = $money;
+                    $send['amount'] = $config['amount'];
                     $wxpay = new WxPayApi();
                     $content = [
                         'body'=>$description,
@@ -69,7 +74,8 @@ class FlowModel
                         'total'=>$money,
                     ];
                     $msg['number'] = $wxpay->pay($content);
-                    $order->where('id',$oid)->update(['status'=>2,'sendpost'=>$msg]);
+                    $redis->hset('Order',$number, json_encode($send));
+                    $order->where('id',$oid)->update(['status'=>2,'sendpost'=>json_encode($content)]);
                     break;
 
                 case 2:
