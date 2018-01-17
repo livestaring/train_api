@@ -76,8 +76,8 @@ class LoginController extends Controller
                 'device.alphaDash' => '设备编码只能是字母、数字和下划线_及破折号-',
             ]);
             $redis = Yaf_Registry::get('redis');
-            $vCode = $redis->hget('Code',$content['phone']);
-            if ($validate->check($content) && $vCode == $content['code']){
+            $vCode = json_decode($redis->hget('Code',$content['phone']),true);;
+            if ($validate->check($content) && $vCode['code'] == $content['code']){
                 $redis->hdel('Code',$content['phone']);
                 $code = 200;
                 $login = new LoginModel();

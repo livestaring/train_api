@@ -145,26 +145,32 @@ class Controller extends Yaf_Controller_Abstract
      */
     public function verifyCode($phone)
     {
-        $code = rand(1000,9999);
         $redis = Yaf_Registry::get('redis');
-        $redis->hset('Code',$phone, $code);
-        $message['content'] = '您本次操作的验证码是:'.$code.'您可千万不要不告诉任何人哦.目前还没有客服热线呐';
-        $message['phone'] = $phone;
-        $send = $this->bindipSend($message);
-        if($send['code']){
-            $send = $this->qSms($message);
-            if($send['result']){
-                $msg['message'] = '短信下发失败';
-                $msg['bami'] = $send['msg'];
-                $msg['tencent'] = $send['errmsg'];
-                $msg['code'] = 400;
+        $jsCode = json_decode($redis->hget('Code',$phone),true);
+        if($jsCode['time']+300 > time()){
+            $msg['message'] = '验证码已下发，请耐心等待';
+            $msg['code'] = 200;
+        }else{
+            $code = rand(1000,9999);
+            $redis->hset('Code',$phone, json_encode(['code'=>$code,'time'=>time()]));
+            $message['content'] = '您本次操作的验证码是:'.$code.'您可千万不要不告诉任何人哦.目前还没有客服热线呐';
+            $message['phone'] = $phone;
+            $send = $this->bindipSend($message);
+            if($send['code']){
+                $send = $this->qSms($message);
+                if($send['result']){
+                    $msg['message'] = '短信下发失败';
+                    $msg['bami'] = $send['msg'];
+                    $msg['tencent'] = $send['errmsg'];
+                    $msg['code'] = 400;
+                }else{
+                    $msg['message'] = '验证码通过腾讯云下发，请注意查收';
+                    $msg['code'] = 200;
+                }
             }else{
-                $msg['message'] = '验证码通过腾讯云下发，请注意查收';
+                $msg['message'] = '验证码通过八米科技下发，请注意查收';
                 $msg['code'] = 200;
             }
-        }else{
-            $msg['message'] = '验证码通过八米科技下发，请注意查收';
-            $msg['code'] = 200;
         }
         return $msg;
     }
