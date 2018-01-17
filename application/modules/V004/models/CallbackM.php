@@ -322,11 +322,6 @@ class CallbackModel
         $redis->del('Order-'.$content['out_trade_no']);
     }
 
-    public function wxPayAction($content)
-    {
-        return 0;
-    }
-
     public function paySuccessAction($order,$pay)
     {
         Log::write('paySuccess','call');
