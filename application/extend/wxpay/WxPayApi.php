@@ -12,6 +12,7 @@ Yaf_Loader::import(EXTEND_PATH.'/wxpay/database/WxPayReport.php');
 Yaf_Loader::import(EXTEND_PATH.'/wxpay/database/WxPayResults.php');
 Yaf_Loader::import(EXTEND_PATH.'/wxpay/database/WxPayShortUrl.php');
 Yaf_Loader::import(EXTEND_PATH.'/wxpay/database/WxPayUnifiedOrder.php');
+Yaf_Loader::import(EXTEND_PATH.'/wxpay/database/WxPayNotifyReply.php');
 
 /**
  * 微信支付接口
@@ -19,9 +20,10 @@ Yaf_Loader::import(EXTEND_PATH.'/wxpay/database/WxPayUnifiedOrder.php');
  * Class WxPayApi
  * @package wxpay
  */
-class WxPayApi
+class WxPayApi extends WxPayDataBase
 {
     const API_MCH_WEIXIN = "https://api.mch.weixin.qq.com/"; //账号
+    protected $values = array();
     public function pay($content){
         if(is_array($content)){
             $input = new WxPayUnifiedOrder();
@@ -29,11 +31,20 @@ class WxPayApi
             $input->setBody($content['body']);
             $input->setTotalFee($content['total']*100);
             $input->setTradeType('APP');
-            $msg = $this->unifiedOrder($input);
+            $unified = $this->unifiedOrder($input);
+            if($unified['return_code'] == 'SUCCESS'){
+                $data['appid'] = $this->values['appid'] = $unified['appid'];
+                $data['partnerid'] = $this->values['partnerid'] = $unified['mch_id'];
+                $data['prepayid'] = $this->values['prepayid'] = $unified['prepay_id'];
+                $data['package'] = $this->values['package'] = 'Sign=WXPay';
+                $data['noncestr'] = $this->values['noncestr'] = $unified['nonce_str'];
+                $data['timestamp'] = $this->values['timestamp'] = time();
+                $data['sign'] = $this->makeSign();
+            }
         }else{
-            $msg = '订单参数错误';
+            $data['message'] = '订单参数错误';
         }
-        return $msg;
+        return $data;
     }
     /**
      * 统一下单，WxPayUnifiedOrder中out_trade_no、body、total_fee、trade_type必填
@@ -74,7 +85,6 @@ class WxPayApi
         $inputObj->setAppid(WxPayConfig::$APPID);//公众账号ID
         $inputObj->setMchId(WxPayConfig::$MCHID);//商户号
         $inputObj->setSpbillCreateIp($_SERVER['REMOTE_ADDR']);//终端ip
-        //$inputObj->setSpbillCreateIp("1.1.1.1");
         $inputObj->setNonceStr(self::getNonceStr());//随机字符串
 
         //签名
