@@ -142,7 +142,15 @@ class Videos
             if ($json['code']) {
                 return $json['message'];
             }
-            return $json['transcodeInfo'];
+            $all=[];
+            foreach ($json['transcodeInfo']['transcodeList'] as $k=>$v){
+                $url = parse_url($v['url']);
+                $v['url'] = 'https://'.$url['host'].$url['path'];
+                $all[] = $v;
+            }
+            $ret['idrAlignment'] = $json['transcodeInfo']['idrAlignment'];
+            $ret['transcodeList'] = $all;
+            return $ret;
         }
         return false;
     }
