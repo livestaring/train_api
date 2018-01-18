@@ -66,15 +66,16 @@ class CallbackController extends Controller
     //支付婊支付回调
     public function aliPayAction()
     {
+        //file_get_contents("php://input")接收不到数据。原因未知
         $call = new CallbackModel();
-        $data = json_decode(file_get_contents("php://input"),true);
-        $call->aliPayAction($data);
+        $call->aliPayAction($_POST);
     }
+
     //微信支付回调
     public function wxPayAction()
     {
+        $data=file_get_contents("php://input");
         $call = new CallbackModel();
-        $data = json_decode(file_get_contents("php://input"),true);
         $call->wxPayAction($data);
     }
 }
