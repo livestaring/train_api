@@ -35,7 +35,7 @@ class WxPayConfig
     public static $MCHID = '1489419232';
     public static $KEY = 'be95a3727807ceaa2e57d554f68e2987';//md5('www.livestaring.com')
     public static $APPSECRET = 'd4a9a3d32a4b3942db70e880c4f9bdf8';
-    public static $NOTIFY_URL = HTTP_LIVESTAR.VERSION_LIVESTAR.'/Callbacks/wxPay';
+    public static $NOTIFY_URL = HTTP_LIVESTAR.VERSION_LIVESTAR.'/Callback/wxPay';
 
     //=======【证书路径设置】=====================================
     /**
