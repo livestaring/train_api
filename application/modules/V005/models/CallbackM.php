@@ -156,14 +156,16 @@ class CallbackModel
                             }
                         }
                         if ($flow['mbyte'] <= $flow['consume']) {
-                            $client->push()
-                                ->setPlatform('all')
-                                ->addRegistrationId($jsUser['device'])
-                                ->message('您的企业流量已用完、系统将自动关闭您的直播', ['extras' => ['type' => 2]])
-                                ->send();
+//                            使用im消息关闭
+//                            $client->push()
+//                                ->setPlatform('all')
+//                                ->addRegistrationId($jsUser['device'])
+//                                ->message('您的企业流量已用完、系统将自动关闭您的直播', ['extras' => ['type' => 2]])
+//                                ->send();
                             $message = new Messages();
-                            $msg = '{"headPic":"","msg":"企业流量已用完，直播关闭","nickName":"【系统消息】","userAction":12}';
+                            $msg = '{"headPic":"","msg":"企业流量已用完，直播关闭","nickName":"【系统消息】","userAction":16}';
                             $message->send_group_msg(['admin', $channel, $msg]);
+                            sleep(1);
                             $message->destroy_group([$channel]);
                         }
                     }
@@ -219,14 +221,16 @@ class CallbackModel
                             }
                         }
                         if($flow['mbyte'] <= $flow['consume']){
-                            $client->push()
-                                ->setPlatform('all')
-                                ->addRegistrationId($jsUser['device'])
-                                ->message('您的企业流量已用完、系统将自动关闭您的会议',['extras'=>['type'=>2]])
-                                ->send();
+//                            使用im消息关闭
+//                            $client->push()
+//                                ->setPlatform('all')
+//                                ->addRegistrationId($jsUser['device'])
+//                                ->message('您的企业流量已用完、系统将自动关闭您的会议',['extras'=>['type'=>2]])
+//                                ->send();
                             $message = new Messages();
-                            $msg = '{"headPic":"","msg":"企业流量已用完，会议关闭","nickName":"【系统消息】","userAction":12}';
+                            $msg = '{"headPic":"","msg":"企业流量已用完，会议关闭","nickName":"【系统消息】","userAction":16}';
                             $message->send_group_msg(['admin',$channel,$msg]);
+                            sleep(1);
                             $message->destroy_group([$channel]);
                         }
                     }
@@ -504,6 +508,7 @@ class CallbackModel
                 Db::name('flow')->where('id',$flow['id'])->setInc('mbyte',$config['amount'] * 1024);
             }else{
                 //创建主记录
+                $where['udid'] = $order['udid'];
                 $where['mbyte'] = $config['amount']*1024;
                 $where['consume'] = 0;
                 $flowid = Db::name('flow')->insertGetId($where);
