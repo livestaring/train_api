@@ -11,7 +11,7 @@ Yaf_Loader::import(EXTEND_PATH.'/qmessage/Messages.php');
 Yaf_Loader::import(EXTEND_PATH.'/qvideo/Videos.php');
 Yaf_Loader::import(EXTEND_PATH.'/jpush/Client.php');
 Yaf_Loader::import(EXTEND_PATH.'/alipay/AopClient.php');
-Yaf_Loader::import(EXTEND_PATH.'/wxpay/PayNotifyCallBack.php');
+Yaf_Loader::import(EXTEND_PATH.'/wxpay/WxPayApi.php');
 
 
 class CallbackModel
@@ -26,8 +26,8 @@ class CallbackModel
         $message = new Messages();
         $stime = strtotime(date('Y-m-d H:i'))+300;
         $liveList = Db::name('live_list')->field('id,channel')->where('status',2)->select();
-        $where = [];
         if($liveList){
+            $where = [];
             foreach ($liveList as $v){
                 $getStatus = $lives->channelGetStatus($stime,$v['channel']);
                 if(!empty($getStatus['status'])){
@@ -48,14 +48,14 @@ class CallbackModel
                 Log::write($getStatus,'liveListStatus');
                 sleep(1);
             }
+            $lastSql = Db::name('live_list')->getLastSql();
+            Log::write($lastSql,'live_listSql');
+            Log::write($liveList,'liveListArray');
         }
-        $lastSql = Db::name('live_list')->getLastSql();
-        Log::write($lastSql,'live_listSql');
-        Log::write($liveList,'liveListArray');
 
         $meeting = Db::name('meeting')->field('id,udid,channel')->where('status',1)->select();
-        $where = [];
         if($meeting){
+            $where = [];
             foreach ($meeting as $v1){
                 $where['m.mid'] = $v1['id'];
                 $where['m.status'] = 1;
@@ -103,10 +103,10 @@ class CallbackModel
                     Db::name('meeting')->where('id',$v1['id'])->update(['status'=>3]);
                 }
             }
+            $mikeSql = Db::name('mike')->getLastSql();
+            Log::write($mikeSql,'mikeSql');
+            Log::write($meeting,'meetingArray');
         }
-        $mikeSql = Db::name('mike')->getLastSql();
-        Log::write($mikeSql,'mikeSql');
-        Log::write($meeting,'meetingArray');
     }
 
     /**
@@ -432,9 +432,10 @@ class CallbackModel
         $jsOrder = json_decode($redis->hget('Order',$content['out_trade_no']),true);
         $status = $aop->rsaCheckV1($content, null, "RSA2");
         if($status == true){
-            if($this->paySuccessAction($jsOrder,$content)){
+            $fee = $content['receipt_amount']*100;
+            if($this->paySuccessAction($jsOrder,$fee)){
                 Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>5,'callpost'=>json_encode($content)]);
-                Db::name('users_detail')->where('id',$jsOrder['udid'])->setInc('consume',$content['receipt_amount']*100);
+                Db::name('users_detail')->where('id',$jsOrder['udid'])->setInc('consume',$fee);
             }else{
                 Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>4,'callpost'=>json_encode($content)]);
             }
@@ -448,42 +449,49 @@ class CallbackModel
     public function wxPayAction($content)
     {
         Log::write('wxPay','call');
-        $payNotify = new PayNotifyCallBack;
-        $msg = $payNotify->queryOrder($content);
-        Log::write($msg,'queryOrder');
-        /*
+        $wxPay = new WxPayApi;
+        $array = $wxPay->fromXml($content);
+        unset($wxPay->valves['sign']);
         $redis = Yaf_Registry::get('redis');
-        $jsOrder = json_decode($redis->hget('Order',$content['out_trade_no']),true);
-        $status = $aop->rsaCheckV1($content, null, "RSA2");
-        if($status == true){
-            if($this->paySuccessAction($jsOrder,$content)){
-                Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>5,'callpost'=>json_encode($content)]);
-                Db::name('users_detail')->where('id',$jsOrder['udid'])->setInc('consume',$content['receipt_amount']*100);
+        $jsOrder = json_decode($redis->hget('Order',$array['out_trade_no']),true);
+        if($array['sign'] == $wxPay->makeSign()){
+            if(!empty($array['result_code']) && $array['result_code'] == 'SUCCESS'){
+                $fee = $array['total_fee'];
+                if($this->paySuccessAction($jsOrder,$fee)){
+                    Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>5,'callpost'=>json_encode($array)]);
+                    Db::name('users_detail')->where('id',$jsOrder['udid'])->setInc('consume',$fee);
+                    $result = ['return_code'=>'SUCCESS','return_msg'=>'OK'];
+                }else{
+                    Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>4,'callpost'=>json_encode($array)]);
+                    $result = ['return_code'=>'FAIL','return_msg'=>'订单金额验证错误'];
+                }
             }else{
-                Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>4,'callpost'=>json_encode($content)]);
+                Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>4,'callpost'=>json_encode($array)]);
+                $result = ['return_code'=>'FAIL','return_msg'=>'订单支付失败'];
             }
         }else{
-            Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>3,'callpost'=>json_encode($content)]);
+            Db::name('order')->where('id',$jsOrder['oid'])->update(['status'=>3,'callpost'=>json_encode($array)]);
+            $result = ['return_code'=>'FAIL','return_msg'=>'签名验证失败'];
         }
-        $redis->hdel('Order',$content['out_trade_no']);
-        */
-        Log::write($content,'array');
+        $toXml = $wxPay->toXml($result);
+        $wxPay->replyNotify($toXml);
+        Log::write($array,'array');
+        $redis->hdel('Order',$array['out_trade_no']);
     }
 
-    public function paySuccessAction($order,$pay)
+    public function paySuccessAction($order,$amount)
     {
         Log::write('paySuccess','call');
         $config = Db::name('config')->field('id,value,amount')->where('id',$order['cid'])->find();
-        if(round($config['value']/100,2) == $pay['receipt_amount'] && $config['amount'] == $order['amount']){
+        if($config['value'] == $amount && $config['amount'] == $order['amount']){
             $fid = Db::name('users_detail')
                 ->field('fi.id')->alias('ud')
                 ->join('firm fi','fi.code = ud.firm')
                 ->where(['ud.id'=>$order['udid']])
                 ->find();
-            $where['udid'] = $order['udid'];
-            $where['fid'] = $fid['id'];
             $where['parent'] = 0;
             $where['cid'] = 0;
+            $where['fid'] = $fid['id'];
             $flow = Db::name('flow')->field('id')->where($where)->find();
             if($flow){
                 $data['udid'] = $order['udid'];
