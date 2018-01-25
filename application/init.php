@@ -9,9 +9,9 @@ switch(ENV) {
     case 'DEV':
         ini_set('display_errors', 'on');
         define('HTTP_LIVESTAR',  'http://192.168.1.111:8030');
-        define('HTTP_WEB', 'http://192.168.1.111:8032/');
+        define('HTTP_WEB', 'http://192.168.1.111:8001/');
         define('VERSION_LIVESTAR', 'v005');
-        define('IMG_LIVESTAR', APP_PATH.'/../trainimg_livestar/');
+        define('IMG_LIVESTAR', APP_PATH.'/../Live-IMG/');
         break;
     case 'PRODUCT':
         $logPath = APP_PATH.'/runtime/php/'.date('Ym/');
