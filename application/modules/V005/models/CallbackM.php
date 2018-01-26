@@ -92,6 +92,7 @@ class CallbackModel
                                 $lives->channelSetStatus($stime,$channel,0);
                                 $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where('id',$v1['id'])->find();
                                 Db::name('meeting')->where('id',$v1['id'])->update(['status'=>3,'play'=>$play['play']]);
+                                sleep(1);
                                 $message->destroy_group([$channel]);
                                 $redis = Yaf_Registry::get('redis');
                                 $redis->hdel('Meeting',$channel);
