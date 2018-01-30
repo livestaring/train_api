@@ -1,0 +1,281 @@
+<?php
+/**
+ * Created by PhpStorm.
+ * User: Administrator
+ * Date: 2017-9-15
+ * Time: 16:13
+ */
+
+Yaf_Loader::import(EXTEND_PATH.'/qlive/Lives.php');
+Yaf_Loader::import(EXTEND_PATH.'/qvideo/Videos.php');
+Yaf_Loader::import(EXTEND_PATH.'/qmessage/Messages.php');
+
+class LiveModel
+{
+
+    public function meetingAction($firm)
+    {
+        $meeting = Db::name('meeting')
+            ->field('m.id as mid,left(right(m.play_time, 8), 5) as play_time,m.password,m.click,CONCAT(ud.nickname,"的视频会议") as name,ud.avatar')->alias('m')
+            ->join('users_detail ud','m.udid = ud.id')
+            ->where(['m.firm'=>$firm,'m.status'=>['in','1,9']])
+            ->select();
+        return $meeting;
+    }
+
+    public function homeAction($user)
+    {
+        $data = Db::name('live_list')->alias('ll')
+            ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
+            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,2']])
+            ->count();
+        return $data;
+    }
+
+    public function priorListsAction($user,$page,$number=PAGE_NUMBER)
+    {
+        $data['lists'] = Db::name('live_list')
+                ->field('ll.id as llid,ll.name,ll.udid,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.enrol,ud.nickname,ud.avatar,ifnull(e.status, 2) as booked')->alias('ll')
+                ->join('users_detail ud','ll.udid = ud.id')
+                ->join('enroll e','ll.id = e.follow AND e.udid = '.$user['id'],'LEFT')
+                ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,3']])
+                ->page($page,$number)
+                ->order('ll.id desc')
+                ->select();
+        $data['page'] = $page;
+        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>['in','1,3']])->count();
+        return $data;
+    }
+
+    public function liveListsAction($user,$page,$number=PAGE_NUMBER)
+    {
+        $data['lists'] = Db::name('live_list')
+                ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.click,ud.nickname,ud.avatar')->alias('ll')
+                ->join('users_detail ud','ll.udid = ud.id')
+                ->where(['ll.firm'=>$user['firm'],'ll.status'=>2])
+                ->page($page,$number)
+                ->order('ll.id desc')
+                ->select();
+        $data['page'] = $page;
+        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>2])->count();
+        return $data;
+    }
+
+    public function backListsAction($user,$page,$number=PAGE_NUMBER)
+    {
+        //if(s.status,FORMAT(sum(s.score)/count(s.udid),0),100)
+        $data['lists'] = Db::name('live_list')
+                ->field('ll.id as llid,ll.name,ll.volume,ll.play_time,left(ll.play,5) as play,100 as score,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
+                ->join('users_detail ud','ll.udid = ud.id')
+//                ->join('score s','ll.id = s.llid','LEFT')//批量评分有问题
+                ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
+                ->page($page,$number)
+//                ->group('s.llid')
+                ->order('ll.play_time desc')
+                ->select();
+        $data['page'] = $page;
+        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>9])->count();
+        return $data;
+    }
+
+    public function detailedAction($llid,$udid)
+    {
+        $data = Db::name('live_list')
+            ->field('ll.id as llid,ll.udid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.password,left(timediff(ll.end_time,ll.start_time), 5) as difference,FORMAT(ll.number * 256 * timestampdiff(SECOND,ll.start_time,ll.end_time)/1024/1024,2) as flow,ll.introduction,ll.section,ll.notify,ll.phone,ll.number,ll.volume,ll.status,ll.channel,ll.image,ifnull(e.status, 2) as booked,ud.nickname,ud.avatar')->alias('ll')
+            ->join('users_detail ud','ud.id = ll.udid')
+            ->join('enroll e','ll.id = e.follow AND e.udid = '.$udid,'LEFT')
+            ->where(['ll.id'=>$llid,'ll.status'=>['neq',0]])
+            ->find();
+        $data['users'] = Db::name('users_detail')
+            ->field('id as udid,phone,nickname')
+            ->where(['id'=>['in',$data['notify']]])
+            ->select();
+        $data['phones'] = Db::name('phones')
+            ->field('id as pid,phone')
+            ->where(['id'=>['in',$data['phone']]])
+            ->select();
+        return $data;
+    }
+
+    public function launchAction($data,$user)
+    {
+        $message = new Messages();
+        $liveList = Db::name('live_list')->field('volume,channel')->where(['id'=>$data['llid'],'udid'=>$user['id']])->find();
+        switch ($data['status']){
+            case 1:
+                $message->create_group(['AVChatRoom',$liveList['channel'],(string)$user['id']]);
+                $where['id'] = $data['llid'];
+                $where['udid'] = $user['id'];
+                $where['channel'] = $liveList['channel'];
+                $where['status'] = ['in','1,3'];
+                $time = strtotime(date('Y-m-d H:i')) +300;
+                if($liveList['volume']){
+                    $question = Db::name('question')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$data['llid'],'status'=>1])->count();
+                    if(!$question){
+                        $update['volume'] = 0;
+                    }
+                }
+                $update['status'] = 2;
+                $update['play_time'] = date('Y-m-d H:i:s');
+                Db::name('live_list')->where($where)->update($update);
+                $live = new Lives();
+                $list['udid'] = $user['id'];
+                $list['llid'] = $data['llid'];
+                $list['channel'] = $liveList['channel'];
+                $list['rtmp'] = $live->getPushUrl($liveList['channel'],$time);
+                $live->channelSetStatus($time,$liveList['channel'],1);//开启推流
+                $list['info'] = $this->infoAction($data['llid'],$user['firm']);
+                break;
+            case 2:
+                $where['id'] = $data['llid'];
+                $where['udid'] = $user['id'];
+                $where['status'] = 2;
+                $where['channel'] = $liveList['channel'];
+                $play = Db::name('live_list')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
+                Db::name('live_list')->where($where)->update(['play'=>$play['play'],'status'=>5]);
+                $msg = '{"headPic":"","msg":"课程已结束-聊天室正在关闭","nickName":"【系统消息】","userAction":12}';
+                $message->send_group_msg(['admin',$liveList['channel'],$msg]);
+                sleep(1);
+                $message->destroy_group([$liveList['channel']]);
+                $list['channel'] = $liveList['channel'];
+                $list['message'] = '课程结束';
+                break;
+            default:
+                $list['message'] = '未知的状态';
+        }
+        return $list;
+    }
+
+    public function enterAction($data,$firm)
+    {
+        $where['id']=$data['llid'];
+        $where['status']=2;
+        $where['firm']=$firm;
+        if($data['password']){
+            $where['password']=$data['password'];
+        }
+        $channel = Db::name('live_list')
+            ->field('channel')
+            ->where($where)
+            ->find();
+        if(!$channel){
+            $data['status'] = 0;
+        }
+        switch ($data['status']){
+            case 1:
+                $list['channel'] = $channel['channel'];
+                Db::name('live_list')->where(['id'=>$data['llid']])->inc('click')->setInc('viewing');
+                $live = new Lives();
+                $list['url'] = $live->getPlayUrl($channel['channel']);
+                $list['info'] = $this->infoAction($data['llid'],$firm);
+                $list['message'] = '进入课堂';
+                break;
+            case 2:
+                Db::name('live_list')->where(['id'=>$data['llid']])->setDec('click');
+                $list['message'] = '离开课堂';
+                break;
+            default:
+                $list['message'] = '未知房间';
+        }
+        return $list;
+    }
+
+    public function onlineAction($data,$firm,$number=PAGE_NUMBER)
+    {
+        $where['id']=$data['llid'];
+        $where['status']=2;
+        $where['firm']=$firm;
+        $channel = Db::name('live_list')
+            ->field('channel')
+            ->where($where)
+            ->find();
+        $user['lists'] = [];
+        $user['page'] = 0;
+        $user['count'] = 0;
+        $offset = ($data['page']-1)*$number;
+        $message = new Messages();
+        $info = $message->get_group_member_info([$channel['channel'],$number,$offset]);
+        if(!empty($info['MemberNum'])){
+            $users = $member = [];
+            foreach ($info['MemberList'] as$k=> $v){
+                if($v['Member_Account'] < 100000000){
+                    $udid[] = $v['Member_Account'];
+                }else{
+                    $member[$k]['udid']=$v['Member_Account'];
+                    $member[$k]['nickname']='学员';
+                    $member[$k]['avatar']='http://train.img.livestaring.com/log.png';
+                }
+            }
+            if(!empty($udid)){
+                $users = Db::name('users_detail')
+                    ->field('id as udid ,nickname,avatar')
+                    ->where(['id'=>['in',$udid]])
+                    ->select();
+            }
+            $user['lists'] = array_merge($member,$users);
+            $user['page'] = $data['page'];
+            $user['count'] = $info['MemberNum'];
+        }
+        return $user;
+    }
+
+    public function infoAction($llid,$firm)
+    {
+        $data = Db::name('live_list')
+            ->field('ll.udid,ll.name,ll.start_time,ll.end_time,ll.share,ll.view,ll.number,ll.volume,ll.click,ll.introduction,ll.annex,ud.nickname,ud.avatar')->alias('ll')
+            ->join('users_detail ud','ll.udid = ud.id')
+            ->where(['ll.id'=>$llid,'ll.firm'=>$firm])
+            ->find();
+
+        $play = Db::name('live_list')
+            ->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')
+            ->where(['id'=>$llid,'firm'=>$firm])
+            ->find();
+        $data['play'] = $play['play'];
+        $data['annex']=json_decode($data['annex'],true);
+        if(empty($data['annex'])){
+            $data['annex'] = ['http://train.img.livestaring.com/annex.jpg'];
+        }
+        return $data;
+    }
+
+    public function endAction($llid,$firm)
+    {
+        $data = Db::name('live_list')
+            ->field('ll.id as llid,ll.name,left(ll.play_time,16) as start_time,substring(DATE_ADD(ll.play_time, interval ll.play hour_second),12,5) as end_time,ll.password,ll.play,ll.view,ll.volume,ll.viewing,ll.score,ll.annex,ud.id as udid,ud.nickname,ud.avatar')->alias('ll')
+            ->join('users_detail ud','ll.udid = ud.id')
+            ->where(['ll.id'=>$llid,'ll.firm'=>$firm,'ll.status'=>['gt',4]])
+            ->find();
+        $data['annex']=json_decode($data['annex'],true);
+        if(empty($data['annex'])){
+            $data['annex'] = ['http://train.img.livestaring.com/annex.jpg'];
+        }
+        $rate = Db::name('score')
+            ->field('ifnull(FORMAT(sum(score)/count(udid),0), 100) as score')
+            ->where(['firm'=>$firm,'llid'=>$llid,'status'=>1])
+            ->group('llid')
+            ->select();
+        if(empty($rate)){
+            $data['rate'] = 100;
+        }else{
+            $data['rate'] = $rate[0]['score'];
+        }
+        return $data;
+    }
+
+    public function videoAction($llid,$firm)
+    {
+        $live = Db::name('live_list');
+        $live->where(['id'=>$llid,'firm'=>$firm])->setInc('viewing');
+        $liveDb = $live->where(['id'=>$llid,'firm'=>$firm])->find();
+        $video = new Videos();
+        $transcodeList = $video->getVideoInfo($liveDb['video']);
+        foreach ($transcodeList['transcodeList'] as $v){
+            $data['url'][] =$v['url'];
+        }
+        $data['info'] = $this->infoAction($llid,$firm);
+        return $data;
+    }
+
+}
+
