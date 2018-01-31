@@ -11,12 +11,14 @@ Yaf_Loader::import(MODULES_PATH.'V006/models/ModelM.php');
 class LiveModel extends ModelModel
 {
 
-    public function meetingAction($firm)
+    public function meetingAction($user,$page,$number=PAGE_NUMBER)
     {
         $meeting = Db::name('meeting')
-            ->field('m.id as mid,left(right(m.play_time, 8), 5) as play_time,m.password,m.click,CONCAT(ud.nickname,"的视频会议") as name,ud.avatar')->alias('m')
+            ->field('m.id as mid,m.name,m.password,left(right(m.play_time, 8), 5) as play_time,m.play,m.channel,m.click,m.status,m.viewing,ud.nickname,ud.avatar')->alias('m')
             ->join('users_detail ud','m.udid = ud.id')
-            ->where(['m.firm'=>$firm,'m.status'=>['in','1,9']])
+            ->where(['m.firm'=>$user['firm'],'m.status'=>['in','1,9']])
+            ->page($page,$number)
+            ->order('m.status asc,m.play_time desc')
             ->select();
         return $meeting;
     }
