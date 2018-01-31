@@ -6,15 +6,12 @@
  * Time: 15:16
  */
 
-Yaf_Loader::import(EXTEND_PATH.'/qlive/Lives.php');
-Yaf_Loader::import(EXTEND_PATH.'/qmessage/Messages.php');
-Yaf_Loader::import(EXTEND_PATH.'/qvideo/Videos.php');
 Yaf_Loader::import(EXTEND_PATH.'/jpush/Client.php');
 Yaf_Loader::import(EXTEND_PATH.'/alipay/AopClient.php');
 Yaf_Loader::import(EXTEND_PATH.'/wxpay/WxPayApi.php');
+Yaf_Loader::import(MODULES_PATH.'V006/models/ModelM.php');
 
-
-class CallbackModel
+class CallbackModel extends ModelModel
 {
     /**
      * 检查关闭断流的直播室
@@ -67,7 +64,7 @@ class CallbackModel
                 if($mikes){
                     foreach ($mikes as $v2){
                         if ($v1['udid'] != $v2['udid']) {
-                            $channel = $v1['channel'] . '_' . $v2['udid'];
+                            $channel = $v1['channel'] . '_s_' . $v2['udid'];
                             $getStatus = $lives->channelGetStatus($stime, $channel);
                             if($getStatus['status'] != 1){
                                 $msg = '{"headPic":"","msg":"小主播【'.$v2['nickname'].'】已断开,'.$v2['udid'].'","nickName":"【系统消息】","userAction":12}';
@@ -77,16 +74,16 @@ class CallbackModel
                                 $udids = Db::name('mike')->field('udid')->where(['mid'=>$v1['id'],'status'=>1,'udid'=>['not in',$v1['udid']]])->select();
                                 $channels[] = $v1['channel'];
                                 foreach ($udids as $v3){
-                                    $channels[] = $v1['channel'].'_'.$v3['udid'];
+                                    $channels[] = $v3['udid'].'_'.$v1['channel'];
                                 }
                                 $lives->stream($channels);
                                 $lives->channelSetStatus($stime,$channel,0);
                             }
                         }else{
-                            $channel = $v1['channel'];
+                            $channel = $v1['channel'] . '_m_' . $v1['udid'];
                             $getStatus = $lives->channelGetStatus($stime, $channel);
                             if($getStatus['status'] != 1){
-                                $msg = '{"headPic":"","msg":"房主【'.$v2['nickname'].'】已离开，会议结束","nickName":"【系统消息】","userAction":9}';
+                                $msg = '{"headPic":"","msg":"房主【'.$v2['nickname'].'】已离开，培训结束","nickName":"【系统消息】","userAction":9}';
                                 $message->send_group_msg(['admin',$channel,$msg]);
                                 Db::name('mike')->alias('m')->where($where)->update(['status'=>2]);
                                 $lives->channelSetStatus($stime,$channel,0);
@@ -191,7 +188,7 @@ class CallbackModel
             foreach($lists as $k => $list){
                 $channelStat = $lives->channelStat($stime,$list['channel_id'],1);
                 if(!empty($channelStat) && is_array($channelStat)){
-                    $channel = substr($list['channel_id'],5);
+                    $channel = substr($list['channel_id'],5,8);
                     $redis = Yaf_Registry::get('redis');
                     $jsMeeting = json_decode($redis->hget('Meeting',$channel),true);
                     if(!empty($jsMeeting)){
@@ -226,7 +223,7 @@ class CallbackModel
                         }
                         if($flow['mbyte'] <= $flow['consume']){
                             $message = new Messages();
-                            $msg = '{"headPic":"","msg":"企业流量已用完，会议关闭","nickName":"【系统消息】","userAction":16}';
+                            $msg = '{"headPic":"","msg":"企业流量已用完，培训关闭","nickName":"【系统消息】","userAction":16}';
                             $message->send_group_msg(['admin',$channel,$msg]);
 
                             $where = [];
@@ -309,13 +306,17 @@ class CallbackModel
         Log::write('createRoom','call');
         $redis = Yaf_Registry::get('redis');
         $channel = substr($array['channel_id'],5);
-        $jsOrder = json_decode($redis->hget('Live',$channel),true);
+        $jsData = json_decode($redis->hget('Live',$channel),true);
+        if(empty($jsData)){
+            $channel = substr($array['channel_id'],5,8);
+            $jsData = json_decode($redis->hget('Meeting',$channel),true);
+        }
         $usersDetail = Db::name('users_detail');
-        $class = $usersDetail->field('id,firm,class')->where('id',$jsOrder['udid'])->find();
+        $class = $usersDetail->field('id,firm,class')->where('id',$jsData['udid'])->find();
         if(!$class['class']){
             $video = new Videos();
             $classid = $video->createClass($class['firm'].'-'.$class['id']);
-            $usersDetail->where('id',$jsOrder['udid'])->update(['class'=>$classid]);
+            $usersDetail->where('id',$jsData['udid'])->update(['class'=>$classid]);
         }
         $lastSql = Db::name('users_detail')->getLastSql();
         Log::write($lastSql,'sql');
@@ -332,8 +333,6 @@ class CallbackModel
         $channel = substr($array['channel_id'],5);
         $liveSet = new Lives();
         $liveSet->channelSetStatus(strtotime(date('Y-m-d H:i'))+300,$channel,0);//关闭推流
-//        $message = new Messages();
-//        $message->destroy_group([$channel]);//解散群组
         Log::write($array,'array');
     }
 
@@ -346,25 +345,25 @@ class CallbackModel
         $channel = $array['GroupId'];
         $video = new Videos();
         $i=0;
-        do{
-            sleep(6);
-            $plays = $video->describeVodPlayInfo($channel);//依照视频名称前缀获取视频信息
-            $i++;
-            if($i > 99)
-            {
-                $msg = '依照视频名称前缀获取视频信息失败超过 99 次,强制结束';
-                Log::write($msg,'error');
-                die;
-            }
-        }while(!is_array($plays));
-
         $where['udid'] = $array['Owner_Account'];
         $where['channel'] = $channel;
         $live = Db::name('live_list')->field('id,status')->where($where)->find();
+        $meeting = Db::name('meeting')->field('id,status')->where($where)->find();
         $redis = Yaf_Registry::get('redis');
         if($live['status'] == 5){
+            do{
+                sleep(6);
+                $plays = $video->describeVodPlayInfo($channel);//依照视频名称前缀获取视频信息
+                $i++;
+                if($i > 99)
+                {
+                    $msg = '依照视频名称前缀获取视频信息失败超过 99 次,强制结束';
+                    Log::write($msg,'error');
+                    die;
+                }
+            }while(!is_array($plays));
             $TaskId = $video->concatVideo($plays,$channel);//视频拼接
-            $task['id'] = $meeting['id'];
+            $task['id'] = $live['id'];
             $task['udid'] = $array['Owner_Account'];
             $task['channel'] = $channel;
             $task['task'] = $TaskId;
@@ -373,23 +372,33 @@ class CallbackModel
             $task['status'] = 7;
             $redis->hset('Task',$TaskId,json_encode($task));
             Db::name('live_list')->where(['id'=>$live['id']])->update(['status'=>7,'task'=>$TaskId]);
-        }else{
-            $meeting = Db::name('meeting')->field('id,status')->where($where)->find();
-            if($meeting['status'] == 5){
-                $TaskId = $video->concatVideo($plays,$channel);//视频拼接
-                $task['id'] = $meeting['id'];
-                $task['udid'] = $array['Owner_Account'];
-                $task['channel'] = $channel;
-                $task['task'] = $TaskId;
-                $task['type'] = 'meeting';
-                $task['time'] = time();
-                $task['status'] = 7;
-                $redis->hset('Task',$TaskId,json_encode($task));
-                Db::name('meeting')->where(['id'=>$meeting['id']])->update(['status'=>7,'task'=>$TaskId]);
-            }else{
-                foreach ($plays as $v) {
-                    $video->deleteVodFile($v['fileId']);//删除视频
+        }elseif($meeting['status'] == 5){
+            do{
+                sleep(6);
+                $plays = $video->describeVodPlayInfo($channel.'_m_');//依照视频名称前缀获取视频信息
+                $i++;
+                if($i > 99)
+                {
+                    $msg = '依照视频名称前缀获取视频信息失败超过 99 次,强制结束';
+                    Log::write($msg,'error');
+                    die;
                 }
+            }while(!is_array($plays));
+            $TaskId = $video->concatVideo($plays,$channel);//视频拼接
+            $task['id'] = $meeting['id'];
+            $task['udid'] = $array['Owner_Account'];
+            $task['channel'] = $channel;
+            $task['task'] = $TaskId;
+            $task['type'] = 'meeting';
+            $task['time'] = time();
+            $task['status'] = 7;
+            $redis->hset('Task',$TaskId,json_encode($task));
+            Db::name('meeting')->where(['id'=>$meeting['id']])->update(['status'=>7,'task'=>$TaskId]);
+
+        }else{
+            $plays = $video->describeVodPlayInfo($channel);//依照视频名称前缀获取视频信息
+            foreach ($plays as $v) {
+                $video->deleteVodFile($v['fileId']);//删除视频
             }
         }
         $lastSql = Db::name('live_list')->getLastSql();
