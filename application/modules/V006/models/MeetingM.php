@@ -19,7 +19,7 @@ class MeetingModel extends ModelModel
         $data['status']=1;
         $play_time = date('Y-m-d H:i:s');
         $data['play_time'] = $play_time;
-        $channel = $user['id'].'_'.dechex(strtotime($play_time));
+        $channel = dechex(strtotime($play_time));
         $data['channel'] = $channel;
         $data['click'] = 0;
         $data['viewing'] = 0;
@@ -37,16 +37,16 @@ class MeetingModel extends ModelModel
         Db::name('mike')->insert($mike);
         $list['udid'] = $user['id'];
         $list['mid'] = $mid;
-        $list['channel'] = $data['channel'];
+        $list['channel'] = $channel;
         $live = new Lives();
         $time = strtotime(date('Y-m-d H:i')) +300;
-        $list['rtmp'] = $live->getPushUrl($channel,$time);
-        $list['myurl'] = $live->rtmpLivePlay($channel,$time);
+        $list['rtmp'] = $live->getPushUrl($channel.'_m_'.$user['id'],$time);
+        $list['myurl'] = $live->rtmpLivePlay($channel.'_m_'.$user['id'],$time);
         $message = new Messages();
         $message->create_group(['AVChatRoom',$channel,(string)$user['id']]);
-        $list['content'] ='Live training会议通知！目前有一个会议请您参加！';
-        $list['message'] ='会议开启成功，上麦成功';
-        $list['name'] =$user['nickname'].'的视频会议';
+        $list['content'] ='Live training培训通知！目前有一个即时培训请您参加！';
+        $list['message'] ='培训开启成功，上麦成功';
+        $list['name'] =$user['nickname'].'的即时培训';
         $list['status'] = '1';
 
         return $list;
@@ -57,28 +57,23 @@ class MeetingModel extends ModelModel
         $where['id']=$data['mid'];
         $where['status']=1;
         $where['firm']=$user['firm'];
-        $channel = Db::name('meeting')
-            ->field('channel,click')
+        $meeting = Db::name('meeting')
+            ->field('udid,channel,click')
             ->where($where)
             ->find();
-        if(!$channel){
+        if(!$meeting){
             $data['status'] = 0;
         }
         switch ($data['status']){
             case 1:
-                $list['channel'] = $channel['channel'];
-                $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
-                $list['play'] = $play['play'];
-                $list['click'] = $channel['click']+1;
                 Db::name('meeting')->where(['id'=>$data['mid']])->inc('click')->setInc('viewing');
                 $live = new Lives();
-                $list['url'] = $live->getPlayUrl($channel['channel']);
-                $list['message'] = '进入会议';
-                $list['mid'] = $data['mid'];
+                $list['url'] = $live->getPlayUrl($meeting['channel'].'_m_'.$meeting['udid']);
+                $list['info'] = $this->infoAction($data['mid'],$user['firm']);
                 break;
             case 2:
                 Db::name('meeting')->where(['id'=>$data['mid']])->setDec('click');
-                $list['message'] = '离开会议';
+                $list['message'] = '离开培训';
                 break;
             default:
                 $list['message'] = '未知房间';
@@ -97,7 +92,7 @@ class MeetingModel extends ModelModel
         Db::name('mike')->where(['mid'=>$data['mid'],'status'=>1])->update(['status'=>2]);
         Db::name('meeting')->where($where)->update(['play'=>$play['play'],'status'=>5]);
         $list['channel'] = $meeting['channel'];
-        $list['message'] = '会议关闭成功';
+        $list['message'] = '培训关闭成功';
         sleep(1);
         $message = new Messages();
         $message->destroy_group([$meeting['channel']]);
@@ -109,13 +104,13 @@ class MeetingModel extends ModelModel
         $where['id']=$data['mid'];
         $where['status']=1;
         $where['firm']=$firm;
-        $channel = Db::name('meeting')
+        $meeting = Db::name('meeting')
             ->field('channel')
             ->where($where)
             ->find();
         $offset = ($data['page']-1)*$number;
         $message = new Messages();
-        $info = $message->get_group_member_info([$channel['channel'],$number,$offset]);
+        $info = $message->get_group_member_info([$meeting['channel'],$number,$offset]);
         $users = [];
         if(!empty($info['MemberNum'])){
             foreach ($info['MemberList'] as$k=> $v){
@@ -187,23 +182,25 @@ class MeetingModel extends ModelModel
             $msg['message'] = '麦序已满';
         }else{
             $meeting = Db::name('meeting')->field('udid,channel')->where(['id'=>$mid])->find();
-            $channel = $meeting['channel'].'_'.$user['id'];
+            $channel = $meeting['channel'];
+            $schannel = $channel.'_s_'.$user['id'];
+            $mchannel = $channel.'_m_'.$meeting['udid'];
             $time = strtotime(date('Y-m-d H:i'))+300;
             $live = new Lives();
-            $channels[] = $meeting['channel'];
+            $channels[] = $mchannel;
             $i=0;
             foreach ($mikes as $v){
                 if($v['udid'] != $user['id']) {
                     if ($status == 1) {
                         if ($meeting['udid'] != $v['udid']) {
-                            $channels[] = $meeting['channel'] . '_' . $v['udid'];
+                            $channels[] = $channel.'_s_'.$v['udid'];
                         }
                     } else {
                         $msg['allurl'][$i]['udid'] = $v['udid'];
                         if ($meeting['udid'] != $v['udid']) {
-                            $msg['allurl'][$i]['url'] = $live->rtmpLivePlay($meeting['channel'] . '_' . $v['udid'], $time);
+                            $msg['allurl'][$i]['url'] = $live->rtmpLivePlay($channel.'_s_'.$v['udid'], $time);
                         } else {
-                            $msg['allurl'][$i]['url'] = $live->rtmpLivePlay($meeting['channel'], $time);
+                            $msg['allurl'][$i]['url'] = $live->rtmpLivePlay($mchannel, $time);
                         }
                         $i++;
                     }
@@ -217,24 +214,24 @@ class MeetingModel extends ModelModel
                     $mike->where($where)->setField('status', 2);
                     $msg['message'] = '您已下麦';
                     $msg['status'] = '2';
-                    $msg['url'] = $live->getPlayUrl($meeting['channel']);
-                    $live->channelSetStatus($time,$channel,0);//关闭推流
+                    $msg['url'] = $live->getPlayUrl($mchannel);
+                    $live->channelSetStatus($time,$schannel,0);//关闭推流
                     break;
                 case 2:
                     $msg['message'] = '上麦成功';
                     $msg['status'] = '1';
-                    $msg['rtmp'] = $live->getPushUrl($channel,$time);
-                    $msg['myurl'] = $live->rtmpLivePlay($channel,$time);
-                    $live->channelSetStatus($time,$channel,1);//开启推流
+                    $msg['rtmp'] = $live->getPushUrl($schannel,$time);
+                    $msg['myurl'] = $live->rtmpLivePlay($schannel,$time);
+                    $live->channelSetStatus($time,$schannel,1);//开启推流
                     $where['status'] = 2;
                     $mike->where($where)->setField('status', 1);
                     break;
                 default:
                     $msg['message'] = '上麦成功';
                     $msg['status'] = '1';
-                    $msg['rtmp'] = $live->getPushUrl($channel,$time);
-                    $msg['myurl'] = $live->rtmpLivePlay($channel,$time);
-                    $live->channelSetStatus($time,$channel,1);//开启推流
+                    $msg['rtmp'] = $live->getPushUrl($schannel,$time);
+                    $msg['myurl'] = $live->rtmpLivePlay($schannel,$time);
+                    $live->channelSetStatus($time,$schannel,1);//开启推流
                     $where['status'] = 1;
                     $mike->insert($where);
                     break;
@@ -248,9 +245,10 @@ class MeetingModel extends ModelModel
     {
         $meeting = Db::name('meeting')->field('udid,channel')->where(['id'=>$mid])->find();
         $udids = Db::name('mike')->field('udid')->where(['firm'=>$user['firm'],'mid'=>$mid,'status'=>1,'udid'=>['not in',$meeting['udid']]])->select();
-        $channels[] = $meeting['channel'];
+        $channel = $meeting['channel'];
+        $channels[] = $channel.'_m_'.$meeting['udid'];
         foreach ($udids as $v){
-            $channels[] = $meeting['channel'].'_'.$v['udid'];
+            $channels[] = $channel.'_s_'.$v['udid'];
         }
         $live = new Lives();
         $stream = $live->stream($channels);
@@ -266,5 +264,54 @@ class MeetingModel extends ModelModel
             $msg['message'] =$stream;
         }
         return $msg;
+    }
+
+    public function listsAction($firm,$page,$number=PAGE_NUMBER)
+    {
+        $meeting['lists'] = Db::name('meeting')
+            ->field('m.id as mid,left(right(m.play_time, 8), 5) as play_time,m.password,m.click,m.status,m.name,ud.avatar')->alias('m')
+            ->join('users_detail ud','m.udid = ud.id')
+            ->where(['m.firm'=>$firm,'m.status'=>['in','1,9']])
+            ->page($page,$number)
+            ->order('m.status asc')
+            ->select();
+        $data['page'] = $page;
+        $data['count'] = Db::name('meeting')->where(['firm'=>$firm,'status'=>['in','1,9']])->count();
+        return $meeting;
+    }
+
+    public function videoAction($mid,$firm)
+    {
+        $meeting = Db::name('meeting');
+        $meeting->where(['id'=>$mid,'firm'=>$firm])->setInc('viewing');
+        $meetingDb = $meeting ->field('video')->where(['id'=>$mid,'firm'=>$firm,'status'=>9])->find();
+        $video = new Videos();
+        $transcodeList = $video->getVideoInfo($meetingDb['video']);
+        if(is_array($transcodeList)){
+            foreach ($transcodeList['transcodeList'] as $v){
+                $data['url'][] =$v['url'];
+            }
+        }else{
+            $data['url'][] ='url地址出错,请联系开发人员检查';
+        }
+        $data['info'] = $this->infoAction($mid,$firm);
+        return $data;
+    }
+    
+    public function infoAction($mid,$firm)
+    {
+        $data = Db::name('meeting')
+            ->field('m.id as mid,m.name,m.password,m.channel,m.play_time,m.play,m.click,m.status,m.viewing,ud.nickname,ud.avatar')->alias('m')
+            ->join('users_detail ud','m.udid = ud.id')
+            ->where(['m.id'=>$mid,'m.firm'=>$firm])
+            ->find();
+        if($data['status']==1){
+            $where['id']=$mid;
+            $where['status']=1;
+            $where['firm']=$firm;
+            $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
+            $data['play'] = $play['play'];
+        }
+        return $data;
     }
 }

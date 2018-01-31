@@ -12,7 +12,7 @@ Yaf_Loader::import(MODULES_PATH.'V006/models/MeetingM.php');
 class MeetingController extends Controller
 {
     /**
-     * 开始会议
+     * 开始培训
      */
     public function startAction()
     {
@@ -20,10 +20,15 @@ class MeetingController extends Controller
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
+                'name' => 'require|chsSymbol|min:2|max:16',
                 'password' => 'number|length:6|between:100000,999999',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
+                'name.require' => '课程名称不能为空',
+                'name.chsSymbol' => '课程名称只允许汉字、字母、数字和全角标点符号',
+                'name.min' => '课程名称不能小于2个字符',
+                'name.max' => '课程名称不能超过16个字符',
                 'password.number' => '密码只能是数字',
                 'password.length' => '密码长度只能为6位',
                 'password.between' => '密码范围只能在100000~999999之间',
@@ -55,7 +60,7 @@ class MeetingController extends Controller
     }
 
     /**
-     * 进入会议
+     * 进入培训
      */
     public function enterAction()
     {
@@ -68,10 +73,10 @@ class MeetingController extends Controller
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
-                'mid.require' => '会议不能为空',
-                'mid.number' => '会议类型错误',
-                'mid.egt' => '会议错误',
-                'mid.exist' => '会议不存在',
+                'mid.require' => '培训不能为空',
+                'mid.number' => '培训类型错误',
+                'mid.egt' => '培训错误',
+                'mid.exist' => '培训不存在',
                 'status.require' => '房间操作类型不能为空',
                 'status.number' => '房间操作类型错误',
                 'status.between' => '房间操作类型不在范围内',
@@ -104,7 +109,7 @@ class MeetingController extends Controller
     }
 
     /**
-     * 关闭会议
+     * 关闭培训
      */
     public function endAction()
     {
@@ -116,10 +121,10 @@ class MeetingController extends Controller
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
-                'mid.require' => '会议不能为空',
-                'mid.number' => '会议类型错误',
-                'mid.egt' => '会议错误',
-                'mid.exist' => '会议不存在',
+                'mid.require' => '培训不能为空',
+                'mid.number' => '培训类型错误',
+                'mid.egt' => '培训错误',
+                'mid.exist' => '培训不存在',
             ]);
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);
@@ -160,10 +165,10 @@ class MeetingController extends Controller
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
-                'mid.require' => '会议不能为空',
-                'mid.number' => '会议类型错误',
-                'mid.egt' => '会议错误',
-                'mid.exist' => '会议不存在',
+                'mid.require' => '培训不能为空',
+                'mid.number' => '培训类型错误',
+                'mid.egt' => '培训错误',
+                'mid.exist' => '培训不存在',
                 'page.require' => '页码不能为空',
                 'page.number' => '页码类型错误',
                 'page.egt' => '起始页过小',
@@ -203,10 +208,10 @@ class MeetingController extends Controller
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
-                'mid.require' => '会议不能为空',
-                'mid.number' => '会议类型错误',
-                'mid.egt' => '会议错误',
-                'mid.exist' => '会议不存在',
+                'mid.require' => '培训不能为空',
+                'mid.number' => '培训类型错误',
+                'mid.egt' => '培训错误',
+                'mid.exist' => '培训不存在',
             ]);
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);
@@ -248,10 +253,10 @@ class MeetingController extends Controller
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
-                'mid.require' => '会议不能为空',
-                'mid.number' => '会议类型错误',
-                'mid.egt' => '会议错误',
-                'mid.exist' => '会议不存在',
+                'mid.require' => '培训不能为空',
+                'mid.number' => '培训类型错误',
+                'mid.egt' => '培训错误',
+                'mid.exist' => '培训不存在',
             ]);
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);
@@ -264,6 +269,86 @@ class MeetingController extends Controller
                         $code = 400;
                         unset($data['code']);
                     }
+                }else{
+                    $code = 300;
+                    $data['message'] = '您的账户已在其他设备上登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $this->getRequest()->getRequest();
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 会议列表
+     */
+    public function listsAction()
+    {
+        if($this->getRequest()->isPost()){
+            $content = $this->getRequest()->getPost();
+            $validate = new Validate([
+                'token' => 'require',
+                'page' => 'require|number|egt:1',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'page.require' => '页码不能为空',
+                'page.number' => '页码类型错误',
+                'page.egt' => '起始页过小',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $meeting = new MeetingModel();
+                    $page = $content['page'];
+                    $data = $meeting->listsAction($user['firm'],$page);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '您的账户已在其他设备上登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $this->getRequest()->getRequest();
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 观看回放
+     */
+    public function videoAction()
+    {
+        if($this->getRequest()->isPost()){
+            $content = $this->getRequest()->getPost();
+            $validate = new Validate([
+                'token' => 'require',
+                'mid' => 'require|number|egt:1|exist:meeting,id',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'mid.require' => '培训不能为空',
+                'mid.number' => '培训类型错误',
+                'mid.egt' => '培训错误',
+                'mid.exist' => '培训不存在',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $meeting = new MeetingModel();
+                    $data = $meeting->videoAction($content['mid'],$user['firm']);
+                    $code = 200;
                 }else{
                     $code = 300;
                     $data['message'] = '您的账户已在其他设备上登录';
