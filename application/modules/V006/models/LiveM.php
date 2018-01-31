@@ -6,11 +6,9 @@
  * Time: 16:13
  */
 
-Yaf_Loader::import(EXTEND_PATH.'/qlive/Lives.php');
-Yaf_Loader::import(EXTEND_PATH.'/qvideo/Videos.php');
-Yaf_Loader::import(EXTEND_PATH.'/qmessage/Messages.php');
+Yaf_Loader::import(MODULES_PATH.'V006/models/ModelM.php');
 
-class LiveModel
+class LiveModel extends ModelModel
 {
 
     public function meetingAction($firm)

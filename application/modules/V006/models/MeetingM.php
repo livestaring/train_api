@@ -6,10 +6,9 @@
  * Time: 10:12
  */
 
-Yaf_Loader::import(EXTEND_PATH.'/qmessage/Messages.php');
-Yaf_Loader::import(EXTEND_PATH.'/qlive/Lives.php');
+Yaf_Loader::import(MODULES_PATH.'V006/models/ModelM.php');
 
-class MeetingModel
+class MeetingModel extends ModelModel
 {
     public function startAction($data,$user)
     {
