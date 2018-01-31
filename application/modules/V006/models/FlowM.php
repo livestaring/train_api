@@ -18,7 +18,7 @@ class FlowModel
             ->join('firm fi','fi.id = fl.fid')
             ->where(['fi.code'=>$firm,'fl.cid'=>0,'fl.parent'=>0])
             ->find();
-        $msg['gbyte'] = (($data['mbyte'] - $data['consume'])/1024);
+        $msg['gbyte'] = round(($data['mbyte'] - $data['consume'])/1024,4);
         if(round($data['mbyte']*0.8) <= $data['consume']+10240){
             $msg['message'] = '企业可用流量小于'.$msg['gbyte'].'G';
         }else{
