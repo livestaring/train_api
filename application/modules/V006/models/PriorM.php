@@ -259,7 +259,7 @@ class PriorModel
         return $msg;
     }
 
-    public function delPriorAction($user,$llid)
+    public function delAction($user,$llid)
     {
         $where['id'] =$llid;
         $where['firm'] =$user['firm'];

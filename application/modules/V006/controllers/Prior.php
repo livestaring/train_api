@@ -379,7 +379,7 @@ class PriorController extends Controller
                 if($user){
                     $prior = new PriorModel();
                     $llid = $content['llid'];
-                    $data = $prior->delPriorAction($user,$llid);
+                    $data = $prior->delAction($user,$llid);
                     $code = 200;
                 }else{
                     $code = 300;
