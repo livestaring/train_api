@@ -314,4 +314,17 @@ class MeetingModel extends ModelModel
         }
         return $data;
     }
+
+    public function delAction($user,$mid)
+    {
+        $where['id'] =$mid;
+        $where['firm'] =$user['firm'];
+        $where['status'] =9;
+        if(!$user['type']){
+            $where['udid'] =$user['id'];
+        }
+        Db::name('meeting')->where($where)->update(['status'=>0]);
+        $msg['message'] = '会议删除成功';
+        return $msg;
+    }
 }
