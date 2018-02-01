@@ -388,7 +388,12 @@ class MeetingController extends Controller
                     $meeting = new MeetingModel();
                     $mid = $content['mid'];
                     $data = $meeting->delAction($user,$mid);
-                    $code = 200;
+                    if(empty($data['code'])){
+                        $code = 200;
+                    }else{
+                        $code = 400;
+                        unset($data['code']);
+                    }
                 }else{
                     $code = 300;
                     $data['message'] = '您的账户已在其他设备上登录';

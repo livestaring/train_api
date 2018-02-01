@@ -323,8 +323,13 @@ class MeetingModel extends ModelModel
         if(!$user['type']){
             $where['udid'] =$user['id'];
         }
-        Db::name('meeting')->where($where)->update(['status'=>0]);
-        $msg['message'] = '会议删除成功';
+        $del = Db::name('meeting')->where($where)->update(['status'=>0]);
+        if($del){
+            $msg['message'] = '会议删除成功';
+        }else{
+            $msg['message'] = '会议删除失败';
+            $msg['code'] = 400;
+        }
         return $msg;
     }
 }
