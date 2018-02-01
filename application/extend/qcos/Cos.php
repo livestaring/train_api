@@ -17,7 +17,7 @@ class Cos
         'region' => 'bj',   // bucket所属地域：华北 'tj' 华东 'sh' 华南 'gz'
         'timeout' => 60
     ];
-    private $bucket = 'livetrain';
+    private $bucket = BUCKET;
 
     //上传文件
     public function upload($src,$dst)
