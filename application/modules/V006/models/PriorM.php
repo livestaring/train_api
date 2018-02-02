@@ -115,7 +115,7 @@ class PriorModel
             }
             Db::name('enroll')->insertAll($add);
             $msg['content'] ='Live training新培训通知！ 培训名称：'.$data['name'].'；培训时间：'.$data['date'].' '.substr($data['start_time'],0,5).'-'.substr($data['end_time'],0,5).'；请您准时参加！';
-            $time = strtotime($data['date'].' '.$data['start_time']) - 1800;
+            $time = strtotime($data['date'].' '.substr($data['start_time'],0,5)) - 1800;
             $redis = Yaf_Registry::get('redis');
             $redis->hset('Push',$time, json_encode(['users'=>$data['notify'],'llid'=>$llid]));
         }
@@ -249,11 +249,10 @@ class PriorModel
             }
             Db::name('enroll')->insertAll($add);
             $msg['content'] ='Live training新培训通知！ 培训名称：'.$data['name'].'；培训时间：'.$data['date'].' '.substr($data['start_time'],0,5).'-'.substr($data['end_time'],0,5).'；请您准时参加！';
-            $time = strtotime($data['date'].' '.$data['start_time']) - 1800;
+            $time = strtotime($data['date'].' '.substr($data['start_time'],0,5)) - 1800;
             $redis = Yaf_Registry::get('redis');
             $redis->hset('Push',$time, json_encode(['users'=>$data['notify'],'llid'=>$llid]));
         }
-
         $msg['llid'] = $llid;
         $msg['message'] = '课程修改成功';
         return $msg;
