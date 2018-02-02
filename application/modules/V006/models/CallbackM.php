@@ -123,6 +123,7 @@ class CallbackModel extends ModelModel
                     $channel = substr($list['channel_id'],5);
                     $redis = Yaf_Registry::get('redis');
                     $jsLive = json_decode($redis->hget('Live',$channel),true);
+                    $redis->hdel('Live',$channel);
                     if(!empty($jsLive)) {
                         $fid = Db::name('users_detail')
                             ->field('fi.id,fi.code,ud.phone')->alias('ud')
@@ -191,6 +192,7 @@ class CallbackModel extends ModelModel
                     $channel = substr($list['channel_id'],5,8);
                     $redis = Yaf_Registry::get('redis');
                     $jsMeeting = json_decode($redis->hget('Meeting',$channel),true);
+                    $redis->hdel('Meeting',$channel);
                     if(!empty($jsMeeting)){
                         $fid = Db::name('users_detail')
                             ->field('fi.id,fi.code,ud.phone')->alias('ud')
@@ -307,9 +309,11 @@ class CallbackModel extends ModelModel
         $redis = Yaf_Registry::get('redis');
         $channel = substr($array['channel_id'],5);
         $jsData = json_decode($redis->hget('Live',$channel),true);
+        $redis->hdel('Live',$channel);
         if(empty($jsData)){
             $channel = substr($array['channel_id'],5,8);
             $jsData = json_decode($redis->hget('Meeting',$channel),true);
+            $redis->hdel('Meeting',$channel);
         }
         $usersDetail = Db::name('users_detail');
         $class = $usersDetail->field('id,firm,class')->where('id',$jsData['udid'])->find();
@@ -321,7 +325,6 @@ class CallbackModel extends ModelModel
         $lastSql = Db::name('users_detail')->getLastSql();
         Log::write($lastSql,'sql');
         Log::write($array,'array');
-        $redis->hdel('Live',$channel);
     }
 
     /**
@@ -415,51 +418,40 @@ class CallbackModel extends ModelModel
         if(empty($data['status'])){
             $redis = Yaf_Registry::get('redis');
             $task = json_decode($redis->hget('Task',$data['vodTaskId']),true);
+            $redis->hdel('Task',$data['vodTaskId']);
+            $video = new Videos();
+            $fileId = $data['fileInfo'][0]['fileId'];
+            $TaskId = $video->convertVodFile($fileId);
+            $task['task'] = $TaskId;
+            $task['status'] = 8;
+            $where['id'] = $task['id'];
+            $where['status'] = 7;
+            $redis->hset('Task',$TaskId,json_encode($task));
+
             if($task['type'] == 'live_list'){
-                $where['id'] = $task['id'];
-                $where['status'] = 7;
                 $liveDb = Db::name('live_list')->field('id,task')->where($where)->find();
                 if($data['vodTaskId'] == $liveDb['task'])
                 {
-                    $video = new Videos();
-                    $fileId = $data['fileInfo'][0]['fileId'];
-                    $redis->hdel('Task',$data['vodTaskId']);
-                    $TaskId = $video->convertVodFile($fileId);
-                    $task['task'] = $TaskId;
-                    $task['status'] = 8;
-                    $redis->hset('Task',$TaskId,json_encode($task));
-
                     $where['id'] = $liveDb['id'];
                     $upData['status'] = 8;
                     $upData['task'] = $TaskId;
                     Db::name('live_list')->where($where)->update($upData);
                 }
                 $lastSql = Db::name('live_list')->getLastSql();
-                Log::write($lastSql,'sql');
             }
 
             if($task['type'] == 'meeting'){
-                $where['id'] = $task['id'];
-                $where['status'] = 7;
                 $meeting = Db::name('meeting')->field('id,task')->where($where)->find();
                 if($data['vodTaskId'] == $meeting['task'])
                 {
-                    $video = new Videos();
-                    $fileId = $data['fileInfo'][0]['fileId'];
-                    $redis->hdel('Task',$data['vodTaskId']);
-                    $TaskId = $video->convertVodFile($fileId);
-                    $task['task'] = $TaskId;
-                    $task['status'] = 8;
-                    $redis->hset('Task',$TaskId,json_encode($task));
-
                     $where['id'] = $meeting['id'];
                     $upData['status'] = 8;
                     $upData['task'] = $TaskId;
                     Db::name('meeting')->where($where)->update($upData);
                 }
                 $lastSql = Db::name('meeting')->getLastSql();
-                Log::write($lastSql,'sql');
             }
+            Log::write($lastSql,'sql');
         }
         Log::write($data,'array');
     }
@@ -472,9 +464,10 @@ class CallbackModel extends ModelModel
         Log::write('change','call');
         $redis = Yaf_Registry::get('redis');
         $task = json_decode($redis->hget('Task',$data['vodTaskId']),true);
+        $redis->hdel('Task',$data['vodTaskId']);
+        $where['id'] = $task['id'];
+        $where['status'] = 8;
         if($task['type'] == 'live_list'){
-            $where['id'] = $task['id'];
-            $where['status'] = 8;
             $liveDb = Db::name('live_list')->field('id,task')->where($where)->find();
             if($data['vodTaskId'] == $liveDb['task'])
             {
@@ -493,17 +486,11 @@ class CallbackModel extends ModelModel
                         $video->deleteVodFile($v['fileId']);//删除视频
                     }
                 }
-                $redis = Yaf_Registry::get('redis');
-                $redis->hdel('Task',$data['vodTaskId']);
             }
             $lastSql = Db::name('live_list')->getLastSql();
-            Log::write($lastSql,'sql');
-            Log::write($data,'array');
         }
 
         if($task['type'] == 'meeting'){
-            $where['id'] = $task['id'];
-            $where['status'] = 8;
             $liveDb = Db::name('meeting')->field('id,task')->where($where)->find();
             if($data['vodTaskId'] == $liveDb['task'])
             {
@@ -522,13 +509,11 @@ class CallbackModel extends ModelModel
                         $video->deleteVodFile($v['fileId']);//删除视频
                     }
                 }
-                $redis = Yaf_Registry::get('redis');
-                $redis->hdel('Task',$data['vodTaskId']);
             }
             $lastSql = Db::name('meeting')->getLastSql();
-            Log::write($lastSql,'sql');
-            Log::write($data,'array');
         }
+        Log::write($lastSql,'sql');
+        Log::write($data,'array');
     }
 
     public function aliPayAction($content)
