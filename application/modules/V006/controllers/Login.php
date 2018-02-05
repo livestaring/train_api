@@ -309,10 +309,10 @@ class LoginController extends Controller
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
-                'llid.require' => '员工不能为空',
-                'llid.number' => '员工类型错误',
-                'llid.egt' => '员工错误',
-                'llid.exist' => '员工不存在',
+                'udid.require' => '员工不能为空',
+                'udid.number' => '员工类型错误',
+                'udid.egt' => '员工错误',
+                'udid.exist' => '员工不存在',
             ]);
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);
