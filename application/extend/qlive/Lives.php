@@ -106,6 +106,7 @@ class Lives
     {
         if(self::APPID && self::APIKEY) return true;
     }
+
     /**
      * 获取推流地址
      * 如果不传key和过期时间，将返回不含防盗链的url
@@ -376,9 +377,9 @@ class Lives
      * @param int $udid 用户ID
      * @return string $json 返回结果
      */
-    public function stream($udid=[])
+    public function stream($udids=[],$type=1)
     {
-        if(!is_array($udid)){
+        if(!is_array($udids)){
             return '用户ID需要是数组';
         }
         if (!$this->checkAuth()) return false;
@@ -390,220 +391,611 @@ class Lives
             'sign' => md5(self::APIKEY.$time),
         ));
         $color = '0x000000';
-        switch (count($udid)){
-            case 1:
-                $udid1 =  self::BIZID .'_'. $udid[0];
-                $body = [
-                    'timestamp'=>$time,
-                    'eventId'=>$time,
-                    'interface'=>[
-                        'interfaceName'=>"Mix_StreamV2",
-                        'para'=>[
-                            'appid'=>self::APPID,
-                            'interface'=>'mix_streamv2.start_mix_stream_advanced',
-                            'mix_stream_session_id'=>$udid1,
-                            'output_stream_id'=>$udid1,
-                            'output_stream_type'=>0,
-                            'input_stream_list'=>[
-                                [
-                                    'input_stream_id'=>'',
-                                    'layout_params'=>[
-                                        'image_layer' => 1,
-                                        'input_type'=>3,
-                                        'color'=>$color,
-                                        'image_width'=>750,
-                                        'image_height'=>750
-                                    ]
-                                ],
-                                [
-                                    'input_stream_id'=>$udid1,
-                                    'layout_params'=>[
-                                        'image_layer' => 2,
-                                        'image_width'=>750,
-                                        'image_height'=>750
-                                    ]
+        $udid1 =  self::BIZID .'_'. $udids[0];
+        if($type == 1){//田字格模式
+            switch (count($udids)){
+                case 1:
+                    $para = [
+                        'appid'=>self::APPID,
+                        'interface'=>'mix_streamv2.start_mix_stream_advanced',
+                        'mix_stream_session_id'=>$udid1,
+                        'output_stream_id'=>$udid1,
+                        'output_stream_type'=>0,
+                        'input_stream_list'=>[
+                            [
+                                'input_stream_id'=>'',
+                                'layout_params'=>[
+                                    'image_layer' => 1,
+                                    'input_type'=>3,
+                                    'color'=>$color,
+                                    'image_width'=>750,
+                                    'image_height'=>750
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid1,
+                                'layout_params'=>[
+                                    'image_layer' => 2,
+                                    'image_width'=>750,
+                                    'image_height'=>750
                                 ]
                             ]
                         ]
-                    ],
-                ];
-                break;
-            case 2:
-                $udid1 =  self::BIZID .'_'. $udid[0];
-                $udid2 =  self::BIZID .'_'. $udid[1];
-                $body = [
-                    'timestamp'=>$time,
-                    'eventId'=>$time,
-                    'interface'=>[
-                        'interfaceName'=>"Mix_StreamV2",
-                        'para'=>[
-                            'appid'=>self::APPID,
-                            'interface'=>'mix_streamv2.start_mix_stream_advanced',
-                            'mix_stream_session_id'=>$udid1,
-                            'output_stream_id'=>$udid1,
-                            'output_stream_type'=>0,
-                            'mix_stream_template_id'=>390,
-                            'input_stream_list'=>[
-                                [
-                                    'input_stream_id'=>'',
-                                    'layout_params'=>[
-                                        'image_layer' => 1,
-                                        'input_type'=>3,
-                                        'color'=>$color,
-                                        'image_width'=>750,
-                                        'image_height'=>750
-                                    ]
-                                ],
-                                [
-                                    'input_stream_id'=>$udid1,
-                                    'layout_params'=>[
-                                        'image_layer' => 2,
-                                    ]
-                                ],
-                                [
-                                    'input_stream_id'=>$udid2,
-                                    'layout_params'=>[
-                                        'image_layer' => 3,
-                                    ]
+                    ];
+                    break;
+                case 2:
+                    $udid2 =  self::BIZID .'_'. $udids[1];
+                    $para = [
+                        'appid'=>self::APPID,
+                        'interface'=>'mix_streamv2.start_mix_stream_advanced',
+                        'mix_stream_session_id'=>$udid1,
+                        'output_stream_id'=>$udid1,
+                        'output_stream_type'=>0,
+                        'mix_stream_template_id'=>390,
+                        'input_stream_list'=>[
+                            [
+                                'input_stream_id'=>'',
+                                'layout_params'=>[
+                                    'image_layer' => 1,
+                                    'input_type'=>3,
+                                    'color'=>$color,
+                                    'image_width'=>750,
+                                    'image_height'=>750
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid1,
+                                'layout_params'=>[
+                                    'image_layer' => 2,
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid2,
+                                'layout_params'=>[
+                                    'image_layer' => 3,
+                                ]
 
-                                ]
                             ]
                         ]
-                    ],
-                ];
-                break;
-            case 3:
-                $udid1 =  self::BIZID .'_'. $udid[0];
-                $udid2 =  self::BIZID .'_'. $udid[1];
-                $udid3 =  self::BIZID .'_'. $udid[2];
-                $body = [
-                    'timestamp'=>$time,
-                    'eventId'=>$time,
-                    'interface'=>[
-                        'interfaceName'=>"Mix_StreamV2",
-                        'para'=>[
-                            'appid'=>self::APPID,
-                            'interface'=>'mix_streamv2.start_mix_stream_advanced',
-                            'mix_stream_session_id'=>$udid1,
-                            'output_stream_id'=>$udid1,
-                            'input_stream_list'=>[
-                                [
-                                    'input_stream_id'=>'',
-                                    'layout_params'=>[
-                                        'image_layer' => 1,
-                                        'input_type'=>3,
-                                        'color'=>$color,
-                                        'image_width'=>750,
-                                        'image_height'=>750
-                                    ]
-                                ],
-                                [
-                                    'input_stream_id'=>$udid1,
-                                    'layout_params'=>[
-                                        'image_layer' => 2,
-                                        'image_width'=>375,
-                                        'image_height'=>375,
-                                        'location_x'=>0,
-                                        'location_y'=>0
-                                    ]
-                                ],
-                                [
-                                    'input_stream_id'=>$udid2,
-                                    'layout_params'=>[
-                                        'image_layer' => 3,
-                                        'image_width'=>375,
-                                        'image_height'=>375,
-                                        'location_x'=>375,
-                                        'location_y'=>0
-                                    ]
+                    ];
+                    break;
+                case 3:
+                    $udid2 =  self::BIZID .'_'. $udids[1];
+                    $udid3 =  self::BIZID .'_'. $udids[2];
+                    $para = [
+                        'appid'=>self::APPID,
+                        'interface'=>'mix_streamv2.start_mix_stream_advanced',
+                        'mix_stream_session_id'=>$udid1,
+                        'output_stream_id'=>$udid1,
+                        'input_stream_list'=>[
+                            [
+                                'input_stream_id'=>'',
+                                'layout_params'=>[
+                                    'image_layer' => 1,
+                                    'input_type'=>3,
+                                    'color'=>$color,
+                                    'image_width'=>750,
+                                    'image_height'=>750
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid1,
+                                'layout_params'=>[
+                                    'image_layer' => 2,
+                                    'image_width'=>375,
+                                    'image_height'=>375,
+                                    'location_x'=>0,
+                                    'location_y'=>0
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid2,
+                                'layout_params'=>[
+                                    'image_layer' => 3,
+                                    'image_width'=>375,
+                                    'image_height'=>375,
+                                    'location_x'=>375,
+                                    'location_y'=>0
+                                ]
 
-                                ],
-                                [
-                                    'input_stream_id'=>$udid3,
-                                    'layout_params'=>[
-                                        'image_layer' => 4,
-                                        'image_width'=>375,
-                                        'image_height'=>375,
-                                        'location_x'=>0,
-                                        'location_y'=>375
-                                    ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid3,
+                                'layout_params'=>[
+                                    'image_layer' => 4,
+                                    'image_width'=>375,
+                                    'image_height'=>375,
+                                    'location_x'=>0,
+                                    'location_y'=>375
                                 ]
                             ]
                         ]
-                    ],
-                ];
-                break;
-            case 4:
-                $udid1 =  self::BIZID .'_'. $udid[0];
-                $udid2 =  self::BIZID .'_'. $udid[1];
-                $udid3 =  self::BIZID .'_'. $udid[2];
-                $udid4 =  self::BIZID .'_'. $udid[3];
-                $body = [
-                    'timestamp'=>$time,
-                    'eventId'=>$time,
-                    'interface'=>[
-                        'interfaceName'=>"Mix_StreamV2",
-                        'para'=>[
-                            'appid'=>self::APPID,
-                            'interface'=>'mix_streamv2.start_mix_stream_advanced',
-                            'mix_stream_session_id'=>$udid1,
-                            'output_stream_id'=>$udid1,
-                            'output_stream_type'=>0,
-                            'mix_stream_template_id'=>590,
-                            'input_stream_list'=>[
-                                [
-                                    'input_stream_id'=>'',
-                                    'layout_params'=>[
-                                        'image_layer' => 1,
-                                        'input_type'=>3,
-                                        'color'=>$color,
-                                        'image_width'=>750,
-                                        'image_height'=>750
-                                    ]
-                                ],
-                                [
-                                    'input_stream_id'=>$udid1,
-                                    'layout_params'=>[
-                                        'image_layer' => 2,
-                                        'image_width'=>375,
-                                        'image_height'=>375,
-                                    ]
-                                ],
-                                [
-                                    'input_stream_id'=>$udid2,
-                                    'layout_params'=>[
-                                        'image_layer' => 3,
-                                        'image_width'=>375,
-                                        'image_height'=>375,
-                                    ]
+                    ];
+                    break;
+                case 4:
+                    $udid2 =  self::BIZID .'_'. $udids[1];
+                    $udid3 =  self::BIZID .'_'. $udids[2];
+                    $udid4 =  self::BIZID .'_'. $udids[3];
+                    $para = [
+                        'appid'=>self::APPID,
+                        'interface'=>'mix_streamv2.start_mix_stream_advanced',
+                        'mix_stream_session_id'=>$udid1,
+                        'output_stream_id'=>$udid1,
+                        'output_stream_type'=>0,
+                        'mix_stream_template_id'=>590,
+                        'input_stream_list'=>[
+                            [
+                                'input_stream_id'=>'',
+                                'layout_params'=>[
+                                    'image_layer' => 1,
+                                    'input_type'=>3,
+                                    'color'=>$color,
+                                    'image_width'=>750,
+                                    'image_height'=>750
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid1,
+                                'layout_params'=>[
+                                    'image_layer' => 2,
+                                    'image_width'=>375,
+                                    'image_height'=>375,
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid2,
+                                'layout_params'=>[
+                                    'image_layer' => 3,
+                                    'image_width'=>375,
+                                    'image_height'=>375,
+                                ]
 
-                                ],
-                                [
-                                    'input_stream_id'=>$udid3,
-                                    'layout_params'=>[
-                                        'image_layer' => 4,
-                                        'image_width'=>375,
-                                        'image_height'=>375,
-                                    ]
-                                ],
-                                [
-                                    'input_stream_id'=>$udid4,
-                                    'layout_params'=>[
-                                        'image_layer' => 5,
-                                        'image_width'=>375,
-                                        'image_height'=>375,
-                                    ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid3,
+                                'layout_params'=>[
+                                    'image_layer' => 4,
+                                    'image_width'=>375,
+                                    'image_height'=>375,
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid4,
+                                'layout_params'=>[
+                                    'image_layer' => 5,
+                                    'image_width'=>375,
+                                    'image_height'=>375,
                                 ]
                             ]
                         ]
+                    ];
+                    break;
+                default:
+                    $para = [];
+            }
+        }elseif($type == 2){//主播最大模式
+            switch (count($udids)){
+                case 1:
+                    $para = [
+                        'appid'=>self::APPID,
+                        'interface'=>'mix_streamv2.start_mix_stream_advanced',
+                        'mix_stream_session_id'=>$udid1,
+                        'output_stream_id'=>$udid1,
+                        'input_stream_list'=>[
+                            [
+                                'input_stream_id'=>'',
+                                'layout_params'=>[
+                                    'image_layer' => 1,
+                                    'input_type'=>3,
+                                    'color'=>$color,
+                                    'image_width'=>450,
+                                    'image_height'=>800
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid1,
+                                'layout_params'=>[
+                                    'image_layer' => 2,
+                                    'image_width'=>450,
+                                    'image_height'=>800,
+                                    'location_x'=>0,
+                                    'location_y'=>0
+                                ]
+                            ]
+                        ]
+                    ];
+                    break;
+                case 2:
+                    $udid2 =  self::BIZID .'_'. $udids[1];
+                    $para = [
+                        'appid'=>self::APPID,
+                        'interface'=>'mix_streamv2.start_mix_stream_advanced',
+                        'mix_stream_session_id'=>$udid1,
+                        'output_stream_id'=>$udid1,
+                        'input_stream_list'=>[
+                            [
+                                'input_stream_id'=>'',
+                                'layout_params'=>[
+                                    'image_layer' => 1,
+                                    'input_type'=>3,
+                                    'color'=>$color,
+                                    'image_width'=>450,
+                                    'image_height'=>800
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid1,
+                                'layout_params'=>[
+                                    'image_layer' => 2,
+                                    'image_width'=>450,
+                                    'image_height'=>800,
+                                    'location_x'=>0,
+                                    'location_y'=>0
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid2,
+                                'layout_params'=>[
+                                    'image_layer' => 3,
+                                    'image_width'=>90,
+                                    'image_height'=>160,
+                                    'location_x'=>30,
+                                    'location_y'=>610
+                                ]
+
+                            ]
+                        ]
+                    ];
+                    break;
+                case 3:
+                    $udid2 =  self::BIZID .'_'. $udids[1];
+                    $udid3 =  self::BIZID .'_'. $udids[2];
+                    $para = [
+                        'appid'=>self::APPID,
+                        'interface'=>'mix_streamv2.start_mix_stream_advanced',
+                        'mix_stream_session_id'=>$udid1,
+                        'output_stream_id'=>$udid1,
+                        'input_stream_list'=>[
+                            [
+                                'input_stream_id'=>'',
+                                'layout_params'=>[
+                                    'image_layer' => 1,
+                                    'input_type'=>3,
+                                    'color'=>$color,
+                                    'image_width'=>450,
+                                    'image_height'=>800
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid1,
+                                'layout_params'=>[
+                                    'image_layer' => 2,
+                                    'image_width'=>450,
+                                    'image_height'=>800,
+                                    'location_x'=>0,
+                                    'location_y'=>0
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid2,
+                                'layout_params'=>[
+                                    'image_layer' => 3,
+                                    'image_width'=>90,
+                                    'image_height'=>160,
+                                    'location_x'=>30,
+                                    'location_y'=>610
+                                ]
+
+                            ],
+                            [
+                                'input_stream_id'=>$udid3,
+                                'layout_params'=>[
+                                    'image_layer' => 4,
+                                    'image_width'=>90,
+                                    'image_height'=>160,
+                                    'location_x'=>180,
+                                    'location_y'=>610
+                                ]
+                            ]
+                        ]
+                    ];
+                    break;
+                case 4:
+                    $udid2 =  self::BIZID .'_'. $udids[1];
+                    $udid3 =  self::BIZID .'_'. $udids[2];
+                    $udid4 =  self::BIZID .'_'. $udids[3];
+                    $para = [
+                        'appid'=>self::APPID,
+                        'interface'=>'mix_streamv2.start_mix_stream_advanced',
+                        'mix_stream_session_id'=>$udid1,
+                        'output_stream_id'=>$udid1,
+                        'input_stream_list'=>[
+                            [
+                                'input_stream_id'=>'',
+                                'layout_params'=>[
+                                    'image_layer' => 1,
+                                    'input_type'=>3,
+                                    'color'=>$color,
+                                    'image_width'=>450,
+                                    'image_height'=>800
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid1,
+                                'layout_params'=>[
+                                    'image_layer' => 2,
+                                    'image_width'=>450,
+                                    'image_height'=>800,
+                                    'location_x'=>0,
+                                    'location_y'=>0
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid2,
+                                'layout_params'=>[
+                                    'image_layer' => 3,
+                                    'image_width'=>90,
+                                    'image_height'=>160,
+                                    'location_x'=>30,
+                                    'location_y'=>610
+                                ]
+
+                            ],
+                            [
+                                'input_stream_id'=>$udid3,
+                                'layout_params'=>[
+                                    'image_layer' => 4,
+                                    'image_width'=>90,
+                                    'image_height'=>160,
+                                    'location_x'=>180,
+                                    'location_y'=>610
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid4,
+                                'layout_params'=>[
+                                    'image_layer' => 5,
+                                    'image_width'=>90,
+                                    'image_height'=>160,
+                                    'location_x'=>330,
+                                    'location_y'=>610
+                                ]
+                            ]
+                        ]
+                    ];
+                    break;
+                default:
+                    $streamList = [];
+            }
+        }elseif($type == 3){//所选最大模式
+            switch (count($udids)){
+                case 1:
+                    $para = [
+                        'appid'=>self::APPID,
+                        'interface'=>'mix_streamv2.start_mix_stream_advanced',
+                        'mix_stream_session_id'=>$udid1,
+                        'output_stream_id'=>$udid1,
+                        'input_stream_list'=>[
+                            [
+                                'input_stream_id'=>'',
+                                'layout_params'=>[
+                                    'image_layer' => 1,
+                                    'input_type'=>3,
+                                    'color'=>$color,
+                                    'image_width'=>450,
+                                    'image_height'=>800
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid1,
+                                'layout_params'=>[
+                                    'image_layer' => 2,
+                                    'image_width'=>450,
+                                    'image_height'=>800,
+                                    'location_x'=>0,
+                                    'location_y'=>0
+                                ]
+                            ]
+                        ]
+                    ];
+                    break;
+                case 2:
+                    $udid2 =  self::BIZID .'_'. $udids[1];
+                    $para = [
+                        'appid'=>self::APPID,
+                        'interface'=>'mix_streamv2.start_mix_stream_advanced',
+                        'mix_stream_session_id'=>$udid1,
+                        'output_stream_id'=>$udid1,
+                        'input_stream_list'=>[
+                            [
+                                'input_stream_id'=>'',
+                                'layout_params'=>[
+                                    'image_layer' => 1,
+                                    'input_type'=>3,
+                                    'color'=>$color,
+                                    'image_width'=>450,
+                                    'image_height'=>800
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid2,
+                                'layout_params'=>[
+                                    'image_layer' => 2,
+                                    'image_width'=>450,
+                                    'image_height'=>800,
+                                    'location_x'=>0,
+                                    'location_y'=>0
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid1,
+                                'layout_params'=>[
+                                    'image_layer' => 3,
+                                    'image_width'=>90,
+                                    'image_height'=>160,
+                                    'location_x'=>30,
+                                    'location_y'=>610
+                                ]
+
+                            ]
+                        ]
+                    ];
+                    break;
+                case 3:
+                    $udid2 =  self::BIZID .'_'. $udids[1];
+                    $udid3 =  self::BIZID .'_'. $udids[2];
+                    $para = [
+                        'appid'=>self::APPID,
+                        'interface'=>'mix_streamv2.start_mix_stream_advanced',
+                        'mix_stream_session_id'=>$udid1,
+                        'output_stream_id'=>$udid1,
+                        'input_stream_list'=>[
+                            [
+                                'input_stream_id'=>'',
+                                'layout_params'=>[
+                                    'image_layer' => 1,
+                                    'input_type'=>3,
+                                    'color'=>$color,
+                                    'image_width'=>450,
+                                    'image_height'=>800
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid2,
+                                'layout_params'=>[
+                                    'image_layer' => 2,
+                                    'image_width'=>450,
+                                    'image_height'=>800,
+                                    'location_x'=>0,
+                                    'location_y'=>0
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid1,
+                                'layout_params'=>[
+                                    'image_layer' => 3,
+                                    'image_width'=>90,
+                                    'image_height'=>160,
+                                    'location_x'=>30,
+                                    'location_y'=>610
+                                ]
+
+                            ],
+                            [
+                                'input_stream_id'=>$udid3,
+                                'layout_params'=>[
+                                    'image_layer' => 4,
+                                    'image_width'=>90,
+                                    'image_height'=>160,
+                                    'location_x'=>180,
+                                    'location_y'=>610
+                                ]
+                            ]
+                        ]
+                    ];
+                    break;
+                case 4:
+                    $udid2 =  self::BIZID .'_'. $udids[1];
+                    $udid3 =  self::BIZID .'_'. $udids[2];
+                    $udid4 =  self::BIZID .'_'. $udids[3];
+                    $para = [
+                        'appid'=>self::APPID,
+                        'interface'=>'mix_streamv2.start_mix_stream_advanced',
+                        'mix_stream_session_id'=>$udid1,
+                        'output_stream_id'=>$udid1,
+                        'input_stream_list'=>[
+                            [
+                                'input_stream_id'=>'',
+                                'layout_params'=>[
+                                    'image_layer' => 1,
+                                    'input_type'=>3,
+                                    'color'=>$color,
+                                    'image_width'=>450,
+                                    'image_height'=>800
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid2,
+                                'layout_params'=>[
+                                    'image_layer' => 2,
+                                    'image_width'=>450,
+                                    'image_height'=>800,
+                                    'location_x'=>0,
+                                    'location_y'=>0
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid1,
+                                'layout_params'=>[
+                                    'image_layer' => 3,
+                                    'image_width'=>90,
+                                    'image_height'=>160,
+                                    'location_x'=>30,
+                                    'location_y'=>610
+                                ]
+
+                            ],
+                            [
+                                'input_stream_id'=>$udid3,
+                                'layout_params'=>[
+                                    'image_layer' => 4,
+                                    'image_width'=>90,
+                                    'image_height'=>160,
+                                    'location_x'=>180,
+                                    'location_y'=>610
+                                ]
+                            ],
+                            [
+                                'input_stream_id'=>$udid4,
+                                'layout_params'=>[
+                                    'image_layer' => 5,
+                                    'image_width'=>90,
+                                    'image_height'=>160,
+                                    'location_x'=>330,
+                                    'location_y'=>610
+                                ]
+                            ]
+                        ]
+                    ];
+                    break;
+                default:
+                    $para = [];
+            }
+        }else{
+            $para = [
+                'appid'=>self::APPID,
+                'interface'=>'mix_streamv2.start_mix_stream_advanced',
+                'mix_stream_session_id'=>$udid1,
+                'output_stream_id'=>$udid1,
+                'input_stream_list'=>[
+                    [
+                        'input_stream_id'=>'',
+                        'layout_params'=>[
+                            'image_layer' => 1,
+                            'input_type'=>3,
+                            'color'=>$color,
+                        ]
                     ],
-                ];
-                break;
-            default:
-                $body = [];
+                    [
+                        'input_stream_id'=>$udid1,
+                        'layout_params'=>[
+                            'image_layer' => 2,
+                        ]
+                    ]
+                ]
+            ];
         }
-        $json = json_encode($body);
-        $result = $this->httpPost(self::API_BASE_LIVE_URL_PREFIX . $url,$json);
+
+        $body = [
+            'timestamp'=>$time,
+            'eventId'=>$time,
+            'interface'=>[
+                'interfaceName'=>"Mix_StreamV2",
+                'para'=>$para,
+            ]
+        ];
+        Log::write($para,'para:'.$type);
+        $result = $this->httpPost(self::API_BASE_LIVE_URL_PREFIX . $url,json_encode($body));
         if ($result) {
             $json = json_decode($result, true);
             if ($json['code']) {
