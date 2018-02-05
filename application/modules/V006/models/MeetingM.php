@@ -251,7 +251,7 @@ class MeetingModel extends ModelModel
             $channels[] = $channel.'_s_'.$v['udid'];
         }
         $live = new Lives();
-        $stream = $live->stream($channels);
+        $stream = $live->stream($channels,1);
         if(empty($stream)){
             $msg['message'] ='混流成功';
         }else{
@@ -332,4 +332,39 @@ class MeetingModel extends ModelModel
         }
         return $msg;
     }
+
+    public function radioAction($content)
+    {
+        $meeting = Db::name('meeting')->field('udid,channel')->where(['id'=>$content['mid']])->find();
+        $channel = $meeting['channel'];
+        $live = new Lives();
+        if($meeting['udid'] == $content['udid']){
+            $udids = Db::name('mike')->field('udid')->where(['mid'=>$mid,'status'=>1])->select();
+            $channels[] = $channel.'_m_'.$meeting['udid'];
+            foreach ($udids as $v){
+                if($v['udid'] != $meeting['udid']){
+                    $channels[] = $channel.'_s_'.$v['udid'];
+                }
+            }
+            $stream = $live->stream($channels,2);
+        }else{
+            $udids = Db::name('mike')->field('udid')->where(['mid'=>$mid,'status'=>1])->select();
+            $channels[] = $channel.'_m_'.$meeting['udid'];
+            $channels[] = $channel.'_s_'.$content['udid'];
+            foreach ($udids as $v){
+                if($v['udid'] != $meeting['udid'] && $v['udid'] != $content['udid']){
+                    $channels[] = $channel.'_s_'.$v['udid'];
+                }
+            }
+            $stream = $live->stream($channels,3);
+        }
+        if(empty($stream)){
+            $msg['message'] ='混流成功';
+        }else{
+            $msg['code'] =400;
+            $msg['message'] =$stream;
+        }
+        return $msg;
+    }
+
 }
