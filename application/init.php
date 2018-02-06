@@ -9,9 +9,9 @@ switch(ENV) {
     case 'DEV':
         ini_set('display_errors', 'on');
         define('HTTP_LIVESTAR',  'http://192.168.1.111:8030');
-        define('HTTP_WEB', 'http://192.168.1.111:8001/');
+        define('HTTP_WEB', 'http://img.livestaring.com/');
         define('VERSION_LIVESTAR', 'v006');
-        define('IMG_LIVESTAR', APP_PATH.'/../Live-IMG/');
+        define('IMG_LIVESTAR', APP_PATH.'/../Live-IMG/');//V001~V004使用
         define('BUCKET', 'img');
         break;
     case 'PRODUCT':
@@ -27,7 +27,7 @@ switch(ENV) {
         define('HTTP_WEB', 'http://train.img.livestaring.com/');
         define('HTTP_LIVESTAR',  'https://train.api.livestaring.com/');
         define('VERSION_LIVESTAR', 'v006');
-        define('IMG_LIVESTAR', APP_PATH.'/../img_livestar/');
+        define('IMG_LIVESTAR', APP_PATH.'/../img_livestar/');//V001~V004使用
         define('BUCKET', 'livetrain');
     break;
 }
