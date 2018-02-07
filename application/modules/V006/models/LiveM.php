@@ -39,7 +39,7 @@ class LiveModel extends ModelModel
                 ->join('users_detail ud','ll.udid = ud.id')
                 ->join('enroll e','ll.id = e.follow AND e.udid = '.$user['id'],'LEFT')
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,3']])
-                ->whereTime('date','>=',date('Y-m-d'))
+                ->whereTime('date','>=','today')
                 ->page($page,$number)
                 ->order('ll.id desc')
                 ->select();
