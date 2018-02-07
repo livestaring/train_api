@@ -63,6 +63,7 @@ class Controller extends Yaf_Controller_Abstract
             $redis = Yaf_Registry::get('redis');
             $content['token'] = $token;
             $content['create'] = date('Y-m-d H:i:s');
+            $redis->hdel('User',$name);
             $redis->hset('User',$name, json_encode($content));
         }else{
             $token = NULL;
@@ -152,6 +153,7 @@ class Controller extends Yaf_Controller_Abstract
             $msg['code'] = 200;
         }else{
             $code = rand(1000,9999);
+            $redis->hdel('Code',$phone);
             $redis->hset('Code',$phone, json_encode(['code'=>$code,'time'=>time()]));
             $message['content'] = '您本次操作的验证码是:'.$code.'您可千万不要不告诉任何人哦.目前还没有客服热线呐';
             $message['phone'] = $phone;
