@@ -274,7 +274,7 @@ class MeetingModel extends ModelModel
             ->join('users_detail ud','m.udid = ud.id')
             ->where(['m.firm'=>$firm,'m.status'=>['in','1,9']])
             ->page($page,$number)
-            ->order('m.status asc')
+            ->order('m.play_time desc')
             ->select();
         $data['page'] = $page;
         $data['count'] = Db::name('meeting')->where(['firm'=>$firm,'status'=>['in','1,9']])->count();
