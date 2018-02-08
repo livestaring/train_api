@@ -209,7 +209,7 @@ class MeetingModel extends ModelModel
 
             switch ($status){
                 case 1:
-                    $msg['stream'] = $live->stream($channels);
+                    $msg['stream'] = $live->stream($channels,1);
                     $where['status'] = 1;
                     $mike->where($where)->setField('status', 2);
                     $msg['message'] = '您已下麦';
