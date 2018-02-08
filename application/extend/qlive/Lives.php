@@ -440,7 +440,7 @@ class Lives
                                     'input_type'=>3,
                                     'color'=>$color,
                                     'image_width'=>750,
-                                    'image_height'=>750
+                                    'image_height'=>1333
                                 ]
                             ],
                             [
@@ -475,7 +475,7 @@ class Lives
                                     'input_type'=>3,
                                     'color'=>$color,
                                     'image_width'=>750,
-                                    'image_height'=>750
+                                    'image_height'=>1333
                                 ]
                             ],
                             [
@@ -483,7 +483,7 @@ class Lives
                                 'layout_params'=>[
                                     'image_layer' => 2,
                                     'image_width'=>375,
-                                    'image_height'=>375,
+                                    'image_height'=>667,
                                     'location_x'=>0,
                                     'location_y'=>0
                                 ]
@@ -493,7 +493,7 @@ class Lives
                                 'layout_params'=>[
                                     'image_layer' => 3,
                                     'image_width'=>375,
-                                    'image_height'=>375,
+                                    'image_height'=>667,
                                     'location_x'=>375,
                                     'location_y'=>0
                                 ]
@@ -504,7 +504,7 @@ class Lives
                                 'layout_params'=>[
                                     'image_layer' => 4,
                                     'image_width'=>375,
-                                    'image_height'=>375,
+                                    'image_height'=>667,
                                     'location_x'=>0,
                                     'location_y'=>375
                                 ]
@@ -531,7 +531,7 @@ class Lives
                                     'input_type'=>3,
                                     'color'=>$color,
                                     'image_width'=>750,
-                                    'image_height'=>750
+                                    'image_height'=>1333
                                 ]
                             ],
                             [
@@ -539,7 +539,7 @@ class Lives
                                 'layout_params'=>[
                                     'image_layer' => 2,
                                     'image_width'=>375,
-                                    'image_height'=>375,
+                                    'image_height'=>667,
                                 ]
                             ],
                             [
@@ -547,7 +547,7 @@ class Lives
                                 'layout_params'=>[
                                     'image_layer' => 3,
                                     'image_width'=>375,
-                                    'image_height'=>375,
+                                    'image_height'=>667,
                                 ]
 
                             ],
@@ -556,7 +556,7 @@ class Lives
                                 'layout_params'=>[
                                     'image_layer' => 4,
                                     'image_width'=>375,
-                                    'image_height'=>375,
+                                    'image_height'=>667,
                                 ]
                             ],
                             [
@@ -564,7 +564,7 @@ class Lives
                                 'layout_params'=>[
                                     'image_layer' => 5,
                                     'image_width'=>375,
-                                    'image_height'=>375,
+                                    'image_height'=>667,
                                 ]
                             ]
                         ]
