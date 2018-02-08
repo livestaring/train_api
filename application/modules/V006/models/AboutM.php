@@ -65,7 +65,7 @@ class AboutModel
         }
         return $msg;
     }
-    
+
     public function versionAction($type)
     {
         $data = Db::name('version')
