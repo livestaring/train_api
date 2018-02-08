@@ -409,7 +409,7 @@ class Lives
                                     'input_type'=>3,
                                     'color'=>$color,
                                     'image_width'=>750,
-                                    'image_height'=>750
+                                    'image_height'=>1333
                                 ]
                             ],
                             [
@@ -417,7 +417,7 @@ class Lives
                                 'layout_params'=>[
                                     'image_layer' => 2,
                                     'image_width'=>750,
-                                    'image_height'=>750
+                                    'image_height'=>1333
                                 ]
                             ]
                         ]
