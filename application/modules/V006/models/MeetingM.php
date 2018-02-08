@@ -99,7 +99,7 @@ class MeetingModel extends ModelModel
         return $list;
     }
 
-    public function onlineAction($data,$firm,$number=PAGE_NUMBER)
+    public function onlineAction($data,$firm,$number=9999)
     {
         $where['id']=$data['mid'];
         $where['status']=1;
@@ -126,6 +126,7 @@ class MeetingModel extends ModelModel
                     ->select();
 
             }
+            $users = $this->listOrder($users,'nickname','asc','string');
         }
         $user['lists'] = $users;
         $user['page'] = $data['page'];
