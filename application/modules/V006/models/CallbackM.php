@@ -123,7 +123,6 @@ class CallbackModel extends ModelModel
                     $channel = substr($list['channel_id'],5);
                     $redis = Yaf_Registry::get('redis');
                     $jsLive = json_decode($redis->hget('Live',$channel),true);
-                    $redis->hdel('Live',$channel);
                     if(!empty($jsLive)) {
                         $fid = Db::name('users_detail')
                             ->field('fi.id,fi.code,ud.phone')->alias('ud')
@@ -192,7 +191,6 @@ class CallbackModel extends ModelModel
                     $channel = substr($list['channel_id'],5,8);
                     $redis = Yaf_Registry::get('redis');
                     $jsMeeting = json_decode($redis->hget('Meeting',$channel),true);
-                    $redis->hdel('Meeting',$channel);
                     if(!empty($jsMeeting)){
                         $fid = Db::name('users_detail')
                             ->field('fi.id,fi.code,ud.phone')->alias('ud')
@@ -309,11 +307,9 @@ class CallbackModel extends ModelModel
         $redis = Yaf_Registry::get('redis');
         $channel = substr($array['channel_id'],5);
         $jsData = json_decode($redis->hget('Live',$channel),true);
-        $redis->hdel('Live',$channel);
         if(empty($jsData)){
             $channel = substr($array['channel_id'],5,8);
             $jsData = json_decode($redis->hget('Meeting',$channel),true);
-            $redis->hdel('Meeting',$channel);
         }
         $usersDetail = Db::name('users_detail');
         $class = $usersDetail->field('id,firm,class')->where('id',$jsData['udid'])->find();
