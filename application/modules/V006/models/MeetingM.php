@@ -269,7 +269,7 @@ class MeetingModel extends ModelModel
 
     public function listsAction($firm,$page,$number=PAGE_NUMBER)
     {
-        $meeting['lists'] = Db::name('meeting')
+        $data['lists'] = Db::name('meeting')
             ->field('m.id as mid,left(right(m.play_time, 8), 5) as play_time,m.password,m.click,m.status,m.name,ud.avatar')->alias('m')
             ->join('users_detail ud','m.udid = ud.id')
             ->where(['m.firm'=>$firm,'m.status'=>['in','1,9']])
@@ -278,7 +278,7 @@ class MeetingModel extends ModelModel
             ->select();
         $data['page'] = $page;
         $data['count'] = Db::name('meeting')->where(['firm'=>$firm,'status'=>['in','1,9']])->count();
-        return $meeting;
+        return $data;
     }
 
     public function videoAction($mid,$firm)
