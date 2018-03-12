@@ -92,11 +92,14 @@ class LoginController extends Controller
                     $data['udid'] = $data['data']['id'];
                     unset($data['data']['id']);
                     unset($data['device']);
+                }elseif($data['code']){
+                    $code = 400;
+                    unset($data['code']);
                 }else{
                     $code = 400;
                     $data['message'] = '账户已被禁用';
                 }
-            }elseif($vCode != $content['code']){
+            }elseif($vCode['code'] != $content['code']){
                 $code = 400;
                 $data['message'] = '验证码错误';
             }else{
