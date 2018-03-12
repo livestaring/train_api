@@ -124,17 +124,17 @@ class CallbackModel extends ModelModel
                     $redis = Yaf_Registry::get('redis');
                     $jsLive = json_decode($redis->hget('Live',$channel),true);
                     if(!empty($jsLive)) {
-                        $fid = Db::name('users_detail')
+                        $firm = Db::name('users_detail')
                             ->field('fi.id,fi.code,ud.phone')->alias('ud')
-                            ->join('firm fi', 'fi.code = ud.firm')
+                            ->join('firm fi','fi.id = ud.fid or fi.code = ud.firm')
                             ->where(['ud.id' => $jsLive['udid']])
                             ->find();
-                        $where['fid'] = $fid['id'];
+                        $where['fid'] = $firm['id'];
                         $where['parent'] = 0;
                         $where['cid'] = 0;
                         Db::name('flow')->where($where)->setInc('consume', round($channelStat['total_bandwidth'] * 60));
                         $flow = Db::name('flow')->field('mbyte,consume')->where($where)->find();
-                        $jsUser = json_decode($redis->hget('User',$fid['phone']), true);
+                        $jsUser = json_decode($redis->hget('User',$firm['phone']), true);
                         $jsFlow = json_decode($redis->hget('Flow',$channel), true);
                         if (round($flow['mbyte'] * 0.8) <= $flow['consume'] && empty($jsFlow)) {
                             $client = new Client('b5186d3dd094e8a1dd6ed8be', 'a3d0ac6a4531c95b89dddbb3');
@@ -192,17 +192,17 @@ class CallbackModel extends ModelModel
                     $redis = Yaf_Registry::get('redis');
                     $jsMeeting = json_decode($redis->hget('Meeting',$channel),true);
                     if(!empty($jsMeeting)){
-                        $fid = Db::name('users_detail')
+                        $firm = Db::name('users_detail')
                             ->field('fi.id,fi.code,ud.phone')->alias('ud')
-                            ->join('firm fi','fi.code = ud.firm')
+                            ->join('firm fi','fi.id = ud.fid or fi.code = ud.firm')
                             ->where(['ud.id'=>$jsMeeting['udid']])
                             ->find();
-                        $where['fid'] = $fid['id'];
+                        $where['fid'] = $firm['id'];
                         $where['parent'] = 0;
                         $where['cid'] = 0;
                         Db::name('flow')->where($where)->setInc('consume',round($channelStat['total_bandwidth']*60));
                         $flow = Db::name('flow')->field('mbyte,consume')->where($where)->find();
-                        $jsUser = json_decode($redis->hget('User',$fid['phone']),true);
+                        $jsUser = json_decode($redis->hget('User',$firm['phone']),true);
                         $jsFlow = json_decode($redis->hget('Flow',$channel),true);
                         if(round($flow['mbyte']*0.8) <= $flow['consume'] && empty($jsFlow)){
                             $client = new Client('b5186d3dd094e8a1dd6ed8be','a3d0ac6a4531c95b89dddbb3');
@@ -573,18 +573,18 @@ class CallbackModel extends ModelModel
         Log::write('paySuccess','call');
         $config = Db::name('config')->field('id,value,amount')->where('id',$order['cid'])->find();
         if($config['value'] == $amount && $config['amount'] == $order['amount']){
-            $fid = Db::name('users_detail')
-                ->field('fi.id')->alias('ud')
-                ->join('firm fi','fi.code = ud.firm')
+            $firm = Db::name('users_detail')
+                ->field('fi.id,fi.code')->alias('ud')
+                ->join('firm fi','fi.id = ud.fid or fi.code = ud.firm')
                 ->where(['ud.id'=>$order['udid']])
                 ->find();
             $where['parent'] = 0;
             $where['cid'] = 0;
-            $where['fid'] = $fid['id'];
+            $where['fid'] = $firm['id'];
             $flow = Db::name('flow')->field('id')->where($where)->find();
             if($flow){
                 $data['udid'] = $order['udid'];
-                $data['fid'] = $fid['id'];
+                $data['fid'] = $firm['id'];
                 $data['parent'] = $flow['id'];
                 $data['cid'] = $config['id'];
                 $data['mbyte'] = $config['amount'] * 1024;
@@ -599,7 +599,7 @@ class CallbackModel extends ModelModel
                 $flowid = Db::name('flow')->insertGetId($where);
                 //添加购买的子记录
                 $data['udid'] = $order['udid'];
-                $data['fid'] = $fid['id'];
+                $data['fid'] = $firm['id'];
                 $data['parent'] = $flowid;
                 $data['cid'] = $config['id'];
                 $data['mbyte'] = $config['amount'] * 1024;
