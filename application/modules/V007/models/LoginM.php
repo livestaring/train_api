@@ -120,7 +120,7 @@ class LoginModel
     public function removeAction($firm,$udid)
     {
         $phone = Db::name('users_detail')->field('phone')->where(['id'=>$udid,'firm'=>$firm])->find();
-        Db::name('users_detail')->where(['id'=>$udid,'fid'=>$fid])->update(['firm'=>'','fid'=>0,'type'=>0]);
+        Db::name('users_detail')->where(['id'=>$udid,'firm'=>$firm])->update(['firm'=>'','fid'=>0,'type'=>0]);
         $msg['phone'] = $phone['phone'];
         $msg['message'] = '已解除与该员工的关系';
         return $msg;
