@@ -6,7 +6,7 @@
  * Time: 11:40
  */
 
-Yaf_Loader::import(MODULES_PATH.'V006/models/AboutM.php');
+Yaf_Loader::import(MODULES_PATH.'V007/models/AboutM.php');
 
 class SocietyModel
 {

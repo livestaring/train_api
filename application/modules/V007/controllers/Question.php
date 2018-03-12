@@ -6,8 +6,8 @@
  * Time: 17:31
  */
 
-Yaf_Loader::import(MODULES_PATH.'V006/controllers/Controller.php');
-Yaf_Loader::import(MODULES_PATH.'V006/models/QuestionM.php');
+Yaf_Loader::import(MODULES_PATH.'V007/controllers/Controller.php');
+Yaf_Loader::import(MODULES_PATH.'V007/models/QuestionM.php');
 
 class QuestionController extends Controller
 {

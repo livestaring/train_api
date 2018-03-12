@@ -6,8 +6,8 @@
  * Time: 15:15
  */
 
-Yaf_Loader::import(MODULES_PATH.'V006/models/CallbackM.php');
-Yaf_Loader::import(MODULES_PATH.'V006/controllers/Controller.php');
+Yaf_Loader::import(MODULES_PATH.'V007/models/CallbackM.php');
+Yaf_Loader::import(MODULES_PATH.'V007/controllers/Controller.php');
 
 class CallbackController extends Controller
 {

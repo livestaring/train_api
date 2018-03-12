@@ -6,7 +6,7 @@
  * Time: 10:12
  */
 
-Yaf_Loader::import(MODULES_PATH.'V006/models/ModelM.php');
+Yaf_Loader::import(MODULES_PATH.'V007/models/ModelM.php');
 
 class MeetingModel extends ModelModel
 {

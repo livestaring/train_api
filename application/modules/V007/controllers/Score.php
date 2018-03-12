@@ -6,8 +6,8 @@
  * Time: 15:14
  */
 
-Yaf_Loader::import(MODULES_PATH.'V006/controllers/Controller.php');
-Yaf_Loader::import(MODULES_PATH.'V006/models/ScoreM.php');
+Yaf_Loader::import(MODULES_PATH.'V007/controllers/Controller.php');
+Yaf_Loader::import(MODULES_PATH.'V007/models/ScoreM.php');
 
 class ScoreController extends Controller
 {

@@ -6,8 +6,8 @@
  * Time: 10:11
  */
 
-Yaf_Loader::import(MODULES_PATH.'V006/controllers/Controller.php');
-Yaf_Loader::import(MODULES_PATH.'V006/models/MeetingM.php');
+Yaf_Loader::import(MODULES_PATH.'V007/controllers/Controller.php');
+Yaf_Loader::import(MODULES_PATH.'V007/models/MeetingM.php');
 
 class MeetingController extends Controller
 {

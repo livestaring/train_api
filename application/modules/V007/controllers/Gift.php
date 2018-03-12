@@ -6,8 +6,8 @@
  * Time: 9:41
  */
 
-Yaf_Loader::import(MODULES_PATH.'V006/controllers/Controller.php');
-Yaf_Loader::import(MODULES_PATH.'V006/models/GiftM.php');
+Yaf_Loader::import(MODULES_PATH.'V007/controllers/Controller.php');
+Yaf_Loader::import(MODULES_PATH.'V007/models/GiftM.php');
 
 class GiftController extends Controller
 {

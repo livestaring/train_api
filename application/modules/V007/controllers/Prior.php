@@ -6,8 +6,8 @@
  * Time: 10:42
  */
 
-Yaf_Loader::import(MODULES_PATH.'V006/controllers/Controller.php');
-Yaf_Loader::import(MODULES_PATH.'V006/models/PriorM.php');
+Yaf_Loader::import(MODULES_PATH.'V007/controllers/Controller.php');
+Yaf_Loader::import(MODULES_PATH.'V007/models/PriorM.php');
 
 class PriorController extends Controller
 {

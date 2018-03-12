@@ -6,9 +6,9 @@
  * Time: 11:38
  */
 
-Yaf_Loader::import(MODULES_PATH.'V006/controllers/Controller.php');
-Yaf_Loader::import(MODULES_PATH.'V006/models/SocietyM.php');
-Yaf_Loader::import(MODULES_PATH.'V006/models/QuestionM.php');
+Yaf_Loader::import(MODULES_PATH.'V007/controllers/Controller.php');
+Yaf_Loader::import(MODULES_PATH.'V007/models/SocietyM.php');
+Yaf_Loader::import(MODULES_PATH.'V007/models/QuestionM.php');
 
 
 class SocietyController extends Controller

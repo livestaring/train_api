@@ -10,7 +10,7 @@ Yaf_Loader::import(EXTEND_PATH.'/qsms/Sms.php');
 
 class Controller extends Yaf_Controller_Abstract
 {
-    protected $key='Train-API/V006';
+    protected $key='Train-API/V007';
 
     public function init()
     {

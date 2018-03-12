@@ -9,7 +9,7 @@
 Yaf_Loader::import(EXTEND_PATH.'/jpush/Client.php');
 Yaf_Loader::import(EXTEND_PATH.'/alipay/AopClient.php');
 Yaf_Loader::import(EXTEND_PATH.'/wxpay/WxPayApi.php');
-Yaf_Loader::import(MODULES_PATH.'V006/models/ModelM.php');
+Yaf_Loader::import(MODULES_PATH.'V007/models/ModelM.php');
 
 class CallbackModel extends ModelModel
 {

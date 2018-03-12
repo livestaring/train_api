@@ -6,7 +6,7 @@
  * Time: 16:13
  */
 
-Yaf_Loader::import(MODULES_PATH.'V006/models/ModelM.php');
+Yaf_Loader::import(MODULES_PATH.'V007/models/ModelM.php');
 
 class LiveModel extends ModelModel
 {

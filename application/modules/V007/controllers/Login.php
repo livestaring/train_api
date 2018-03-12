@@ -6,8 +6,8 @@
  * Time: 15:09
  */
 
-Yaf_Loader::import(MODULES_PATH.'V006/controllers/Controller.php');
-Yaf_Loader::import(MODULES_PATH.'V006/models/LoginM.php');
+Yaf_Loader::import(MODULES_PATH.'V007/controllers/Controller.php');
+Yaf_Loader::import(MODULES_PATH.'V007/models/LoginM.php');
 Yaf_Loader::import(EXTEND_PATH.'/qmessage/Messages.php');
 
 class LoginController extends Controller
