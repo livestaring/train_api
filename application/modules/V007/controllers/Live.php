@@ -300,7 +300,7 @@ class LiveController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $live = new LiveModel();
-                    $data = $live->enterAction($content,$user['firm']);
+                    $data = $live->enterAction($content,$user['fid']);
                     $code = 200;
                 }else{
                     $code = 300;
@@ -344,7 +344,7 @@ class LiveController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $live = new LiveModel();
-                    $data = $live->onlineAction($content,$user['firm']);
+                    $data = $live->onlineAction($content,$user['fid']);
                     $code = 200;
                 }else{
                     $code = 300;
@@ -383,7 +383,7 @@ class LiveController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $live = new LiveModel();
-                    $data = $live->endAction($content['llid'],$user['firm']);
+                    $data = $live->endAction($content['llid'],$user['fid']);
                     $code = 200;
                 }else{
                     $code = 300;
@@ -422,7 +422,7 @@ class LiveController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $live = new LiveModel();
-                    $data = $live->videoAction($content['llid'],$user['firm']);
+                    $data = $live->videoAction($content['llid'],$user['fid']);
                     $code = 200;
                 }else{
                     $code = 300;
