@@ -281,7 +281,7 @@ class LoginController extends Controller
                 if($user){
                     $code = 200;
                     $login = new LoginModel();
-                    $data = $login->listsAction($user['firm'],$content['page']);
+                    $data = $login->listsAction($user['fid'],$content['page']);
                 }else{
                     $code = 300;
                     $data['message'] = '您的账户已在其他设备上登录';
@@ -321,7 +321,7 @@ class LoginController extends Controller
                 if($user){
                     $code = 200;
                     $login = new LoginModel();
-                    $data = $login->removeAction($user['firm'],$content['udid']);
+                    $data = $login->removeAction($user['fid'],$content['udid']);
                     if(!empty($data['phone'])){
                         $redis = Yaf_Registry::get('redis');
                         $redis->hdel('User',$content['phone']);

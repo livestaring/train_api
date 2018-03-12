@@ -103,9 +103,9 @@ class LoginModel
         return $data;
     }
 
-    public function listsAction($firm,$page,$number=PAGE_NUMBER)
+    public function listsAction($fid,$page,$number=PAGE_NUMBER)
     {
-        $where['firm']=$firm;
+        $where['fid']=$fid;
         $where['status']=1;
         $data['lists'] = Db::name('users_detail')
             ->field('id as udid,phone,avatar,nickname,sex,section,duties')
@@ -114,14 +114,14 @@ class LoginModel
             ->order('id desc')
             ->select();
         $data['page'] = $page;
-        $data['count'] = Db::name('users_detail')->where('firm',$firm)->count();
+        $data['count'] = Db::name('users_detail')->where(['fid'=>$fid])->count();
         return $data;
     }
 
-    public function removeAction($firm,$udid)
+    public function removeAction($fid,$udid)
     {
-        $phone = Db::name('users_detail')->field('phone')->where(['id'=>$udid,'firm'=>$firm])->find();
-        Db::name('users_detail')->where(['id'=>$udid,'firm'=>$firm])->update(['firm'=>'','fid'=>0,'type'=>0]);
+        $phone = Db::name('users_detail')->field('phone')->where(['id'=>$udid,'fid'=>$fid])->find();
+        Db::name('users_detail')->where(['id'=>$udid,'fid'=>$fid])->update(['firm'=>'','fid'=>0,'type'=>0]);
         $msg['phone'] = $phone['phone'];
         $msg['message'] = '已解除与该员工的关系';
         return $msg;
