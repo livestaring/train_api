@@ -26,6 +26,7 @@ class GiftModel
         }else{
             $data['udid'] = $user['id'];
             $data['firm'] = $user['firm'];
+            $data['fid'] = $user['fid'];
             $data['llid'] = $content['llid'];
             $data['cid'] = $content['cid'];
             $data['receive'] = $live['udid'];
@@ -44,7 +45,7 @@ class GiftModel
             ->field('p.llid,p.receive,ud.nickname,ud.avatar,ll.name,count(p.llid) as number')->alias('p')
             ->join('users_detail ud','p.receive = ud.id')
             ->join('live_list ll','p.cid = ll.id')
-            ->where(['p.udid'=>$user['id'],'p.firm'=>$user['firm']])
+            ->where(['p.udid'=>$user['id'],'p.fid'=>$user['fid']])
             ->page($page,$number)
             ->group('p.llid')
             ->order('p.id desc')
