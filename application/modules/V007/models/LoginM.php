@@ -65,7 +65,7 @@ class LoginModel
 
     public function infoAction($udid){
         return Db::name('users_detail')
-            ->field('id,phone,avatar,nickname,fid,sex,status,type,section,duties')
+            ->field('id,phone,avatar,nickname,firm,fid,sex,status,type,section,duties')
             ->where(['id'=>$udid])
             ->find();
     }
