@@ -11,12 +11,11 @@ Yaf_Loader::import(EXTEND_PATH.'/wxpay/WxPayApi.php');
 
 class FlowModel
 {
-    public function checkAction($firm)
+    public function checkAction($fid)
     {
         $data = Db::name('flow')
-            ->field('fl.mbyte,fl.consume')->alias('fl')
-            ->join('firm fi','fi.id = fl.fid')
-            ->where(['fi.code'=>$firm,'fl.cid'=>0,'fl.parent'=>0])
+            ->field('mbyte,consume')
+            ->where(['fid'=>$fid,'cid'=>0,'parent'=>0])
             ->find();
         $msg['gbyte'] = round(($data['mbyte'] - $data['consume'])/1024,4);
         if(round($data['mbyte']*0.8) <= $data['consume']+10240){
