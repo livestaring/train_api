@@ -86,7 +86,7 @@ class MeetingController extends Controller
                 if($user){
                     $meeting = new MeetingModel();
                     $data = $meeting->enterAction($content,$user);
-                    $users = $meeting->onlineAction($content,$user['firm']);
+                    $users = $meeting->onlineAction($content,$user['fid']);
                     $data['users'] = $users['lists'];
                     if(!empty($data['channel'])){
                         $redis = Yaf_Registry::get('redis');
@@ -132,7 +132,7 @@ class MeetingController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $meeting = new MeetingModel();
-                    $data = $meeting->endAction($content,$user);
+                    $data = $meeting->endAction($content,$user['id']);
                     $redis = Yaf_Registry::get('redis');
                     $redis->hdel('Meeting',$data['channel']);
                     unset($data['channel']);
@@ -179,7 +179,7 @@ class MeetingController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $meeting = new MeetingModel();
-                    $data = $meeting->onlineAction($content,$user['firm']);
+                    $data = $meeting->onlineAction($content,$user['fid']);
                     $code = 200;
                 }else{
                     $code = 300;
@@ -309,7 +309,7 @@ class MeetingController extends Controller
                 if($user){
                     $meeting = new MeetingModel();
                     $page = $content['page'];
-                    $data = $meeting->listsAction($user['firm'],$page);
+                    $data = $meeting->listsAction($user['fid'],$page);
                     $code = 200;
                 }else{
                     $code = 300;
@@ -349,7 +349,7 @@ class MeetingController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $meeting = new MeetingModel();
-                    $data = $meeting->videoAction($content['mid'],$user['firm']);
+                    $data = $meeting->videoAction($content['mid'],$user['fid']);
                     $code = 200;
                 }else{
                     $code = 300;
