@@ -14,6 +14,7 @@ class QuestionModel
         foreach ($content as $k=>$v){
             $data[$k]['udid']=$user['id'];
             $data[$k]['firm']=$user['firm'];
+            $data[$k]['fid']=$user['fid'];
             $data[$k]['llid']=$llid;
             $data[$k]['topic']=$v['topic'];
             $data[$k]['option_a']=$v['option_a'];
@@ -37,13 +38,13 @@ class QuestionModel
     {
         $data['lists'] = Db::name('question')
             ->field('id as qid,topic,option_a,option_b,option_c,option_d,type')
-            ->where(['firm'=>$user['firm'],'llid'=>$content['llid'],'status'=>1])
+            ->where(['fid'=>$user['fid'],'llid'=>$content['llid'],'status'=>1])
             ->page($content['page'],1)
             ->order('id desc')
             ->select();
         $data['page'] = $content['page'];
-        $data['count'] = Db::name('question')->where(['firm'=>$user['firm'],'llid'=>$content['llid'],'status'=>1])->count();
-        $data['answer'] = Db::name('answer')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$content['llid']])->count();
+        $data['count'] = Db::name('question')->where(['fid'=>$user['fid'],'llid'=>$content['llid'],'status'=>1])->count();
+        $data['answer'] = Db::name('answer')->where(['udid'=>$user['id'],'fid'=>$user['fid'],'llid'=>$content['llid']])->count();
         return $data;
     }
 
@@ -56,6 +57,7 @@ class QuestionModel
             $data[$k]['qid'] = $question['id'];
             $data[$k]['udid'] = $user['id'];
             $data[$k]['firm'] = $user['firm'];
+            $data[$k]['fid'] = $user['fid'];
             $data[$k]['llid'] = $content['llid'];
             $data[$k]['q_correct'] = $question['correct'];
             $data[$k]['m_correct'] = $v['correct'];
@@ -67,6 +69,7 @@ class QuestionModel
             Db::name('answer')->insertAll($data);
             $ranking['udid'] = $user['id'];
             $ranking['firm'] = $user['firm'];
+            $ranking['fid'] = $user['fid'];
             $ranking['llid'] = $content['llid'];
             $ranking['total'] = count($result);
             $ranking['correct'] = $correct;
@@ -80,31 +83,31 @@ class QuestionModel
     {
         $answer = Db::name('answer')
             ->field('q_correct,m_correct')
-            ->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$content['llid']])
+            ->where(['udid'=>$user['id'],'fid'=>$user['fid'],'llid'=>$content['llid']])
             ->select();
         return $answer;
     }
 
-    public function rankingAction($content,$firm,$number=PAGE_NUMBER)
+    public function rankingAction($content,$fid,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('ranking')
             ->field('r.total,r.correct,ud.nickname,ud.section,ud.avatar')->alias('r')
             ->join('users_detail ud','r.udid = ud.id')
-            ->where(['r.firm'=>$firm,'r.llid'=>$content['llid']])
+            ->where(['r.fid'=>$fid,'r.llid'=>$content['llid']])
             ->page($content['page'],$number)
             ->order('r.id desc,r.correct desc')
             ->select();
         $data['page'] = $content['page'];
-        $data['count'] = Db::name('ranking')->where(['firm'=>$firm,'llid'=>$content['llid']])->count();
+        $data['count'] = Db::name('ranking')->where(['fid'=>$fid,'llid'=>$content['llid']])->count();
         return $data;
     }
 
-    public function excellentAction($firm,$number=PAGE_NUMBER)
+    public function excellentAction($fid,$number=PAGE_NUMBER)
     {
         $data['top'] = Db::name('ranking')
             ->field('sum(r.total) as total,sum(r.correct) as correct,ud.nickname,ud.section,ud.avatar')->alias('r')
             ->join('users_detail ud','r.udid = ud.id')
-            ->where(['r.firm'=>$firm])
+            ->where(['r.fid'=>$fid])
             ->group('r.udid')
             ->page(1,$number)
             ->order('correct desc , total desc')
@@ -116,7 +119,7 @@ class QuestionModel
     {
         $data = Db::name('question')
             ->field('id as qid,topic,option_a,option_b,option_c,option_d,type,correct')
-            ->where(['firm'=>$user['firm'],'udid'=>$user['id'],'llid'=>$content['llid'],'status'=>1])
+            ->where(['fid'=>$user['fid'],'udid'=>$user['id'],'llid'=>$content['llid'],'status'=>1])
             ->order('id asc')
             ->select();
         return $data;
@@ -126,7 +129,7 @@ class QuestionModel
     {
         $data = Db::name('question')
             ->field('id as qid,topic,option_a,option_b,option_c,option_d,type,correct')
-            ->where(['firm'=>$user['firm'],'udid'=>$user['id'],'llid'=>$content['llid'],'id'=>$content['qid']])
+            ->where(['fid'=>$user['fid'],'udid'=>$user['id'],'llid'=>$content['llid'],'id'=>$content['qid']])
             ->find();
         return $data;
     }
@@ -141,7 +144,7 @@ class QuestionModel
         $data['correct']=$content['correct'];
         $data['type']=$content['type'];
         Db::name('question')
-            ->where(['id'=>$content['qid'],'firm'=>$user['firm'],'udid'=>$user['id'],'llid'=>$content['llid'],'status'=>1])
+            ->where(['id'=>$content['qid'],'fid'=>$user['fid'],'udid'=>$user['id'],'llid'=>$content['llid'],'status'=>1])
             ->update($data);
         $msg['message'] = '题目修改成功';
         return $msg;
@@ -152,6 +155,7 @@ class QuestionModel
         $where['id']=$content['qid'];
         $where['udid']=$user['id'];
         $where['firm']=$user['firm'];
+        $where['fid']=$user['fid'];
         $where['llid']=$content['llid'];
         $where['type']=$content['type'];
         $where['status']=1;
