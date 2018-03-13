@@ -12,7 +12,7 @@ class ScoreModel
     {
         $data['myScore'] = Db::name('score')
             ->field('score,comment,createtime')
-            ->where(['udid'=>$user['id'],'fid'=>$user['fid'],'llid'=>$content['llid'],'status'=>1])
+            ->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$content['llid'],'status'=>1])
             ->page($content['page'],$number)
             ->find();
         if(empty($data['myScore'])){
@@ -22,7 +22,7 @@ class ScoreModel
         }
         $rate = Db::name('score')
             ->field('FORMAT(sum(score)/count(udid),0) as score')
-            ->where(['fid'=>$user['fid'],'llid'=>$content['llid'],'status'=>1])
+            ->where(['firm'=>$user['firm'],'llid'=>$content['llid'],'status'=>1])
             ->group('llid')
             ->select();
         if(empty($rate)){
@@ -33,12 +33,12 @@ class ScoreModel
         $data['lists'] = Db::name('score')
             ->field('s.score,s.comment,s.createtime,ud.nickname,ud.avatar,ud.section')->alias('s')
             ->join('users_detail ud','s.udid = ud.id')
-            ->where(['s.fid'=>$user['fid'],'s.llid'=>$content['llid'],'s.status'=>1])
+            ->where(['s.firm'=>$user['firm'],'s.llid'=>$content['llid'],'s.status'=>1])
             ->page($content['page'],$number)
             ->order('s.id desc')
             ->select();
         $data['page'] = $content['page'];
-        $data['count'] = Db::name('score')->where(['fid'=>$user['fid'],'llid'=>$content['llid'],'status'=>1])->count();
+        $data['count'] = Db::name('score')->where(['firm'=>$user['firm'],'llid'=>$content['llid'],'status'=>1])->count();
         return $data;
     }
 
@@ -46,12 +46,12 @@ class ScoreModel
     {
         $data['udid'] = $user['id'];
         $data['firm'] = $user['firm'];
-        $data['fid'] = $user['fid'];
         $data['llid'] = $content['llid'];
         $score = Db::name('score');
         if($score->where($data)->find()){
             $score->where($data)->update(['comment'=>$content['comment'],'score'=>$content['score'],'status'=>1]);
         }else{
+            $data['fid'] = $user['fid'];
             $data['status'] = 1;
             $data['score'] = $content['score'];
             $data['comment'] = $content['comment'];
@@ -65,7 +65,6 @@ class ScoreModel
     {
         $data['udid'] = $user['id'];
         $data['firm'] = $user['firm'];
-        $data['fid'] = $user['fid'];
         $data['llid'] = $content['llid'];
         $data['status'] = 1;
         Db::name('score')->where($data)->update(['status'=>0]);
