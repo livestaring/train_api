@@ -59,7 +59,6 @@ class MeetingModel extends ModelModel
         $where['id']=$data['mid'];
         $where['status']=1;
         $where['firm']=$user['firm'];
-        $where['fid']=$user['fid'];
         $meeting = Db::name('meeting')
             ->field('udid,channel,click')
             ->where($where)
@@ -72,7 +71,7 @@ class MeetingModel extends ModelModel
                 Db::name('meeting')->where(['id'=>$data['mid']])->inc('click')->setInc('viewing');
                 $live = new Lives();
                 $list['url'] = $live->getPlayUrl($meeting['channel'].'_m_'.$meeting['udid']);
-                $list['info'] = $this->infoAction($data['mid'],$user['fid']);
+                $list['info'] = $this->infoAction($data['mid'],$user['firm']);
                 break;
             case 2:
                 Db::name('meeting')->where(['id'=>$data['mid']])->setDec('click');
@@ -102,11 +101,11 @@ class MeetingModel extends ModelModel
         return $list;
     }
 
-    public function onlineAction($data,$fid,$number=9999)
+    public function onlineAction($data,$firm,$number=9999)
     {
         $where['id']=$data['mid'];
         $where['status']=1;
-        $where['fid']=$fid;
+        $where['firm']=$firm;
         $meeting = Db::name('meeting')
             ->field('channel')
             ->where($where)
@@ -170,7 +169,7 @@ class MeetingModel extends ModelModel
     public function mikeAction($mid,$user)
     {
         $mike = Db::name('mike');
-        $where['fid'] = $user['fid'];
+        $where['firm'] = $user['firm'];
         $where['mid'] = $mid;
         $where['status'] = 1;
         $mikes = $mike->field('udid')->where($where)->select();
@@ -248,7 +247,7 @@ class MeetingModel extends ModelModel
     public function streamAction($mid,$user)
     {
         $meeting = Db::name('meeting')->field('udid,channel')->where(['id'=>$mid])->find();
-        $udids = Db::name('mike')->field('udid')->where(['fid'=>$user['fid'],'mid'=>$mid,'status'=>1,'udid'=>['not in',$meeting['udid']]])->select();
+        $udids = Db::name('mike')->field('udid')->where(['firm'=>$user['firm'],'mid'=>$mid,'status'=>1,'udid'=>['not in',$meeting['udid']]])->select();
         $channel = $meeting['channel'];
         $channels[] = $channel.'_m_'.$meeting['udid'];
         foreach ($udids as $v){
@@ -259,7 +258,7 @@ class MeetingModel extends ModelModel
         if(empty($stream)){
             $msg['message'] ='混流成功';
         }else{
-            $where['fid'] = $user['fid'];
+            $where['firm'] = $user['firm'];
             $where['mid'] = $mid;
             $where['status'] = 1;
             $where['udid'] = $user['id'];
@@ -270,25 +269,25 @@ class MeetingModel extends ModelModel
         return $msg;
     }
 
-    public function listsAction($fid,$page,$number=PAGE_NUMBER)
+    public function listsAction($firm,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('meeting')
             ->field('m.id as mid,left(right(m.play_time, 8), 5) as play_time,m.password,m.click,m.status,m.name,ud.avatar')->alias('m')
             ->join('users_detail ud','m.udid = ud.id')
-            ->where(['m.fid'=>$fid,'m.status'=>['in','1,9']])
+            ->where(['m.firm'=>$firm,'m.status'=>['in','1,9']])
             ->page($page,$number)
             ->order('m.play_time desc')
             ->select();
         $data['page'] = $page;
-        $data['count'] = Db::name('meeting')->where(['fid'=>$fid,'status'=>['in','1,9']])->count();
+        $data['count'] = Db::name('meeting')->where(['firm'=>$firm,'status'=>['in','1,9']])->count();
         return $data;
     }
 
-    public function videoAction($mid,$fid)
+    public function videoAction($mid,$firm)
     {
         $meeting = Db::name('meeting');
-        $meeting->where(['id'=>$mid,'fid'=>$fid])->setInc('viewing');
-        $meetingDb = $meeting ->field('video')->where(['id'=>$mid,'fid'=>$fid,'status'=>9])->find();
+        $meeting->where(['id'=>$mid,'firm'=>$firm])->setInc('viewing');
+        $meetingDb = $meeting ->field('video')->where(['id'=>$mid,'firm'=>$firm,'status'=>9])->find();
         $video = new Videos();
         $transcodeList = $video->getVideoInfo($meetingDb['video']);
         if(is_array($transcodeList)){
@@ -298,21 +297,21 @@ class MeetingModel extends ModelModel
         }else{
             $data['url'][] ='url地址出错,请联系开发人员检查';
         }
-        $data['info'] = $this->infoAction($mid,$fid);
+        $data['info'] = $this->infoAction($mid,$firm);
         return $data;
     }
     
-    public function infoAction($mid,$fid)
+    public function infoAction($mid,$firm)
     {
         $data = Db::name('meeting')
             ->field('m.id as mid,m.name,m.password,m.channel,m.play_time,m.play,m.click,m.status,m.viewing,ud.nickname,ud.avatar')->alias('m')
             ->join('users_detail ud','m.udid = ud.id')
-            ->where(['m.id'=>$mid,'m.fid'=>$fid])
+            ->where(['m.id'=>$mid,'m.firm'=>$firm])
             ->find();
         if($data['status']==1){
             $where['id']=$mid;
             $where['status']=1;
-            $where['fid']=$fid;
+            $where['firm']=$firm;
             $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
             $data['play'] = $play['play'];
         }
@@ -323,7 +322,6 @@ class MeetingModel extends ModelModel
     {
         $where['id'] =$mid;
         $where['firm'] =$user['firm'];
-        $where['fid'] =$user['fid'];
         $where['status'] =9;
         if(!$user['type']){
             $where['udid'] =$user['id'];
@@ -344,7 +342,7 @@ class MeetingModel extends ModelModel
         $channel = $meeting['channel'];
         $live = new Lives();
         if($meeting['udid'] == $content['udid']){
-            $udids = Db::name('mike')->field('udid')->where(['mid'=>$mid,'status'=>1])->select();
+            $udids = Db::name('mike')->field('udid')->where(['mid'=>$content['mid'],'status'=>1])->select();
             $channels[] = $channel.'_m_'.$meeting['udid'];
             foreach ($udids as $v){
                 if($v['udid'] != $meeting['udid']){
@@ -353,7 +351,7 @@ class MeetingModel extends ModelModel
             }
             $stream = $live->stream($channels,2);
         }else{
-            $udids = Db::name('mike')->field('udid')->where(['mid'=>$mid,'status'=>1])->select();
+            $udids = Db::name('mike')->field('udid')->where(['mid'=>$content['mid'],'status'=>1])->select();
             $channels[] = $channel.'_m_'.$meeting['udid'];
             $channels[] = $channel.'_s_'.$content['udid'];
             foreach ($udids as $v){

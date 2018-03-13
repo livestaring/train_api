@@ -86,7 +86,7 @@ class MeetingController extends Controller
                 if($user){
                     $meeting = new MeetingModel();
                     $data = $meeting->enterAction($content,$user);
-                    $users = $meeting->onlineAction($content,$user['fid']);
+                    $users = $meeting->onlineAction($content,$user['firm']);
                     $data['users'] = $users['lists'];
                     if(!empty($data['channel'])){
                         $redis = Yaf_Registry::get('redis');
@@ -179,7 +179,7 @@ class MeetingController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $meeting = new MeetingModel();
-                    $data = $meeting->onlineAction($content,$user['fid']);
+                    $data = $meeting->onlineAction($content,$user['firm']);
                     $code = 200;
                 }else{
                     $code = 300;
@@ -309,7 +309,7 @@ class MeetingController extends Controller
                 if($user){
                     $meeting = new MeetingModel();
                     $page = $content['page'];
-                    $data = $meeting->listsAction($user['fid'],$page);
+                    $data = $meeting->listsAction($user['firm'],$page);
                     $code = 200;
                 }else{
                     $code = 300;
@@ -349,7 +349,7 @@ class MeetingController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $meeting = new MeetingModel();
-                    $data = $meeting->videoAction($content['mid'],$user['fid']);
+                    $data = $meeting->videoAction($content['mid'],$user['firm']);
                     $code = 200;
                 }else{
                     $code = 300;
