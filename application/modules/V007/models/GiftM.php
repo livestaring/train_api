@@ -45,7 +45,7 @@ class GiftModel
             ->field('p.llid,p.receive,ud.nickname,ud.avatar,ll.name,count(p.llid) as number')->alias('p')
             ->join('users_detail ud','p.receive = ud.id')
             ->join('live_list ll','p.cid = ll.id')
-            ->where(['p.udid'=>$user['id'],'p.fid'=>$user['fid']])
+            ->where(['p.udid'=>$user['id'],'p.firm'=>$user['firm']])
             ->page($page,$number)
             ->group('p.llid')
             ->order('p.id desc')
