@@ -28,7 +28,7 @@ class FlowController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $flow = new FlowModel();
-                    $data = $flow->checkAction($user['fid']);
+                    $data = $flow->checkAction($user['firm']);
                     $code = 200;
                 }else{
                     $code = 300;
