@@ -321,7 +321,7 @@ class LoginController extends Controller
                 if($user){
                     $code = 200;
                     $login = new LoginModel();
-                    $data = $login->removeAction($user['fid'],$content['udid']);
+                    $data = $login->removeAction($user['firm'],$content['udid']);
                     if(!empty($data['phone'])){
                         $redis = Yaf_Registry::get('redis');
                         $redis->hdel('User',$content['phone']);
