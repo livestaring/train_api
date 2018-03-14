@@ -78,12 +78,12 @@ class LoginController extends Controller
             $redis = Yaf_Registry::get('redis');
             $vCode = json_decode($redis->hget('Code',$content['phone']),true);
             if ($validate->check($content) && $vCode['code'] == $content['code']){
-                $redis->hdel('Code',$content['phone']);
-                $code = 200;
                 $login = new LoginModel();
                 $ip = $this->ip(1,true);
                 $data =  $login->signInAction($content,$ip);
                 if($data['data']['status']){
+                    $code = 200;
+                    $redis->hdel('Code',$content['phone']);
                     $message = new Messages();
                     $message->account_import([(string)$data['data']['id'],$data['data']['nickname'],$data['data']['avatar']]);
                     $data['tim'] = $message->usrsig($data['data']['id']);
