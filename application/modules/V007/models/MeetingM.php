@@ -212,7 +212,7 @@ class MeetingModel extends ModelModel
 
             switch ($status){
                 case 1:
-                    $msg['stream'] = $live->stream($channels,1);
+                    $msg['stream'] = $live->stream($channels,2);
                     $where['status'] = 1;
                     $mike->where($where)->setField('status', 2);
                     $msg['message'] = '您已下麦';
@@ -249,9 +249,12 @@ class MeetingModel extends ModelModel
         $meeting = Db::name('meeting')->field('udid,channel')->where(['id'=>$mid])->find();
         $udids = Db::name('mike')->field('udid')->where(['firm'=>$user['firm'],'mid'=>$mid,'status'=>1,'udid'=>['not in',$meeting['udid']]])->select();
         $channel = $meeting['channel'];
+        $channels[] = $channel.'_s_'.$user['id'];
         $channels[] = $channel.'_m_'.$meeting['udid'];
         foreach ($udids as $v){
-            $channels[] = $channel.'_s_'.$v['udid'];
+            if($v['udid'] != $user['id']) {
+                $channels[] = $channel . '_s_' . $v['udid'];
+            }
         }
         $live = new Lives();
         $stream = $live->stream($channels,2);
