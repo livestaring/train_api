@@ -287,21 +287,21 @@ class PriorModel
         }
         switch ($status){
             case 1:
-                $msg['message'] = '您已取消关注';
+                $msg['message'] = '您已取消报名';
                 $msg['status'] = '2';
                 $enroll->where($where)->setField('status', 2);
                 $liveList = Db::name('live_list');
                 $liveList->where('id',$data['llid'])->setDec('enrol');
                 break;
             case 2:
-                $msg['message'] = '关注成功';
+                $msg['message'] = '报名成功';
                 $msg['status'] = '1';
                 $enroll->where($where)->setField('status', 1);
                 $liveList = Db::name('live_list');
                 $liveList->where('id',$data['llid'])->setInc('enrol');
                 break;
             default:
-                $msg['message'] = '关注成功';
+                $msg['message'] = '报名成功';
                 $msg['status'] = '1';
                 $where['status'] = 1;
                 $enroll->insert($where);
