@@ -254,7 +254,7 @@ class MeetingModel extends ModelModel
             $channels[] = $channel.'_s_'.$v['udid'];
         }
         $live = new Lives();
-        $stream = $live->stream($channels,1);
+        $stream = $live->stream($channels,2);
         if(empty($stream)){
             $msg['message'] ='混流成功';
         }else{
