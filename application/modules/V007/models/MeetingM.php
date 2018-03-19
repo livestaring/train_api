@@ -373,4 +373,53 @@ class MeetingModel extends ModelModel
         return $msg;
     }
 
+    public function searchAction($firm,$data)
+    {
+        $where['id']=$data['mid'];
+        $where['status']=1;
+        $where['firm']=$firm;
+        $meeting = Db::name('meeting')
+            ->field('channel')
+            ->where($where)
+            ->find();
+        $message = new Messages();
+        $info = $message->get_group_member_info([$meeting['channel']]);
+        $users = [];
+        $count = 0;
+        if(!empty($info['MemberNum'])){
+            $detail = false;
+            foreach ($info['MemberList'] as$k=> $v){
+                if($v['Member_Account'] < 100000000){
+                    $udid[] = $v['Member_Account'];
+                    $detail = true;
+                }
+            }
+            if($detail){
+                $count = count($udid[]);
+                $num = ceil($count/32);
+                for($i=1;$i<=$num;$i++){
+                    $user = $this->users($udid,$data,$i);
+                    $users = array_merge($users,$user);
+                }
+                $users = $this->listOrder($users,'section','asc','string');
+            }
+        }
+        $user['lists'] = $users;
+        $user['count'] = $count;
+        return $user;
+    }
+
+    private function users($udid,$data,$page)
+    {
+        $keywords = '%'.$data['keywords'].'%';
+
+        $users = Db::name('users_detail')
+            ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status, 2) as mike')->alias('ud')
+            ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
+            ->where(['ud.id'=>['in',$udid],'ud.phone|ud.nickname|ud.section|ud.duties'=>['like',$keywords]])
+            ->page($page,32)
+            ->select();
+        return $users;
+    }
+
 }
