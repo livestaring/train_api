@@ -101,7 +101,7 @@ class MeetingModel extends ModelModel
         return $list;
     }
 
-    public function onlineAction($data,$firm,$number=9999)
+    public function onlineAction($data,$firm,$number=PAGE_NUMBER)
     {
         $where['id']=$data['mid'];
         $where['status']=1;
@@ -113,28 +113,29 @@ class MeetingModel extends ModelModel
         $message = new Messages();
         $info = $message->get_group_member_info([$meeting['channel']]);
         $users = [];
-        $count = 0;
         if(!empty($info['MemberNum'])){
             $detail = false;
-            foreach ($info['MemberList'] as$k=> $v){
+            $i=$j=0;
+            foreach ($info['MemberList'] as $v){
                 if($v['Member_Account'] < 100000000){
-                    $udid[] = $v['Member_Account'];
+                    if($i>=$number){
+                        $j++;
+                        $i=0;
+                    }
+                    $udid[$j][] = $v['Member_Account'];
                     $detail = true;
+                    $i++;
                 }
             }
             if($detail){
-                $count = count($udid[]);
-                $num = ceil($count/32);
-                for($i=1;$i<=$num;$i++){
-                    $user = $this->users($udid,$data,$i,1);
+                foreach ($udid as $v){
+                    $user = $this->users($v,$data);
                     $users = array_merge($users,$user);
                 }
-                $users = $this->listOrder($users,'section','asc','string');
             }
-            $users = $this->listOrder($users,'nickname','asc','string');
         }
         $user['lists'] = $users;
-        $user['count'] = $count;
+        $user['count'] = count($users);
         return $user;
     }
 
@@ -375,64 +376,23 @@ class MeetingModel extends ModelModel
         return $msg;
     }
 
-    public function searchAction($firm,$data)
+    public function users($udid,$data)
     {
-        $where['id']=$data['mid'];
-        $where['status']=1;
-        $where['firm']=$firm;
-        $meeting = Db::name('meeting')
-            ->field('channel')
-            ->where($where)
-            ->find();
-        $message = new Messages();
-        $info = $message->get_group_member_info([$meeting['channel']]);
-        $users = [];
-        $count = 0;
-        if(!empty($info['MemberNum'])){
-            $detail = false;
-            foreach ($info['MemberList'] as$k=> $v){
-                if($v['Member_Account'] < 100000000){
-                    $udid[] = $v['Member_Account'];
-                    $detail = true;
-                }
-            }
-            if($detail){
-                $count = count($udid[]);
-                $num = ceil($count/32);
-                for($i=1;$i<=$num;$i++){
-                    $user = $this->users($udid,$data,$i,2);
-                    $users = array_merge($users,$user);
-                }
-                $users = $this->listOrder($users,'section','asc','string');
-            }
-        }
-        $user['lists'] = $users;
-        $user['count'] = $count;
-        return $user;
-    }
-
-    private function users($udid,$data,$page,$type)
-    {
-        switch ($type){
-            case 1:
-                $users = Db::name('users_detail')
-                    ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status, 2) as mike')->alias('ud')
-                    ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
-                    ->where(['ud.id'=>['in',$udid]])
-                    ->select();
-                break;
-            case 2:
-                $keywords = '%'.$data['keywords'].'%';
-
-                $users = Db::name('users_detail')
-                    ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status, 2) as mike')->alias('ud')
-                    ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
-                    ->where(['ud.id'=>['in',$udid],'ud.phone|ud.nickname|ud.section|ud.duties'=>['like',$keywords]])
-                    ->page($page,32)
-                    ->select();
-                break;
-            default:
-                $users = [];
+        if(empty($data['keywords'])){
+            $users = Db::name('users_detail')
+                ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status, 2) as mike')->alias('ud')
+                ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
+                ->where(['ud.id'=>['in',$udid]])
+                ->order('ud.nickname ASC')
+                ->select();
+        }else{
+            $keywords = '%'.$data['keywords'].'%';
+            $users = Db::name('users_detail')
+                ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status, 2) as mike')->alias('ud')
+                ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
+                ->where(['ud.id'=>['in',$udid],'ud.phone|ud.nickname|ud.section|ud.duties'=>['like',$keywords]])
+                ->order('ud.nickname ASC')
+                ->select();
         }
         return $users;
     }
