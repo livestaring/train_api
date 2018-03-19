@@ -38,7 +38,7 @@ class GroupModel
     public function editAction($content)
     {
         if(!empty($data['path']) && !empty($data['file'])){
-            $image = Db::name('group')->field('image')->where('id',$content['gid'])->find();
+            $image = Db::name('group')->field('image')->where(['id'=>$content['gid']])->find();
             $imgUrl = parse_url($image['image']);
             $model = new AboutModel;
             $model->deleteImg($imgUrl['path']);
@@ -48,7 +48,7 @@ class GroupModel
         }
         $data['name'] = $content['name'];
         $data['status'] = $content['status'];
-        Db::name('group')->update($data);
+        Db::name('group')->where(['id'=>$content['gid']])->update($data);
         $msg['message'] = '分组修改成功';
         return $msg;
     }
