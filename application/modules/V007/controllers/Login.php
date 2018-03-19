@@ -269,19 +269,23 @@ class LoginController extends Controller
             $validate = new Validate([
                 'token' => 'require',
                 'page' => 'require|number|egt:1',
+                'keywords' => 'chsAlphaNum|max:16',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
                 'page.require' => '页码不能为空',
                 'page.number' => '页码类型错误',
                 'page.egt' => '起始页过小',
+                'keywords.require' => '搜索内容不能为空',
+                'keywords.chsAlphaNum' => '搜索内容只能是汉字、字母和数字',
+                'keywords.max' => '搜索内容不可超过16个字符',
             ]);
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);
                 if($user){
                     $code = 200;
                     $login = new LoginModel();
-                    $data = $login->listsAction($user['fid'],$content['page']);
+                    $data = $login->listsAction($user['fid'],$content);
                 }else{
                     $code = 300;
                     $data['message'] = '您的账户已在其他设备上登录';
@@ -327,45 +331,6 @@ class LoginController extends Controller
                         $redis->hdel('User',$content['phone']);
                         unset($data['phone']);
                     }
-                }else{
-                    $code = 300;
-                    $data['message'] = '您的账户已在其他设备上登录';
-                }
-            }else{
-                $code = 400;
-                $data['message'] = $validate->getError();
-            }
-        }else{
-            $code = 500;
-            $data['message'] = '请求错误';
-            $content = $this->getRequest()->getRequest();
-        }
-        $this->returnApi($data,$code,$content);
-    }
-
-    /**
-     * 搜索用户
-     */
-    public function searchAction()
-    {
-        if($this->getRequest()->isPost()){
-            $content = $this->getRequest()->getPost();
-            $validate = new Validate([
-                'token' => 'require',
-                'keywords' => 'require|chsAlphaNum|max:16',
-            ]);
-            $validate->message([
-                'token.require' => 'token不能为空',
-                'keywords.require' => '搜索内容不能为空',
-                'keywords.chsAlphaNum' => '搜索内容只能是汉字、字母和数字',
-                'keywords.max' => '搜索内容不可超过16个字符',
-            ]);
-            if ($validate->check($content)) {
-                $user = $this->authentication($content['token']);
-                if($user){
-                    $code = 200;
-                    $login = new LoginModel();
-                    $data = $login->searchAction($user['firm'],$content['keywords']);
                 }else{
                     $code = 300;
                     $data['message'] = '您的账户已在其他设备上登录';

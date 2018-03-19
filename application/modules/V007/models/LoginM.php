@@ -103,18 +103,27 @@ class LoginModel
         return $data;
     }
 
-    public function listsAction($fid,$page,$number=PAGE_NUMBER)
+    public function listsAction($firm,$content,$number=PAGE_NUMBER)
     {
-        $where['fid']=$fid;
-        $where['status']=1;
-        $data['lists'] = Db::name('users_detail')
-            ->field('id as udid,phone,avatar,nickname,sex,section,duties')
-            ->where($where)
-            ->page($page,$number)
-            ->order('id desc')
-            ->select();
-        $data['page'] = $page;
-        $data['count'] = Db::name('users_detail')->where(['fid'=>$fid])->count();
+        if(empty($content['keywords'])){
+            $where['firm']=$firm;
+            $where['status']=1;
+            $data['lists'] = Db::name('users_detail')
+                ->field('id as udid,phone,avatar,nickname,sex,section,duties')
+                ->where($where)
+                ->page($content['page'],$number)
+                ->order('id desc')
+                ->select();
+        }else{
+            $keywords = '%'.$content['keywords'].'%';
+            $data['lists'] = Db::name('users_detail')
+                ->field('phone,nickname,section,duties')
+                ->where(['firm'=>$firm,'phone|nickname|section|duties'=>['like',$keywords]])
+                ->order('section asc')
+                ->select();
+        }
+        $data['page'] = $content['page'];
+        $data['count'] = count($data['lists']);
         return $data;
     }
 
@@ -125,17 +134,5 @@ class LoginModel
         $msg['phone'] = $phone['phone'];
         $msg['message'] = '已解除与该员工的关系';
         return $msg;
-    }
-
-    public function searchAction($firm,$keywords)
-    {
-        $keywords = '%'.$keywords.'%';
-        $data['lists'] = Db::name('users_detail')
-            ->field('phone,nickname,section,duties')
-            ->where(['firm'=>$firm,'phone|nickname|section|duties'=>['like',$keywords]])
-            ->order('section asc')
-            ->select();
-        $data['count'] = count($data['lists']);
-        return $data;
     }
 }
