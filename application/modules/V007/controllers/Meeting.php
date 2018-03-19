@@ -163,7 +163,6 @@ class MeetingController extends Controller
             $validate = new Validate([
                 'token' => 'require',
                 'mid' => 'require|number|egt:1|exist:meeting,id',
-                'page' => 'require|number|egt:1',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
@@ -171,9 +170,6 @@ class MeetingController extends Controller
                 'mid.number' => '培训类型错误',
                 'mid.egt' => '培训错误',
                 'mid.exist' => '培训不存在',
-                'page.require' => '页码不能为空',
-                'page.number' => '页码类型错误',
-                'page.egt' => '起始页过小',
             ]);
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);

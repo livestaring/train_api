@@ -110,9 +110,8 @@ class MeetingModel extends ModelModel
             ->field('channel')
             ->where($where)
             ->find();
-        $offset = ($data['page']-1)*$number;
         $message = new Messages();
-        $info = $message->get_group_member_info([$meeting['channel'],$number,$offset]);
+        $info = $message->get_group_member_info([$meeting['channel']]);
         $users = [];
         if(!empty($info['MemberNum'])){
             foreach ($info['MemberList'] as$k=> $v){
@@ -122,7 +121,7 @@ class MeetingModel extends ModelModel
             }
             if(!empty($udid)){
                 $users = Db::name('users_detail')
-                    ->field('ud.id as udid ,ud.nickname,ud.avatar,ifnull(m.status, 2) as mike')->alias('ud')
+                    ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status, 2) as mike')->alias('ud')
                     ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
                     ->where(['ud.id'=>['in',$udid]])
                     ->select();
