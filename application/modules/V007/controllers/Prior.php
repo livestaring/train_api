@@ -176,6 +176,7 @@ class PriorController extends Controller
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
+                'gid' => 'require|number|egt:1|exist:group,id',
                 'name' => 'require|chsSymbol|min:2|max:16',
                 'date' => 'require|date|after:-1day',
                 'start_time' => 'require|dateFormat:H:i:s',
@@ -188,6 +189,10 @@ class PriorController extends Controller
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
+                'gid.require' => '分组ID不能为空',
+                'gid.number' => '分组ID只能是数字',
+                'gid.egt' => '分组ID错误',
+                'gid.exist' => '分组ID不存在',
                 'name.require' => '课程名称不能为空',
                 'name.chsSymbol' => '课程名称只允许汉字、字母、数字和全角标点符号',
                 'name.min' => '课程名称不能小于2个字符',
@@ -291,6 +296,7 @@ class PriorController extends Controller
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
+                'gid' => 'require|number|egt:1|exist:group,id',
                 'name' => 'require|chsSymbol|min:2|max:16',
                 'date' => 'require|date|after:-1day',
                 'start_time' => 'require|dateFormat:H:i:s',
@@ -306,6 +312,10 @@ class PriorController extends Controller
                 'llid.number' => '课程类型错误',
                 'llid.egt' => '课程错误',
                 'llid.exist' => '课程不存在',
+                'gid.require' => '分组ID不能为空',
+                'gid.number' => '分组ID只能是数字',
+                'gid.egt' => '分组ID错误',
+                'gid.exist' => '分组ID不存在',
                 'name.require' => '课程名称不能为空',
                 'name.chsSymbol' => '课程名称只允许汉字、字母、数字和全角标点符号',
                 'name.min' => '课程名称不能小于2个字符',
