@@ -126,4 +126,16 @@ class LoginModel
         $msg['message'] = '已解除与该员工的关系';
         return $msg;
     }
+
+    public function searchAction($firm,$keywords)
+    {
+        $keywords = '%'.$keywords.'%';
+        $data['lists'] = Db::name('users_detail')
+            ->field('phone,nickname,section,duties')
+            ->where(['firm'=>$firm,'phone|nickname|section|duties'=>['like',$keywords]])
+            ->order('section asc')
+            ->select();
+        $data['count'] = count($data['lists']);
+        return $data;
+    }
 }
