@@ -76,6 +76,7 @@ class PriorModel
             ->count();
         return $data;
     }
+    
     public function addAction($data,$user)
     {
         $data['udid']=$user['id'];
