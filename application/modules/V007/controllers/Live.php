@@ -8,6 +8,7 @@
 
 Yaf_Loader::import(MODULES_PATH.'V007/controllers/Controller.php');
 Yaf_Loader::import(MODULES_PATH.'V007/models/LiveM.php');
+Yaf_Loader::import(MODULES_PATH.'V007/models/GroupM.php');
 
 class LiveController extends Controller
 {
@@ -41,6 +42,8 @@ class LiveController extends Controller
                     $data['prior'] = $priors['lists'];
                     $backs = $live->backListsAction($user,1,$num);
                     $data['back'] = $backs['lists'];
+                    $group= new GroupModel();
+                    $data['group'] = $group->listsAction($user);
                     $code = 200;
                 }else{
                     $code = 300;
