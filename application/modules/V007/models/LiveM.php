@@ -64,14 +64,11 @@ class LiveModel extends ModelModel
 
     public function backListsAction($user,$page,$number=PAGE_NUMBER)
     {
-        //if(s.status,FORMAT(sum(s.score)/count(s.udid),0),100)
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.volume,ll.play_time,left(ll.play,5) as play,100 as score,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
+                ->field('ll.id as llid,ll.udid,ll.name,ll.volume,ll.play_time,left(ll.play,5) as play,ll.status,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
-//                ->join('score s','ll.id = s.llid','LEFT')//批量评分有问题
-                ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
+                ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','5,7,8,9']])
                 ->page($page,$number)
-//                ->group('s.llid')
                 ->order('ll.play_time desc')
                 ->select();
         $data['page'] = $page;
