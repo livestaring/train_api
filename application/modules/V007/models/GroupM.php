@@ -37,14 +37,12 @@ class GroupModel
 
     public function editAction($content)
     {
-        if(!empty($data['path']) && !empty($data['file'])){
+        if(!empty($content['path']) && !empty($content['file'])){
             $image = Db::name('group')->field('image')->where(['id'=>$content['gid']])->find();
             $imgUrl = parse_url($image['image']);
             $model = new AboutModel;
             $model->deleteImg($imgUrl['path']);
-            $data['image'] = $model->moveImg($data['path'], $data['file'], 4);
-            unset($data['path']);
-            unset($data['file']);
+            $data['image'] = $model->moveImg($content['path'], $content['file'], 4);
         }
         $data['name'] = $content['name'];
         $data['status'] = $content['status'];
