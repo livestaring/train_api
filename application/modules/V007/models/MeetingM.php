@@ -113,25 +113,28 @@ class MeetingModel extends ModelModel
         $message = new Messages();
         $info = $message->get_group_member_info([$meeting['channel']]);
         $users = [];
+        $count = 0;
         if(!empty($info['MemberNum'])){
+            $detail = false;
             foreach ($info['MemberList'] as$k=> $v){
                 if($v['Member_Account'] < 100000000){
                     $udid[] = $v['Member_Account'];
+                    $detail = true;
                 }
             }
-            if(!empty($udid)){
-                $users = Db::name('users_detail')
-                    ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status, 2) as mike')->alias('ud')
-                    ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
-                    ->where(['ud.id'=>['in',$udid]])
-                    ->select();
-
+            if($detail){
+                $count = count($udid[]);
+                $num = ceil($count/32);
+                for($i=1;$i<=$num;$i++){
+                    $user = $this->users($udid,$data,$i,1);
+                    $users = array_merge($users,$user);
+                }
+                $users = $this->listOrder($users,'section','asc','string');
             }
             $users = $this->listOrder($users,'nickname','asc','string');
         }
         $user['lists'] = $users;
-        $user['page'] = $data['page'];
-        $user['count'] = count($users);
+        $user['count'] = $count;
         return $user;
     }
 
@@ -397,7 +400,7 @@ class MeetingModel extends ModelModel
                 $count = count($udid[]);
                 $num = ceil($count/32);
                 for($i=1;$i<=$num;$i++){
-                    $user = $this->users($udid,$data,$i);
+                    $user = $this->users($udid,$data,$i,2);
                     $users = array_merge($users,$user);
                 }
                 $users = $this->listOrder($users,'section','asc','string');
@@ -408,16 +411,29 @@ class MeetingModel extends ModelModel
         return $user;
     }
 
-    private function users($udid,$data,$page)
+    private function users($udid,$data,$page,$type)
     {
-        $keywords = '%'.$data['keywords'].'%';
+        switch ($type){
+            case 1:
+                $users = Db::name('users_detail')
+                    ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status, 2) as mike')->alias('ud')
+                    ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
+                    ->where(['ud.id'=>['in',$udid]])
+                    ->select();
+                break;
+            case 2:
+                $keywords = '%'.$data['keywords'].'%';
 
-        $users = Db::name('users_detail')
-            ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status, 2) as mike')->alias('ud')
-            ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
-            ->where(['ud.id'=>['in',$udid],'ud.phone|ud.nickname|ud.section|ud.duties'=>['like',$keywords]])
-            ->page($page,32)
-            ->select();
+                $users = Db::name('users_detail')
+                    ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status, 2) as mike')->alias('ud')
+                    ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
+                    ->where(['ud.id'=>['in',$udid],'ud.phone|ud.nickname|ud.section|ud.duties'=>['like',$keywords]])
+                    ->page($page,32)
+                    ->select();
+                break;
+            default:
+                $users = [];
+        }
         return $users;
     }
 
