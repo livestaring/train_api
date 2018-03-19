@@ -183,7 +183,7 @@ class MeetingModel extends ModelModel
         if($mikeDb){
             $status = $mikeDb['status'];
         }
-        if(count($mikes) >=4 && $status != 1){
+        if(count($mikes) >=2 && $status != 1){
             $msg['code'] = 400;
             $msg['message'] = '麦序已满';
         }else{
@@ -278,7 +278,7 @@ class MeetingModel extends ModelModel
     public function listsAction($firm,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('meeting')
-            ->field('m.id as mid,left(right(m.play_time, 8), 5) as play_time,m.password,m.click,m.status,m.name,ud.avatar')->alias('m')
+            ->field('m.id as mid,m.udid,left(right(m.play_time, 8), 5) as play_time,m.password,m.click,m.status,m.name,ud.avatar')->alias('m')
             ->join('users_detail ud','m.udid = ud.id')
             ->where(['m.firm'=>$firm,'m.status'=>['in','1,9']])
             ->page($page,$number)
