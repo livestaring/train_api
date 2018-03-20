@@ -70,7 +70,18 @@ class MeetingModel extends ModelModel
             case 1:
                 Db::name('meeting')->where(['id'=>$data['mid']])->inc('click')->setInc('viewing');
                 $live = new Lives();
-                $list['url'] = $live->getPlayUrl($meeting['channel'].'_m_'.$meeting['udid']);
+                $time = strtotime(date('Y-m-d H:i'))+300;
+                unset($where['id']);
+                $where['mid'] = $data['mid'];
+                $mikes = Db::name('mike')->field('udid')->where($where)->select();
+                foreach ($mikes as $v){
+                    if($meeting['udid'] == $v['udid']){
+                        $list['url'][] = $live->rtmpLivePlay($meeting['channel'].'_m_'.$v['udid'], $time);//低延迟流
+                    }else{
+                        $list['url'][] = $live->rtmpLivePlay($meeting['channel'].'_s_'.$v['udid'], $time);//低延迟流
+                    }
+                }
+//                $list['url'] = $live->getPlayUrl($meeting['channel'].'_m_'.$meeting['udid']);//普通流
                 $list['info'] = $this->infoAction($data['mid'],$user['firm']);
                 break;
             case 2:
