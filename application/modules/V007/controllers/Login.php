@@ -285,7 +285,7 @@ class LoginController extends Controller
                 if($user){
                     $code = 200;
                     $login = new LoginModel();
-                    $data = $login->listsAction($user['fid'],$content);
+                    $data = $login->listsAction($user['firm'],$content);
                 }else{
                     $code = 300;
                     $data['message'] = '您的账户已在其他设备上登录';
