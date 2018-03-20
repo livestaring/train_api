@@ -190,31 +190,57 @@ class LiveModel extends ModelModel
         $user['lists'] = [];
         $user['page'] = 0;
         $user['count'] = 0;
-        $offset = ($data['page']-1)*$number;
         $message = new Messages();
-        $info = $message->get_group_member_info([$channel['channel'],$number,$offset]);
+        $info = $message->get_group_member_info([$channel['channel']]);
         if(!empty($info['MemberNum'])){
             $users = $member = [];
+            $detail = false;
+            $i=$j=0;
             foreach ($info['MemberList'] as$k=> $v){
                 if($v['Member_Account'] < 100000000){
-                    $udid[] = $v['Member_Account'];
+                    if($i>=$number){
+                        $j++;
+                        $i=0;
+                    }
+                    $udid[$j][] = $v['Member_Account'];
+                    $detail = true;
+                    $i++;
                 }else{
                     $member[$k]['udid']=$v['Member_Account'];
                     $member[$k]['nickname']='学员';
                     $member[$k]['avatar']='http://train.img.livestaring.com/log.png';
                 }
             }
-            if(!empty($udid)){
-                $users = Db::name('users_detail')
-                    ->field('id as udid ,nickname,avatar')
-                    ->where(['id'=>['in',$udid]])
-                    ->select();
+            if($detail){
+                foreach ($udid as $v){
+                    $user = $this->users($v,$data);
+                    $users = array_merge($users,$user);
+                }
             }
             $user['lists'] = array_merge($member,$users);
             $user['page'] = $data['page'];
             $user['count'] = $info['MemberNum'];
         }
         return $user;
+    }
+
+    public function users($udid,$data)
+    {
+        if(empty($data['keywords'])){
+            $users = Db::name('users_detail')
+                ->field('id as udid,phone,nickname,section,duties,avatar')
+                ->where(['id'=>['in',$udid]])
+                ->order('nickname ASC')
+                ->select();
+        }else{
+            $keywords = '%'.$data['keywords'].'%';
+            $users = Db::name('users_detail')
+                ->field('id as udid,phone,nickname,section,duties,avatar')
+                ->where(['id'=>['in',$udid],'phone|nickname|section|duties'=>['like',$keywords]])
+                ->order('nickname ASC')
+                ->select();
+        }
+        return $users;
     }
 
     public function infoAction($llid,$firm)

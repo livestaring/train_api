@@ -331,7 +331,7 @@ class LiveController extends Controller
             $validate = new Validate([
                 'token' => 'require',
                 'llid' => 'require|number|egt:1|exist:live_list,id',
-                'page' => 'require|number|egt:1',
+                'keywords' => 'chsAlphaNum|max:16',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
@@ -339,9 +339,8 @@ class LiveController extends Controller
                 'llid.number' => '课程类型错误',
                 'llid.egt' => '课程错误',
                 'llid.exist' => '课程不存在',
-                'page.require' => '页码不能为空',
-                'page.number' => '页码类型错误',
-                'page.egt' => '起始页过小',
+                'keywords.chsAlphaNum' => '搜索内容只能是汉字、字母和数字',
+                'keywords.max' => '搜索内容不可超过16个字符',
             ]);
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);
