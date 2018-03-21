@@ -14,7 +14,7 @@ class GroupModel
     {
         $data = Db::name('group')
             ->field('id as gid,name,image,status')
-            ->where(['firm'=>$user['firm']])
+            ->where(['fid'=>$user['fid']])
             ->select();
         return $data;
     }
@@ -22,7 +22,6 @@ class GroupModel
     public function addAction($content,$user)
     {
         $data['udid']=$user['id'];
-        $data['firm']=$user['firm'];
         $data['fid']=$user['fid'];
         $data['name'] = $content['name'];
         $data['status'] = $content['status'];
