@@ -427,7 +427,7 @@ class LiveController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $live = new LiveModel();
-                    $data = $live->videoAction($content['llid'],$user['firm']);
+                    $data = $live->videoAction($content['llid'],$user);
                     $code = 200;
                 }else{
                     $code = 300;
@@ -445,4 +445,87 @@ class LiveController extends Controller
         $this->returnApi($data,$code,$content);
     }
 
+    /**
+     * 记录观看
+     */
+    public function watchAction()
+    {
+        if($this->getRequest()->isPost()){
+            $content = $this->getRequest()->getPost();
+            $validate = new Validate([
+                'token' => 'require',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $data = $live->watchAction($content['llid'],$user);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '您的账户已在其他设备上登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $this->getRequest()->getRequest();
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 观看记录
+     */
+    public function watchListAction()
+    {
+        if($this->getRequest()->isPost()){
+            $content = $this->getRequest()->getPost();
+            $validate = new Validate([
+                'token' => 'require',
+                'page' => 'require|number|egt:1',
+                'llid' => 'require|number|egt:1|exist:live_list,id',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'page.require' => '页码不能为空',
+                'page.number' => '页码类型错误',
+                'page.egt' => '起始页过小',
+                'llid.require' => '课程不能为空',
+                'llid.number' => '课程类型错误',
+                'llid.egt' => '课程错误',
+                'llid.exist' => '课程不存在',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $live = new LiveModel();
+                    $data = $live->watchListAction($user,$content);
+                    $code = 200;
+                }else{
+                    $code = 300;
+                    $data['message'] = '您的账户已在其他设备上登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $this->getRequest()->getRequest();
+        }
+        $this->returnApi($data,$code,$content);
+    }
 }

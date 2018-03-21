@@ -287,19 +287,50 @@ class LiveModel extends ModelModel
         return $data;
     }
 
-    public function videoAction($llid,$firm)
+    public function videoAction($llid,$user)
     {
         $live = Db::name('live_list');
-        $live->where(['id'=>$llid,'firm'=>$firm])->setInc('viewing');
-        $liveDb = $live->where(['id'=>$llid,'firm'=>$firm])->find();
+        $live->where(['id'=>$llid,'firm'=>$user['firm']])->setInc('viewing');
+        $liveDb = $live->field('video')->where(['id'=>$llid,'firm'=>$user['firm']])->find();
         $video = new Videos();
         $transcodeList = $video->getVideoInfo($liveDb['video']);
         foreach ($transcodeList['transcodeList'] as $v){
             $data['url'][] =$v['url'];
         }
-        $data['info'] = $this->infoAction($llid,$firm);
+        $data['info'] = $this->infoAction($llid,$user['firm']);
+        $data['watch'] = Db::name('watch')
+                        ->where(['llid'=>$llid,'udid'=>$user['id'],'fid'=>$user['fid']])
+                        ->count();
         return $data;
     }
 
+    public function watchAction($llid,$user)
+    {
+        if(Db::name('watch')->where(['llid'=>$llid,'udid'=>$user['id'],'fid'=>$user['fid']])->count()){
+            Db::name('watch')->where(['llid'=>$llid,'udid'=>$user['id'],'fid'=>$user['fid']])->setInc('hits');
+            $msg['message'] = '已观看过此培训';
+        }else{
+            $data['llid'] = $llid;
+            $data['udid'] = $user['id'];
+            $data['fid'] = $user['fid'];
+            $data['hits'] = 1;
+            Db::name('watch')->insert($data);
+            $msg['message'] = '已观看完此培训';
+        }
+        return $msg;
+    }
+
+    public function watchListAction($user,$content,$number=PAGE_NUMBER)
+    {
+        $data['lists'] = Db::name('watch')
+            ->field('w.hits,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar')->alias('w')
+            ->join('users_detail ud','w.udid = ud.id')
+            ->where(['w.llid'=>$content['llid'],'w.fid'=>$user['fid']])
+            ->page($content['page'],$number)
+            ->select();
+        $data['page'] = $content['page'];
+        $data['count'] = Db::name('watch')->where(['llid'=>$content['llid'],'fid'=>$user['fid']])->count();
+        return $data;
+    }
 }
 
