@@ -181,6 +181,7 @@ class LiveController extends Controller
         }
         $this->returnApi($data,$code,$content);
     }
+
     /**
      * 课程信息
      */
@@ -363,6 +364,7 @@ class LiveController extends Controller
         }
         $this->returnApi($data,$code,$content);
     }
+
     /**
      * 直播结束
      */
@@ -402,6 +404,7 @@ class LiveController extends Controller
         }
         $this->returnApi($data,$code,$content);
     }
+
     /**
      * 观看回放
      */
