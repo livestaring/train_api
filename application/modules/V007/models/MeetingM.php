@@ -420,7 +420,6 @@ class MeetingModel extends ModelModel
     public function requestAction($data,$user)
     {
         $where['fid'] = $user['fid'];
-        $where['firm'] = $user['firm'];
         $where['udid'] = $data['udid'];
         $where['mid'] = $data['mid'];
         $where['status'] = ['in','1,2'];
