@@ -89,7 +89,7 @@ class MeetingController extends Controller
                 if($user){
                     $meeting = new MeetingModel();
                     $data = $meeting->enterAction($content,$user);
-                    $users = $meeting->onlineAction($content,$user['firm']);
+                    $users = $meeting->onlineAction($content,$user['fid']);
                     $data['users'] = $users['lists'];
                     if(!empty($data['channel'])){
                         $redis = Yaf_Registry::get('redis');

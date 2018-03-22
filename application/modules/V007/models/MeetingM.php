@@ -112,11 +112,11 @@ class MeetingModel extends ModelModel
         return $list;
     }
 
-    public function onlineAction($data,$firm,$number=PAGE_NUMBER)
+    public function onlineAction($data,$fid,$number=PAGE_NUMBER)
     {
         $where['id']=$data['mid'];
         $where['status']=1;
-        $where['firm']=$firm;
+        $where['fid']=$fid;
         $meeting = Db::name('meeting')
             ->field('channel')
             ->where($where)
