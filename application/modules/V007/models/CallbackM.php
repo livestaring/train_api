@@ -50,7 +50,7 @@ class CallbackModel extends ModelModel
             Log::write($liveList,'liveListArray');
         }
 
-        $meeting = Db::name('meeting')->field('id,udid,channel')->where('status',1)->select();
+        $meeting = Db::name('meeting')->field('id,vid,udid,channel')->where('status',2)->select();
         if($meeting){
             $where = [];
             foreach ($meeting as $v1){
@@ -88,7 +88,12 @@ class CallbackModel extends ModelModel
                                 Db::name('mike')->alias('m')->where($where)->update(['status'=>5]);
                                 $lives->channelSetStatus($stime,$channel,0);
                                 $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where('id',$v1['id'])->find();
-                                Db::name('meeting')->where('id',$v1['id'])->update(['status'=>5,'play'=>$play['play']]);
+                                $update['status'] = 5;
+                                $update['play'] = $play['play'];
+                                Db::name('meeting')->where('id',$v1['id'])->update($update);
+                                if($v1['vid']){
+                                    Db::name('video')->where(['id'=>$v1['vid'],'type'=>2])->update($update);
+                                }
                                 sleep(1);
                                 $message->destroy_group([$channel]);
                                 $redis = Yaf_Registry::get('redis');
@@ -98,7 +103,10 @@ class CallbackModel extends ModelModel
                         sleep(1);
                     }
                 }else{
-                    Db::name('meeting')->where('id',$v1['id'])->update(['status'=>3]);
+                    Db::name('meeting')->where(['id'=>$v1['id'],'status'=>2])->update(['status'=>3]);
+                    if($v1['vid']){
+                        Db::name('video')->where(['id'=>$v1['vid'],'type'=>2])->update(['status'=>3]);
+                    }
                 }
             }
             $mikeSql = Db::name('mike')->getLastSql();
