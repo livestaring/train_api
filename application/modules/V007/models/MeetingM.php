@@ -14,13 +14,24 @@ class MeetingModel extends ModelModel
     {
         unset($data['token']);
 
-        $data['udid']=$user['id'];
-        $data['firm']=$user['firm'];
-        $data['fid']=$user['fid'];
-        $data['status']=1;
         $play_time = date('Y-m-d H:i:s');
-        $data['play_time'] = $play_time;
         $channel = dechex(strtotime($play_time));
+
+        $video['udid'] = $user['id'];
+        $video['fid'] = $user['fid'];
+        $video['type'] = 2;
+        $video['play_time'] = $play_time;
+        $video['channel'] = $channel;
+        $video['click'] = 0;
+        $video['viewing'] = 0;
+        $vid= Db::name('video')->insertGetId($video);
+
+        $data['udid']=$user['id'];
+        $data['fid']=$user['fid'];
+        $data['firm']=$user['firm'];
+        $data['vid']=$vid;
+        $data['status']=1;
+        $data['play_time'] = $play_time;
         $data['channel'] = $channel;
         $data['click'] = 0;
         $data['viewing'] = 0;
