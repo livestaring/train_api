@@ -116,7 +116,7 @@ class LoginModel
         }else{
             $keywords = '%'.$content['keywords'].'%';
             $data['lists'] = Db::name('users_detail')
-                ->field('phone,nickname,section,duties')
+                ->field('id as udid,phone,avatar,nickname,sex,section,duties')
                 ->where(['firm'=>$firm,'phone|nickname|section|duties'=>['like',$keywords]])
                 ->order('section asc')
                 ->select();
