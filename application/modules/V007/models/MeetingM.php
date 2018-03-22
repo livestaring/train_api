@@ -82,6 +82,7 @@ class MeetingModel extends ModelModel
                 }
 //                $list['url'] = $live->getPlayUrl($meeting['channel'].'_m_'.$meeting['udid']);//普通流
                 $list['info'] = $this->infoAction($data['mid'],$user['fid']);
+                $list['mike'] = $this->mikeListsAction($data['mid'],$user['fid']);
                 break;
             case 2:
                 Db::name('meeting')->where(['id'=>$data['mid']])->setDec('click');
@@ -431,5 +432,18 @@ class MeetingModel extends ModelModel
         }
 
         return $msg;
+    }
+
+    public function mikeListsAction($mid,$fid)
+    {
+        $where['fid'] = $fid;
+        $where['udid'] = $mid;
+        $where['status'] = ['in','1,2'];
+        $mike = Db::name('mike')->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,m.status')->alias('m')
+            ->join('users_detail ud','m.udid = ud.id')
+            ->where($where)
+            ->select();
+
+        return $mike;
     }
 }
