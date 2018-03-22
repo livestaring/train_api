@@ -98,7 +98,7 @@ class LiveModel extends ModelModel
     public function launchAction($data,$user)
     {
         $message = new Messages();
-        $liveList = Db::name('live_list')->field('volume,channel')->where(['id'=>$data['llid'],'udid'=>$user['id']])->find();
+        $liveList = Db::name('live_list')->field('vid,volume,channel')->where(['id'=>$data['llid'],'udid'=>$user['id']])->find();
         switch ($data['status']){
             case 1:
                 $message->create_group(['AVChatRoom',$liveList['channel'],(string)$user['id']]);
@@ -143,7 +143,12 @@ class LiveModel extends ModelModel
                 $where['status'] = 2;
                 $where['channel'] = $liveList['channel'];
                 $play = Db::name('live_list')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
-                Db::name('live_list')->where($where)->update(['play'=>$play['play'],'status'=>5]);
+                $upData['play'] = $play['play'];
+                $upData['status'] = 5;
+                Db::name('live_list')->where($where)->update($upData);
+                if($liveList['vid']){
+                    Db::name('video')->where(['id'=>$liveList['vid'],'type'=>1])->update($upData);
+                }
                 $msg = '{"headPic":"","msg":"课程已结束-聊天室正在关闭","nickName":"【系统消息】","userAction":12}';
                 $message->send_group_msg(['admin',$liveList['channel'],$msg]);
                 sleep(1);
