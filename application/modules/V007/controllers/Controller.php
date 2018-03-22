@@ -14,14 +14,15 @@ class Controller extends Yaf_Controller_Abstract
 
     public function init()
     {
-        if(!$this->getRequest()->isPost()){
+        if($this->getRequest()->isPost()){
+            Yaf_Dispatcher::getInstance()->disableView();
+        }else{
             $code = 500;
             $data['message'] = '不是POST请求的话我才不会处理';
             $content = $this->getRequest()->getRequest();
             $this->returnApi($data,$code,$content);
             die;
         }
-        Yaf_Dispatcher::getInstance()->disableView();
     }
 
     /**
