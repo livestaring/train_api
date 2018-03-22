@@ -346,8 +346,8 @@ class CallbackModel extends ModelModel
         $i=0;
         $where['udid'] = $array['Owner_Account'];
         $where['channel'] = $channel;
-        $live = Db::name('live_list')->field('id,status')->where($where)->find();
-        $meeting = Db::name('meeting')->field('id,status')->where($where)->find();
+        $live = Db::name('live_list')->field('id,vid,status')->where($where)->find();
+        $meeting = Db::name('meeting')->field('id,vid,status')->where($where)->find();
         $redis = Yaf_Registry::get('redis');
         if($live['status'] == 5){
             do{
@@ -370,7 +370,15 @@ class CallbackModel extends ModelModel
             $task['time'] = time();
             $task['status'] = 7;
             $redis->hset('Task',$TaskId,json_encode($task));
-            Db::name('live_list')->where(['id'=>$live['id']])->update(['status'=>7,'task'=>$TaskId]);
+            $upData['status'] = 7;
+            $upData['task'] = $TaskId;
+            $where['id'] = $live['id'];
+            Db::name('live_list')->where($where)->update($upData);
+            if($live['vid']){
+                $where['id'] = $live['vid'];
+                $where['type'] = 1;
+                Db::name('video')->where($where)->update($upData);
+            }
         }elseif($meeting['status'] == 5){
             do{
                 sleep(6);
@@ -392,7 +400,15 @@ class CallbackModel extends ModelModel
             $task['time'] = time();
             $task['status'] = 7;
             $redis->hset('Task',$TaskId,json_encode($task));
-            Db::name('meeting')->where(['id'=>$meeting['id']])->update(['status'=>7,'task'=>$TaskId]);
+            $upData['status'] = 7;
+            $upData['task'] = $TaskId;
+            $where['id'] = $meeting['id'];
+            Db::name('meeting')->where($where)->update($upData);
+            if($meeting['vid']){
+                $where['id'] = $meeting['vid'];
+                $where['type'] = 2;
+                Db::name('video')->where($where)->update($upData);
+            }
 
         }else{
             $plays = $video->describeVodPlayInfo($channel);//依照视频名称前缀获取视频信息
@@ -425,25 +441,35 @@ class CallbackModel extends ModelModel
             $redis->hset('Task',$TaskId,json_encode($task));
 
             if($task['type'] == 'live_list'){
-                $liveDb = Db::name('live_list')->field('id,task')->where($where)->find();
+                $liveDb = Db::name('live_list')->field('id,vid,task')->where($where)->find();
                 if($data['vodTaskId'] == $liveDb['task'])
                 {
                     $where['id'] = $liveDb['id'];
                     $upData['status'] = 8;
                     $upData['task'] = $TaskId;
                     Db::name('live_list')->where($where)->update($upData);
+                    if($liveDb['vid']){
+                        $where['id'] = $liveDb['vid'];
+                        $where['type'] = 1;
+                        Db::name('video')->where($where)->update($upData);
+                    }
                 }
                 $lastSql = Db::name('live_list')->getLastSql();
             }
 
             if($task['type'] == 'meeting'){
-                $meeting = Db::name('meeting')->field('id,task')->where($where)->find();
+                $meeting = Db::name('meeting')->field('id,vid,task')->where($where)->find();
                 if($data['vodTaskId'] == $meeting['task'])
                 {
                     $where['id'] = $meeting['id'];
                     $upData['status'] = 8;
                     $upData['task'] = $TaskId;
                     Db::name('meeting')->where($where)->update($upData);
+                    if($meeting['vid']){
+                        $where['id'] = $meeting['vid'];
+                        $where['type'] = 2;
+                        Db::name('video')->where($where)->update($upData);
+                    }
                 }
                 $lastSql = Db::name('meeting')->getLastSql();
             }
@@ -464,7 +490,7 @@ class CallbackModel extends ModelModel
         $where['id'] = $task['id'];
         $where['status'] = 8;
         if($task['type'] == 'live_list'){
-            $liveDb = Db::name('live_list')->field('id,task')->where($where)->find();
+            $liveDb = Db::name('live_list')->field('id,vid,task')->where($where)->find();
             if($data['vodTaskId'] == $liveDb['task'])
             {
                 $upData['status'] = 9;
@@ -473,6 +499,11 @@ class CallbackModel extends ModelModel
                 }
                 $upData['video'] = $data['fileId'];
                 Db::name('live_list')->where($where)->update($upData);
+                if($liveDb['vid']){
+                    $where['id'] = $liveDb['vid'];
+                    $where['type'] = 1;
+                    Db::name('video')->where($where)->update($upData);
+                }
                 $class = Db::name('users_detail')->field('class')->where('id',$task['udid'])->find();
                 $video = new Videos();
                 $video->modifyVodInfo($data['fileId'],$class['class'],$task['channel']);//修改视频属性
@@ -487,7 +518,7 @@ class CallbackModel extends ModelModel
         }
 
         if($task['type'] == 'meeting'){
-            $liveDb = Db::name('meeting')->field('id,task')->where($where)->find();
+            $liveDb = Db::name('meeting')->field('id,vid,task')->where($where)->find();
             if($data['vodTaskId'] == $liveDb['task'])
             {
                 $upData['status'] = 9;
@@ -496,6 +527,11 @@ class CallbackModel extends ModelModel
                 }
                 $upData['video'] = $data['fileId'];
                 Db::name('meeting')->where($where)->update($upData);
+                if($meeting['vid']){
+                    $where['id'] = $meeting['vid'];
+                    $where['type'] = 2;
+                    Db::name('video')->where($where)->update($upData);
+                }
                 $class = Db::name('users_detail')->field('class')->where('id',$task['udid'])->find();
                 $video = new Videos();
                 $video->modifyVodInfo($data['fileId'],$class['class'],$task['channel']);//修改视频属性
