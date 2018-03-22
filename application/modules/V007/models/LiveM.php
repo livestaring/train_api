@@ -181,7 +181,9 @@ class LiveModel extends ModelModel
             case 1:
                 $list['channel'] = $channel['channel'];
                 Db::name('live_list')->where(['id'=>$data['llid']])->inc('click')->setInc('viewing');
-                Db::name('video')->where(['id'=>$channel['vid'],'fid'=>$user['fid'],'type'=>1])->inc('click')->setInc('viewing');
+                if($channel['vid']){
+                    Db::name('video')->where(['id'=>$channel['vid'],'fid'=>$user['fid'],'type'=>1])->inc('click')->setInc('viewing');
+                }
                 $live = new Lives();
                 $list['url'] = $live->getPlayUrl($channel['channel']);
                 $list['info'] = $this->infoAction($data['llid'],$user['firm']);
@@ -189,7 +191,9 @@ class LiveModel extends ModelModel
                 break;
             case 2:
                 Db::name('live_list')->where(['id'=>$data['llid']])->setDec('click');
-                Db::name('video')->where(['id'=>$channel['vid'],'fid'=>$user['fid'],'type'=>1])->setDec('click');
+                if($channel['vid']){
+                    Db::name('video')->where(['id'=>$channel['vid'],'fid'=>$user['fid'],'type'=>1])->setDec('click');
+                }
                 $list['message'] = '离开课堂';
                 break;
             default:
@@ -311,7 +315,8 @@ class LiveModel extends ModelModel
     {
         $live = Db::name('live_list');
         $live->where(['id'=>$llid,'firm'=>$user['firm']])->setInc('viewing');
-        $liveDb = $live->field('video')->where(['id'=>$llid,'firm'=>$user['firm']])->find();
+        $liveDb = $live->field('vid,video')->where(['id'=>$llid,'firm'=>$user['firm']])->find();
+        Db::name('video')->where(['id'=>$liveDb['vid'],'fid'=>$user['fid'],'type'=>1])->setInc('viewing');
         $video = new Videos();
         $transcodeList = $video->getVideoInfo($liveDb['video']);
         foreach ($transcodeList['transcodeList'] as $v){
