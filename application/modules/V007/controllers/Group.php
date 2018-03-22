@@ -49,7 +49,7 @@ class GroupController extends Controller
         $validate = new Validate([
             'token' => 'require',
             'name' => 'chsDash|min:1|max:8',
-            'status' => 'require|number|between:0,1',
+            'status' => 'require|number|between:1,2',
         ]);
         $validate->message([
             'token.require' => 'token不能为空',
