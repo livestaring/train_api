@@ -30,7 +30,7 @@ class MeetingModel extends ModelModel
         $data['fid']=$user['fid'];
         $data['firm']=$user['firm'];
         $data['vid']=$vid;
-        $data['status']=1;
+        $data['status']=2;
         $data['play_time'] = $play_time;
         $data['channel'] = $channel;
         $data['click'] = 0;
@@ -59,7 +59,7 @@ class MeetingModel extends ModelModel
         $list['content'] ='Live training培训通知！目前有一个即时培训请您参加！';
         $list['message'] ='培训开启成功，上麦成功';
         $list['name'] =$user['nickname'].'的即时培训';
-        $list['status'] = '1';
+        $list['status'] = '2';
 
         return $list;
     }
@@ -67,13 +67,13 @@ class MeetingModel extends ModelModel
     public function enterAction($data,$user)
     {
         $where['id']=$data['mid'];
-        $where['status']=1;
+        $where['status']=2;
         $where['fid']=$user['fid'];
         $meeting = Db::name('meeting')
             ->field('udid,channel,click')
             ->where($where)
             ->find();
-        if(!$meeting){
+        if(empty($meeting)){
             $data['status'] = 0;
         }
         switch ($data['status']){
@@ -107,16 +107,21 @@ class MeetingModel extends ModelModel
 
     public function endAction($data,$udid)
     {
-        $meeting = Db::name('meeting')->field('channel')->where(['id'=>$data['mid'],'udid'=>$udid])->find();
+        $meeting = Db::name('meeting')->field('vid,channel')->where(['id'=>$data['mid'],'udid'=>$udid])->find();
         $where['id'] = $data['mid'];
         $where['udid'] = $udid;
-        $where['status'] = 1;
+        $where['status'] = 2;
         $where['channel'] = $meeting['channel'];
         $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
         Db::name('mike')->where(['mid'=>$data['mid'],'status'=>1])->update(['status'=>2]);
-        Db::name('meeting')->where($where)->update(['play'=>$play['play'],'status'=>5]);
+        $upData['play'] = $play['play'];
+        $upData['status'] = 5;
+        Db::name('meeting')->where($where)->update($upData);
         $list['channel'] = $meeting['channel'];
         $list['message'] = '培训关闭成功';
+        if($meeting['vid']){
+            Db::name('video')->where(['id'=>$meeting['vid'],'type'=>2])->update($upData);
+        }
         sleep(1);
         $message = new Messages();
         $message->destroy_group([$meeting['channel']]);
@@ -126,7 +131,7 @@ class MeetingModel extends ModelModel
     public function onlineAction($data,$fid,$number=PAGE_NUMBER)
     {
         $where['id']=$data['mid'];
-        $where['status']=1;
+        $where['status']=2;
         $where['fid']=$fid;
         $meeting = Db::name('meeting')
             ->field('channel')
@@ -165,7 +170,7 @@ class MeetingModel extends ModelModel
     {
         $meeting = Db::name('meeting')
             ->field('notify,phone')
-            ->where(['id'=>$content['mid'],'status'=>1])
+            ->where(['id'=>$content['mid'],'status'=>2])
             ->find();
         $phone = [];
         if($meeting['notify']){
@@ -300,12 +305,12 @@ class MeetingModel extends ModelModel
         $data['lists'] = Db::name('meeting')
             ->field('m.id as mid,m.udid,left(right(m.play_time, 8), 5) as play_time,m.password,m.click,m.status,m.name,ud.avatar')->alias('m')
             ->join('users_detail ud','m.udid = ud.id')
-            ->where(['m.firm'=>$firm,'m.status'=>['in','1,5,7,8,9']])
+            ->where(['m.firm'=>$firm,'m.status'=>['in','2,5,7,8,9']])
             ->page($page,$number)
             ->order('m.play_time desc')
             ->select();
         $data['page'] = $page;
-        $data['count'] = Db::name('meeting')->where(['firm'=>$firm,'status'=>['in','1,5,7,8,9']])->count();
+        $data['count'] = Db::name('meeting')->where(['firm'=>$firm,'status'=>['in','2,5,7,8,9']])->count();
         return $data;
     }
 
@@ -334,9 +339,9 @@ class MeetingModel extends ModelModel
             ->join('users_detail ud','m.udid = ud.id')
             ->where(['m.id'=>$mid,'m.fid'=>$fid])
             ->find();
-        if($data['status']==1){
+        if($data['status']==2){
             $where['id']=$mid;
-            $where['status']=1;
+            $where['status']=2;
             $where['fid']=$fid;
             $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
             $data['play'] = $play['play'];
@@ -400,7 +405,7 @@ class MeetingModel extends ModelModel
     {
         if(empty($data['keywords'])){
             $users = Db::name('users_detail')
-                ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status, 2) as mike')->alias('ud')
+                ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,m.status')->alias('ud')
                 ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
                 ->where(['ud.id'=>['in',$udid]])
                 ->order('ud.nickname ASC')
@@ -408,7 +413,7 @@ class MeetingModel extends ModelModel
         }else{
             $keywords = '%'.$data['keywords'].'%';
             $users = Db::name('users_detail')
-                ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status, 2) as mike')->alias('ud')
+                ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,m.status')->alias('ud')
                 ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
                 ->where(['ud.id'=>['in',$udid],'ud.phone|ud.nickname|ud.section|ud.duties'=>['like',$keywords]])
                 ->order('ud.nickname ASC')
