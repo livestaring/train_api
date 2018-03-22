@@ -44,11 +44,12 @@ define('PAGE_NUMBER',  20);
 define('LOG_FILE', $logFile);
 
 function yofErrorHandler($errno, $errstr, $errfile, $errline, $sql = ''){
-    if(ENV != 'DEV'){
+    if(ENV == 'DEV'){
         $str = date('Y-m-d').'===============================LOG==============================='.date('H:i:s').PHP_EOL;
-        error_log($str,  3,LOG_FILE);
-        error_log($errstr.PHP_EOL,  3,LOG_FILE);
-        error_log($errfile.' - '.$errline.PHP_EOL, 3,LOG_FILE);
+        @error_log($str,  3,LOG_FILE);
+        @error_log($errstr.PHP_EOL,  3,LOG_FILE);
+        @error_log($errfile.' - '.$errline.PHP_EOL, 3,LOG_FILE);
+        echo '{"data":{"message":"\u628a\u6211\u5f04\u574f\u4e86\u5427..."},"code":666,"time":1521708677,"content":{"message":"\u4f60\u5f88\u5389\u5bb3\u561b???"}}';
     }else{
         $error = '<link href="/css/bootstrap.min.css" rel="stylesheet">
             <link href="/css/bootstrap-responsive.min.css" rel="stylesheet">

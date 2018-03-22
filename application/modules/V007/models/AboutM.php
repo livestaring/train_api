@@ -79,7 +79,7 @@ class AboutModel
         return $data;
     }
 
-    public function area()
+    public function areaAction()
     {
         $data = Db::name('region')
             ->field('code,name,parent_id,shortname,level')
