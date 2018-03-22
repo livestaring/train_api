@@ -55,7 +55,7 @@ class CallbackModel extends ModelModel
             $where = [];
             foreach ($meeting as $v1){
                 $where['m.mid'] = $v1['id'];
-                $where['m.status'] = 1;
+                $where['m.status'] = 2;
                 $mikes = Db::name('mike')
                     ->field('m.udid,ud.nickname')->alias('m')
                     ->join('users_detail ud','m.udid = ud.id','LEFT')
@@ -70,7 +70,7 @@ class CallbackModel extends ModelModel
                                 $msg = '{"headPic":"","msg":"小主播【'.$v2['nickname'].'】已断开,'.$v2['udid'].'","nickName":"【系统消息】","userAction":12}';
                                 $message->send_group_msg(['admin',$v1['channel'],$msg]);
                                 $where['m.udid'] = $v2['udid'];
-                                Db::name('mike')->alias('m')->where($where)->update(['status'=>2]);
+                                Db::name('mike')->alias('m')->where($where)->update(['status'=>5]);
                                 $udids = Db::name('mike')->field('udid')->where(['mid'=>$v1['id'],'status'=>1,'udid'=>['not in',$v1['udid']]])->select();
                                 $channels[] = $v1['channel'];
                                 foreach ($udids as $v3){
@@ -85,7 +85,7 @@ class CallbackModel extends ModelModel
                             if($getStatus['status'] != 1){
                                 $msg = '{"headPic":"","msg":"房主【'.$v2['nickname'].'】已离开，培训结束","nickName":"【系统消息】","userAction":9}';
                                 $message->send_group_msg(['admin',$channel,$msg]);
-                                Db::name('mike')->alias('m')->where($where)->update(['status'=>2]);
+                                Db::name('mike')->alias('m')->where($where)->update(['status'=>5]);
                                 $lives->channelSetStatus($stime,$channel,0);
                                 $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where('id',$v1['id'])->find();
                                 Db::name('meeting')->where('id',$v1['id'])->update(['status'=>5,'play'=>$play['play']]);
@@ -232,7 +232,7 @@ class CallbackModel extends ModelModel
                             $where['status'] = 1;
                             $where['channel'] = $channel;
                             $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
-                            Db::name('mike')->where(['mid'=>$data['mid'],'status'=>1])->update(['status'=>2]);
+                            Db::name('mike')->where(['mid'=>$data['mid'],'status'=>2])->update(['status'=>5]);
                             Db::name('meeting')->where($where)->update(['play'=>$play['play'],'status'=>5]);
 
                             sleep(1);
