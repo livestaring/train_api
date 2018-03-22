@@ -117,7 +117,7 @@ class LiveModel extends ModelModel
 
                 $video['udid'] = $user['id'];
                 $video['fid'] = $user['fid'];
-                $video['type'] = 2;
+                $video['type'] = 1;
                 $video['play_time'] = $play_time;
                 $video['channel'] = $liveList['channel'];
                 $video['click'] = 0;
