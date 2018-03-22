@@ -108,14 +108,14 @@ class LoginModel
         if(empty($content['keywords'])){
             $where['firm']=$firm;
             $where['status']=1;
-            $data['lists'] = Db::name('users_detail')
+            $data = Db::name('users_detail')
                 ->field('id as udid,phone,avatar,nickname,sex,section,duties')
                 ->where($where)
                 ->order('id desc')
                 ->select();
         }else{
             $keywords = '%'.$content['keywords'].'%';
-            $data['lists'] = Db::name('users_detail')
+            $data = Db::name('users_detail')
                 ->field('id as udid,phone,avatar,nickname,sex,section,duties')
                 ->where(['firm'=>$firm,'phone|nickname|section|duties'=>['like',$keywords]])
                 ->order('section asc')
