@@ -82,7 +82,7 @@ class MeetingModel extends ModelModel
                     }
                 }
 //                $list['url'] = $live->getPlayUrl($meeting['channel'].'_m_'.$meeting['udid']);//普通流
-                $list['info'] = $this->infoAction($data['mid'],$user['firm']);
+                $list['info'] = $this->infoAction($data['mid'],$user['fid']);
                 break;
             case 2:
                 Db::name('meeting')->where(['id'=>$data['mid']])->setDec('click');
@@ -313,21 +313,21 @@ class MeetingModel extends ModelModel
         }else{
             $data['url'][] ='url地址出错,请联系开发人员检查';
         }
-        $data['info'] = $this->infoAction($mid,$firm);
+        $data['info'] = $this->infoAction($mid,$user['fid']);
         return $data;
     }
     
-    public function infoAction($mid,$firm)
+    public function infoAction($mid,$fid)
     {
         $data = Db::name('meeting')
             ->field('m.id as mid,m.name,m.password,m.channel,m.play_time,m.play,m.click,m.status,m.viewing,ud.nickname,ud.avatar')->alias('m')
             ->join('users_detail ud','m.udid = ud.id')
-            ->where(['m.id'=>$mid,'m.firm'=>$firm])
+            ->where(['m.id'=>$mid,'m.fid'=>$fid])
             ->find();
         if($data['status']==1){
             $where['id']=$mid;
             $where['status']=1;
-            $where['firm']=$firm;
+            $where['fid']=$fid;
             $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
             $data['play'] = $play['play'];
         }
