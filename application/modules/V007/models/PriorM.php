@@ -82,6 +82,7 @@ class PriorModel
         $data['udid']=$user['id'];
         $data['firm']=$user['firm'];
         $data['fid']=$user['fid'];
+        $data['vid'] = 0;
         $data['channel']=$user['firm'].'-'.dechex(strtotime($data['date'].' '.$data['start_time']));
         $data['status']=1;
         $userId = explode(',',$data['notify']);

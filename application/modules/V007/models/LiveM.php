@@ -113,8 +113,20 @@ class LiveModel extends ModelModel
                         $update['volume'] = 0;
                     }
                 }
+                $play_time = date('Y-m-d H:i:s');
+
+                $video['udid'] = $user['id'];
+                $video['fid'] = $user['fid'];
+                $video['type'] = 2;
+                $video['play_time'] = $play_time;
+                $video['channel'] = $liveList['channel'];
+                $video['click'] = 0;
+                $video['viewing'] = 0;
+                $vid= Db::name('video')->insertGetId($video);
+
                 $update['status'] = 2;
-                $update['play_time'] = date('Y-m-d H:i:s');
+                $update['play_time'] = $play_time;
+                $update['vid'] = $vid;
                 Db::name('live_list')->where($where)->update($update);
                 $live = new Lives();
                 $list['udid'] = $user['id'];
@@ -123,6 +135,7 @@ class LiveModel extends ModelModel
                 $list['rtmp'] = $live->getPushUrl($liveList['channel'],$time);
                 $live->channelSetStatus($time,$liveList['channel'],1);//开启推流
                 $list['info'] = $this->infoAction($data['llid'],$user['firm']);
+
                 break;
             case 2:
                 $where['id'] = $data['llid'];
