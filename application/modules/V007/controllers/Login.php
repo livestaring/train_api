@@ -268,14 +268,10 @@ class LoginController extends Controller
             $content = $this->getRequest()->getPost();
             $validate = new Validate([
                 'token' => 'require',
-                'page' => 'require|number|egt:1',
                 'keywords' => 'chsAlphaNum|max:16',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
-                'page.require' => '页码不能为空',
-                'page.number' => '页码类型错误',
-                'page.egt' => '起始页过小',
                 'keywords.require' => '搜索内容不能为空',
                 'keywords.chsAlphaNum' => '搜索内容只能是汉字、字母和数字',
                 'keywords.max' => '搜索内容不可超过16个字符',

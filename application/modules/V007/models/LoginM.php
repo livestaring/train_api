@@ -103,7 +103,7 @@ class LoginModel
         return $data;
     }
 
-    public function listsAction($firm,$content,$number=PAGE_NUMBER)
+    public function listsAction($firm,$content)
     {
         if(empty($content['keywords'])){
             $where['firm']=$firm;
@@ -111,7 +111,6 @@ class LoginModel
             $data['lists'] = Db::name('users_detail')
                 ->field('id as udid,phone,avatar,nickname,sex,section,duties')
                 ->where($where)
-                ->page($content['page'],$number)
                 ->order('id desc')
                 ->select();
         }else{
