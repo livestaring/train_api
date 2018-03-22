@@ -351,7 +351,7 @@ class MeetingController extends Controller
                 $user = $this->authentication($content['token']);
                 if($user){
                     $meeting = new MeetingModel();
-                    $data = $meeting->videoAction($content['mid'],$user['firm']);
+                    $data = $meeting->videoAction($content['mid'],$user);
                     $code = 200;
                 }else{
                     $code = 300;

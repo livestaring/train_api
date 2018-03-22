@@ -299,11 +299,11 @@ class MeetingModel extends ModelModel
         return $data;
     }
 
-    public function videoAction($mid,$firm)
+    public function videoAction($mid,$user)
     {
         $meeting = Db::name('meeting');
-        $meeting->where(['id'=>$mid,'firm'=>$firm])->setInc('viewing');
-        $meetingDb = $meeting ->field('video')->where(['id'=>$mid,'firm'=>$firm,'status'=>9])->find();
+        $meeting->where(['id'=>$mid,'firm'=>$user['firm']])->setInc('viewing');
+        $meetingDb = $meeting ->field('video')->where(['id'=>$mid,'firm'=>$user['firm'],'status'=>9])->find();
         $video = new Videos();
         $transcodeList = $video->getVideoInfo($meetingDb['video']);
         if(is_array($transcodeList)){
