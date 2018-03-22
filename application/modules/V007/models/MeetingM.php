@@ -300,12 +300,12 @@ class MeetingModel extends ModelModel
         $data['lists'] = Db::name('meeting')
             ->field('m.id as mid,m.udid,left(right(m.play_time, 8), 5) as play_time,m.password,m.click,m.status,m.name,ud.avatar')->alias('m')
             ->join('users_detail ud','m.udid = ud.id')
-            ->where(['m.firm'=>$firm,'m.status'=>['in','1,9']])
+            ->where(['m.firm'=>$firm,'m.status'=>['in','1,5,7,8,9']])
             ->page($page,$number)
             ->order('m.play_time desc')
             ->select();
         $data['page'] = $page;
-        $data['count'] = Db::name('meeting')->where(['firm'=>$firm,'status'=>['in','1,9']])->count();
+        $data['count'] = Db::name('meeting')->where(['firm'=>$firm,'status'=>['in','1,5,7,8,9']])->count();
         return $data;
     }
 
