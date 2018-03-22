@@ -121,8 +121,6 @@ class LoginModel
                 ->order('section asc')
                 ->select();
         }
-        $data['page'] = $content['page'];
-        $data['count'] = count($data['lists']);
         return $data;
     }
 
