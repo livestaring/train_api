@@ -183,18 +183,22 @@ class MeetingModel extends ModelModel
     public function mikeAction($mid,$user)
     {
         $mike = Db::name('mike');
-        $where['firm'] = $user['firm'];
+        $where['fid'] = $user['fid'];
         $where['mid'] = $mid;
-        $where['status'] = 1;
-        $mikes = $mike->field('udid')->where($where)->select();
         $where['udid'] = $user['id'];
-        unset($where['status']);
+        $where['status'] = 1;
         $mikeDb = $mike->field('status')->where($where)->find();
-        $status = 0;
         if($mikeDb){
             $status = $mikeDb['status'];
+        }else{
+            $msg['code'] = 400;
+            $msg['message'] = '当前用户不在麦序列表中';
+            return $msg;
         }
-        if(count($mikes) >=2 && $status != 1){
+        unset($where['udid']);
+        $where['status'] = 2;
+        $mikes = $mike->field('udid')->where($where)->select();
+        if(count($mikes) >=2 && $status != 2){
             $msg['code'] = 400;
             $msg['message'] = '麦序已满';
         }else{
@@ -208,7 +212,7 @@ class MeetingModel extends ModelModel
             $i=0;
             foreach ($mikes as $v){
                 if($v['udid'] != $user['id']) {
-                    if ($status == 1) {
+                    if ($status == 2) {
                         if ($meeting['udid'] != $v['udid']) {
                             $channels[] = $channel.'_s_'.$v['udid'];
                         }
@@ -226,31 +230,26 @@ class MeetingModel extends ModelModel
 
             switch ($status){
                 case 1:
-                    $msg['stream'] = $live->stream($channels,2);
                     $where['status'] = 1;
                     $mike->where($where)->setField('status', 2);
-                    $msg['message'] = '您已下麦';
+                    $msg['message'] = '上麦成功';
                     $msg['status'] = '2';
-                    $msg['url'] = $live->getPlayUrl($mchannel);
-                    $live->channelSetStatus($time,$schannel,0);//关闭推流
+                    $msg['rtmp'] = $live->getPushUrl($schannel,$time);
+                    $msg['myurl'] = $live->rtmpLivePlay($schannel,$time);
+                    $live->channelSetStatus($time,$schannel,1);//开启推流
                     break;
                 case 2:
-                    $msg['message'] = '上麦成功';
-                    $msg['status'] = '1';
-                    $msg['rtmp'] = $live->getPushUrl($schannel,$time);
-                    $msg['myurl'] = $live->rtmpLivePlay($schannel,$time);
-                    $live->channelSetStatus($time,$schannel,1);//开启推流
-                    $where['status'] = 2;
-                    $mike->where($where)->setField('status', 1);
+                    $msg['stream'] = $live->stream($channels,1);
+                    $msg['message'] = '您已下麦';
+                    $msg['status'] = '3';
+                    $msg['url'] = $live->getPlayUrl($mchannel);
+                    $live->channelSetStatus($time,$schannel,0);//关闭推流
+                    $where['status'] = 3;
+                    $mike->where($where)->setField('status', 3);
                     break;
                 default:
-                    $msg['message'] = '上麦成功';
-                    $msg['status'] = '1';
-                    $msg['rtmp'] = $live->getPushUrl($schannel,$time);
-                    $msg['myurl'] = $live->rtmpLivePlay($schannel,$time);
-                    $live->channelSetStatus($time,$schannel,1);//开启推流
-                    $where['status'] = 1;
-                    $mike->insert($where);
+                    $msg['message'] = '请先进入麦序';
+                    $msg['status'] = '0';
                     break;
             }
             $msg['udid'] = $user['id'];
@@ -408,4 +407,30 @@ class MeetingModel extends ModelModel
         return $users;
     }
 
+    public function requestAction($data,$user)
+    {
+        $where['fid'] = $user['fid'];
+        $where['firm'] = $user['firm'];
+        $where['udid'] = $data['udid'];
+        $where['mid'] = $data['mid'];
+        $where['status'] = ['in','1,2'];
+        $mike = Db::name('mike')->field('udid')->where($where)->find();
+        if($mike){
+            if($user['id'] == $data['udid']){
+                Db::name('mike')->where($where)->setField('status', 4);
+                $msg['status'] = 4;
+                $msg['message'] = '您已离开麦序';
+            }else{
+                Db::name('mike')->where($where)->setField('status', 5);
+                $msg['status'] = 5;
+                $msg['message'] = '已从麦序列表中移除';
+            }
+        }else{
+            $msg['status'] = 1;
+            $msg['message'] = '进入麦序';
+            Db::name('mike')->insert($where);
+        }
+
+        return $msg;
+    }
 }

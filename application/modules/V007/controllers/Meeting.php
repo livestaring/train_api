@@ -22,6 +22,7 @@ class MeetingController extends Controller
                 'token' => 'require',
                 'name' => 'require|chsSymbol|min:2|max:16',
                 'password' => 'number|length:6|between:100000,999999',
+                'number' => 'number|egt:0',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
@@ -32,6 +33,8 @@ class MeetingController extends Controller
                 'password.number' => '密码只能是数字',
                 'password.length' => '密码长度只能为6位',
                 'password.between' => '密码范围只能在100000~999999之间',
+                'number.number' => '人数只能是数字',
+                'number.length' => '人数不正确',
             ]);
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);
@@ -422,7 +425,7 @@ class MeetingController extends Controller
             $validate = new Validate([
                 'token' => 'require',
                 'mid' => 'require|number|egt:1|exist:meeting,id',
-                'udid' => 'require|number|egt:0',
+                'udid' => 'require|number|egt:1|exist:users_detail,id',
             ]);
             $validate->message([
                 'token.require' => 'token不能为空',
@@ -433,6 +436,7 @@ class MeetingController extends Controller
                 'udid.require' => '员工不能为空',
                 'udid.number' => '员工类型错误',
                 'udid.egt' => '员工错误',
+                'udid.exist' => '员工不存在',
             ]);
             if ($validate->check($content)) {
                 $user = $this->authentication($content['token']);
@@ -445,6 +449,51 @@ class MeetingController extends Controller
                         $code = 400;
                         unset($data['code']);
                     }
+                }else{
+                    $code = 300;
+                    $data['message'] = '您的账户已在其他设备上登录';
+                }
+            }else{
+                $code = 400;
+                $data['message'] = $validate->getError();
+            }
+        }else{
+            $code = 500;
+            $data['message'] = '请求错误';
+            $content = $this->getRequest()->getRequest();
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 进入麦序
+     */
+    public function requestAction()
+    {
+        if($this->getRequest()->isPost()){
+            $content = $this->getRequest()->getPost();
+            $validate = new Validate([
+                'token' => 'require',
+                'mid' => 'require|number|egt:1|exist:meeting,id',
+                'udid' => 'require|number|egt:1|exist:users_detail,id',
+            ]);
+            $validate->message([
+                'token.require' => 'token不能为空',
+                'mid.require' => '培训不能为空',
+                'mid.number' => '培训类型错误',
+                'mid.egt' => '培训错误',
+                'mid.exist' => '培训不存在',
+                'udid.require' => '员工不能为空',
+                'udid.number' => '员工类型错误',
+                'udid.egt' => '员工错误',
+                'udid.exist' => '员工不存在',
+            ]);
+            if ($validate->check($content)) {
+                $user = $this->authentication($content['token']);
+                if($user){
+                    $meeting = new MeetingModel();
+                    $data = $meeting->requestAction($content,$user);
+                    $code = 200;
                 }else{
                     $code = 300;
                     $data['message'] = '您的账户已在其他设备上登录';
