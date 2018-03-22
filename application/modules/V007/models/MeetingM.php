@@ -70,7 +70,7 @@ class MeetingModel extends ModelModel
         $where['status']=2;
         $where['fid']=$user['fid'];
         $meeting = Db::name('meeting')
-            ->field('udid,channel,click')
+            ->field('udid,vid,channel,click')
             ->where($where)
             ->find();
         if(empty($meeting)){
@@ -79,6 +79,7 @@ class MeetingModel extends ModelModel
         switch ($data['status']){
             case 1:
                 Db::name('meeting')->where(['id'=>$data['mid']])->inc('click')->setInc('viewing');
+                Db::name('video')->where(['id'=>$meeting['vid'],'fid'=>$user['fid'],'type'=>2])->inc('click')->setInc('viewing');
                 $live = new Lives();
                 $time = strtotime(date('Y-m-d H:i'))+300;
                 unset($where['id']);
@@ -97,6 +98,7 @@ class MeetingModel extends ModelModel
                 break;
             case 2:
                 Db::name('meeting')->where(['id'=>$data['mid']])->setDec('click');
+                Db::name('video')->where(['id'=>$meeting['vid'],'fid'=>$user['fid'],'type'=>2])->setDec('click');
                 $list['message'] = '离开培训';
                 break;
             default:
@@ -318,7 +320,8 @@ class MeetingModel extends ModelModel
     {
         $meeting = Db::name('meeting');
         $meeting->where(['id'=>$mid,'firm'=>$user['firm']])->setInc('viewing');
-        $meetingDb = $meeting ->field('video')->where(['id'=>$mid,'firm'=>$user['firm'],'status'=>9])->find();
+        $meetingDb = $meeting ->field('vid,video')->where(['id'=>$mid,'firm'=>$user['firm'],'status'=>9])->find();
+        Db::name('video')->where(['id'=>$meetingDb['vid'],'fid'=>$user['fid'],'type'=>2])->setInc('viewing');
         $video = new Videos();
         $transcodeList = $video->getVideoInfo($meetingDb['video']);
         if(is_array($transcodeList)){
