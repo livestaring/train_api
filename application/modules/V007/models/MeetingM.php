@@ -68,7 +68,7 @@ class MeetingModel extends ModelModel
     {
         $where['id']=$data['mid'];
         $where['status']=1;
-        $where['firm']=$user['firm'];
+        $where['fid']=$user['fid'];
         $meeting = Db::name('meeting')
             ->field('udid,channel,click')
             ->where($where)
