@@ -83,7 +83,7 @@ class AboutModel
     {
         $data = Db::name('region')
             ->field('code,name,parent_id,shortname,level')
-            ->where('status',1)
+            ->where(['status'=>1,'level'=>1])
             ->select();
         return $data;
     }
