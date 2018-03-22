@@ -162,16 +162,16 @@ class LiveModel extends ModelModel
         return $list;
     }
 
-    public function enterAction($data,$firm)
+    public function enterAction($data,$user)
     {
         $where['id']=$data['llid'];
         $where['status']=2;
-        $where['firm']=$firm;
+        $where['firm']=$user['firm'];
         if($data['password']){
             $where['password']=$data['password'];
         }
         $channel = Db::name('live_list')
-            ->field('channel')
+            ->field('vid,channel')
             ->where($where)
             ->find();
         if(!$channel){
@@ -181,13 +181,15 @@ class LiveModel extends ModelModel
             case 1:
                 $list['channel'] = $channel['channel'];
                 Db::name('live_list')->where(['id'=>$data['llid']])->inc('click')->setInc('viewing');
+                Db::name('video')->where(['id'=>$channel['vid'],'fid'=>$user['fid'],'type'=>1])->inc('click')->setInc('viewing');
                 $live = new Lives();
                 $list['url'] = $live->getPlayUrl($channel['channel']);
-                $list['info'] = $this->infoAction($data['llid'],$firm);
+                $list['info'] = $this->infoAction($data['llid'],$user['firm']);
                 $list['message'] = '进入课堂';
                 break;
             case 2:
                 Db::name('live_list')->where(['id'=>$data['llid']])->setDec('click');
+                Db::name('video')->where(['id'=>$channel['vid'],'fid'=>$user['fid'],'type'=>1])->setDec('click');
                 $list['message'] = '离开课堂';
                 break;
             default:
