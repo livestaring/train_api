@@ -399,69 +399,6 @@ class PriorController extends Controller
     }
 
     /**
-     * 添加手机号
-     */
-    public function addPhoneAction()
-    {
-        $content = $this->getRequest()->getPost();
-        $validate = new Validate([
-            'token' => 'require',
-            'phone' => 'require|number|length:11|between:13000000000,19999999999',
-        ]);
-        $validate->message([
-            'token.require' => 'token不能为空',
-            'phone.require' => '手机号不能为空',
-            'phone.number' => '手机号只能是数字',
-            'phone.length' => '手机号长度错误',
-            'phone.between' => '手机号不在正常范围内',
-        ]);
-        if ($validate->check($content)) {
-            $user = $this->authentication($content['token']);
-            if($user){
-                $prior = new PriorModel();
-                $data = $prior->addPhoneAction($user,$content['phone']);
-                $code = 200;
-            }else{
-                $code = 300;
-                $data['message'] = '您的账户已在其他设备上登录';
-            }
-        }else{
-            $code = 400;
-            $data['message'] = $validate->getError();
-        }
-        $this->returnApi($data,$code,$content);
-    }
-
-    /**
-     * 我的列表
-     */
-    public function phoneListsAction()
-    {
-        $content = $this->getRequest()->getPost();
-        $validate = new Validate([
-            'token' => 'require',
-        ]);
-        $validate->message([
-            'token.require' => 'token不能为空',
-        ]);
-        if ($validate->check($content)) {
-            $user = $this->authentication($content['token']);
-            if($user){
-                $prior = new PriorModel();
-                $data = $prior->phoneListsAction($user);
-                $code = 200;
-            }else{
-                $code = 300;
-                $data['message'] = '您的账户已在其他设备上登录';
-            }
-        }else{
-            $code = 400;
-            $data['message'] = $validate->getError();
-        }
-        $this->returnApi($data,$code,$content);
-    }
-
-    /**
      * 选择推送人
      */
     public function editPeopleAction()
