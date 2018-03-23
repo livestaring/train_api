@@ -38,9 +38,7 @@ class MeetingModel extends ModelModel
         if(empty($data['notify'])){
             $data['notify'] = '';
         }
-        if(empty($data['phone'])){
-            $data['phone'] = '';
-        }
+        $data['phone'] = '';
         $mid = Db::name('meeting')->insertGetId($data);
         $mike['udid'] = $user['id'];
         $mike['fid'] = $user['fid'];
@@ -171,25 +169,16 @@ class MeetingModel extends ModelModel
     public function sendSmsAction($content)
     {
         $meeting = Db::name('meeting')
-            ->field('notify,phone')
+            ->field('notify')
             ->where(['id'=>$content['mid'],'status'=>2])
             ->find();
         $phone = [];
-        if($meeting['notify']){
+        if($meeting){
             $userPhones = Db::name('users_detail')
                 ->field('phone')
                 ->where(['id'=>['in',$meeting['notify']],'status'=>1])
                 ->select();
             foreach ($userPhones as $v){
-                $phone[] = $v['phone'];
-            }
-        }
-        if($meeting['phone']){
-            $addphones = Db::name('phones')
-                ->field('phone')
-                ->where(['id'=>['in',$meeting['phone']],'status'=>1])
-                ->select();
-            foreach ($addphones as $v){
                 $phone[] = $v['phone'];
             }
         }

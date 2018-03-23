@@ -85,6 +85,7 @@ class PriorModel
         $data['vid'] = 0;
         $data['channel']=$user['firm'].'-'.dechex(strtotime($data['date'].' '.$data['start_time']));
         $data['status']=1;
+        $data['phone']='';
         $userId = explode(',',$data['notify']);
         $data['enrol'] = count($userId);
         $filePath = [];
@@ -131,17 +132,13 @@ class PriorModel
     public function editAction($llid,$user)
     {
         $data['live'] = Db::name('live_list')
-            ->field('id as llid,name,date,left(start_time,5) as start_time,left(end_time,5) as end_time,password,section,notify,phone,number,share,view,volume,introduction,annex')
+            ->field('id as llid,name,date,left(start_time,5) as start_time,left(end_time,5) as end_time,password,section,notify,number,share,view,volume,introduction,annex')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>['in','1,3']])
             ->find();
         $data['live']['annex']=array_slice(json_decode($data['live']['annex'],true), 0, 9);
         $data['users'] = Db::name('users_detail')
             ->field('id as udid,nickname,phone')
             ->where(['id'=>['in',$data['live']['notify']]])
-            ->select();
-        $data['phones'] = Db::name('phones')
-            ->field('id as pid,phone')
-            ->where(['id'=>['in',$data['live']['phone']]])
             ->select();
         $data['question'] = Db::name('question')
             ->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$llid,'status'=>1])
@@ -155,7 +152,7 @@ class PriorModel
         unset($data['llid']);
         unset($data['token']);
         $live = Db::name('live_list')
-            ->field('notify,phone,annex')
+            ->field('notify,annex')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>['in','1,3']])
             ->find();
         if(empty($live['notify'])){
@@ -165,15 +162,9 @@ class PriorModel
             $userDec = explode(',',$live['notify']);
             $decNotify = count($userDec);
         }
-        if(empty($data['phone'])){
-            $phone = 0;
-        }else{
-            $phoneDec = explode(',',$data['phone']);
-            $phone = count($phoneDec);
-        }
         Db::name('live_list')
             ->where('id',$llid)
-            ->dec('number',$decNotify+$phone)
+            ->dec('number',$decNotify)
             ->setDec('enrol',$decNotify);
         if($decNotify){
             $where['udid'] = ['in',$live['notify']];
@@ -232,7 +223,7 @@ class PriorModel
 
         Db::name('live_list')
             ->where('id',$llid)
-            ->inc('number',$incNotify+$phone)
+            ->inc('number',$incNotify)
             ->setInc('enrol',$incNotify);
 
         if($incNotify){
@@ -322,22 +313,17 @@ class PriorModel
         if($content['notify']){
             $data['notify'] = $content['notify'];
         }
-        if($content['phone']){
-            $data['phone'] = $content['phone'];
-        }
         if($data){
             $live = Db::name('live_list')
-                ->field('notify,phone,annex')
+                ->field('notify,annex')
                 ->where(['id'=>$content['llid'],'status'=>['in','1,3']])
                 ->find();
             $userDec = explode(',',$live['notify']);
             $user = count($userDec);
-            $phoneDec = explode(',',$live['phone']);
-            $phone = count($phoneDec);
             Db::name('live_list')
                 ->where('id',$content['llid'])
                 ->dec('enrol',$user)
-                ->setDec('number',$user+$phone);
+                ->setDec('number',$user);
 
 
             Db::name('live_list')
@@ -357,25 +343,16 @@ class PriorModel
     public function sendSmsAction($content)
     {
         $live = Db::name('live_list')
-        ->field('notify,phone')
+        ->field('notify')
         ->where(['id'=>$content['llid'],'status'=>['in','1,3']])
         ->find();
         $phone = [];
-        if($live['notify']){
+        if($live){
             $userPhones = Db::name('users_detail')
                 ->field('phone')
                 ->where(['id'=>['in',$live['notify']],'status'=>1])
                 ->select();
             foreach ($userPhones as $v){
-                $phone[] = $v['phone'];
-            }
-        }
-        if($live['phone']){
-            $addphones = Db::name('phones')
-                ->field('phone')
-                ->where(['id'=>['in',$live['phone']],'status'=>1])
-                ->select();
-            foreach ($addphones as $v){
                 $phone[] = $v['phone'];
             }
         }
