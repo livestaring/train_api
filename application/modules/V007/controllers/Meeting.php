@@ -20,6 +20,7 @@ class MeetingController extends Controller
         $validate = new Validate([
             'token' => 'require',
             'name' => 'require|chsSymbol|min:2|max:16',
+            'bid' => 'require|number|egt:1|exist:backdrop,id',
             'password' => 'number|length:6|between:100000,999999',
             'number' => 'number|egt:0',
         ]);
@@ -29,6 +30,10 @@ class MeetingController extends Controller
             'name.chsSymbol' => '课程名称只允许汉字、字母、数字和全角标点符号',
             'name.min' => '课程名称不能小于2个字符',
             'name.max' => '课程名称不能超过16个字符',
+            'bid.require' => '图片ID不能为空',
+            'bid.number' => '图片ID只能是数字',
+            'bid.egt' => '图片ID错误',
+            'bid.exist' => '图片ID不存在',
             'password.number' => '密码只能是数字',
             'password.length' => '密码长度只能为6位',
             'password.between' => '密码范围只能在100000~999999之间',
