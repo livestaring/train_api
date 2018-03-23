@@ -41,6 +41,8 @@ class LiveController extends Controller
                 $data['prior'] = $priors['lists'];
                 $backs = $live->backListsAction($user,1,$num);
                 $data['back'] = $backs['lists'];
+                $turns = $live->turnListsAction($user,1,$num);
+                $data['turn'] = $turns['lists'];
                 $group= new GroupModel();
                 $data['group'] = $group->listsAction($user);
                 $code = 200;
@@ -445,6 +447,40 @@ class LiveController extends Controller
             if($user){
                 $live = new LiveModel();
                 $data = $live->watchListAction($user,$content);
+                $code = 200;
+            }else{
+                $code = 300;
+                $data['message'] = '您的账户已在其他设备上登录';
+            }
+        }else{
+            $code = 400;
+            $data['message'] = $validate->getError();
+        }
+        $this->returnApi($data,$code,$content);
+    }
+
+    /**
+     * 转码列表
+     */
+    public function turnListsAction()
+    {
+        $content = $this->getRequest()->getPost();
+        $validate = new Validate([
+            'token' => 'require',
+            'page' => 'require|number|egt:1',
+        ]);
+        $validate->message([
+            'token.require' => 'token不能为空',
+            'page.require' => '页码不能为空',
+            'page.number' => '页码类型错误',
+            'page.egt' => '起始页过小',
+        ]);
+        if ($validate->check($content)) {
+            $user = $this->authentication($content['token']);
+            if($user){
+                $live = new LiveModel();
+                $page = $content['page'];
+                $data = $live->turnListsAction($user,$page);
                 $code = 200;
             }else{
                 $code = 300;

@@ -55,7 +55,7 @@ class LiveModel extends ModelModel
                 ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.click,ud.nickname,ifnull(b.image,"") as image')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
                 ->join('backdrop b','ll.bid = b.id','LEFT')
-                ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','2,5,7,8']])
+                ->where(['ll.firm'=>$user['firm'],'ll.status'=>2])
                 ->page($page,$number)
                 ->order('ll.id desc')
                 ->select();
@@ -64,10 +64,25 @@ class LiveModel extends ModelModel
         return $data;
     }
 
+    public function turnListsAction($user,$page,$number=PAGE_NUMBER)
+    {
+        $data['lists'] = Db::name('live_list')
+            ->field('ll.id as llid,ll.udid,ll.name,ll.volume,ll.play_time,left(ll.play,5) as play,ll.status,ll.viewing,ud.nickname,ifnull(b.image,"") as image')->alias('ll')
+            ->join('users_detail ud','ll.udid = ud.id')
+            ->join('backdrop b','ll.bid = b.id','LEFT')
+            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','5,7,8']])
+            ->page($page,$number)
+            ->order('ll.id desc')
+            ->select();
+        $data['page'] = $page;
+        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>['in','5,7,8']])->count();
+        return $data;
+    }
+
     public function backListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.udid,ll.name,ll.volume,ll.play_time,left(ll.play,5) as play,ll.status,ll.viewing,ud.nickname,ifnull(v.image,"") as image')->alias('ll')
+                ->field('ll.id as llid,ll.udid,ll.name,ll.volume,ll.play_time,left(ll.play,5) as play,ll.viewing,ud.nickname,ifnull(v.image,"") as image')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
                 ->join('video v','ll.vid = v.id','LEFT')
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
