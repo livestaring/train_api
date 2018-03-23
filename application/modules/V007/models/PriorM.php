@@ -132,10 +132,13 @@ class PriorModel
     public function editAction($llid,$user)
     {
         $data['live'] = Db::name('live_list')
-            ->field('id as llid,name,date,left(start_time,5) as start_time,left(end_time,5) as end_time,password,section,notify,number,share,view,volume,introduction,annex')
+            ->field('id as llid,name,date,left(start_time,5) as start_time,left(end_time,5) as end_time,password,share,view,section,notify,number,volume,introduction,gid,bid,annex')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>['in','1,3']])
             ->find();
-        $data['live']['annex']=array_slice(json_decode($data['live']['annex'],true), 0, 9);
+        $annex = json_decode($data['live']['annex'],true);
+        if($annex){
+            $data['live']['annex']=array_slice($annex, 0, 9);
+        }
         $data['users'] = Db::name('users_detail')
             ->field('id as udid,nickname,phone')
             ->where(['id'=>['in',$data['live']['notify']]])
