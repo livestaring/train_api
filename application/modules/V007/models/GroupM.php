@@ -12,7 +12,7 @@ class GroupModel
 {
     public function listsAction($user)
     {
-        $data = Db::name('group')
+        $data['lists'] = Db::name('group')
             ->field('id as gid,name,image,status')
             ->where(['fid'=>$user['fid']])
             ->select();

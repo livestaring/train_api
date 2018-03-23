@@ -12,7 +12,7 @@ class BackdropModel
 {
     public function listsAction($user)
     {
-        $data = Db::name('backdrop')
+        $data['lists'] = Db::name('backdrop')
             ->field('id as bid,image,status')
             ->where(['fid'=>$user['fid'],'status'=>1])
             ->select();
