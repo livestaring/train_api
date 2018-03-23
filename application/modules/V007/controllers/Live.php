@@ -44,7 +44,8 @@ class LiveController extends Controller
                 $turns = $live->turnListsAction($user,1,$num);
                 $data['turn'] = $turns['lists'];
                 $group= new GroupModel();
-                $data['group'] = $group->listsAction($user);
+                $group = $group->listsAction($user);
+                $data['group'] = $group['lists'];
                 $code = 200;
             }else{
                 $code = 300;

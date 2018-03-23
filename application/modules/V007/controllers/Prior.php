@@ -8,6 +8,7 @@
 
 Yaf_Loader::import(MODULES_PATH.'V007/controllers/Controller.php');
 Yaf_Loader::import(MODULES_PATH.'V007/models/PriorM.php');
+Yaf_Loader::import(MODULES_PATH.'V007/models/GroupM.php');
 
 class PriorController extends Controller
 {
@@ -243,6 +244,9 @@ class PriorController extends Controller
             if($user){
                 $prior = new PriorModel();
                 $data = $prior->editAction($content['llid'],$user);
+                $group= new GroupModel();
+                $group = $group->listsAction($user);
+                $data['group'] = $group['lists'];
                 $code = 200;
             }else{
                 $code = 300;
