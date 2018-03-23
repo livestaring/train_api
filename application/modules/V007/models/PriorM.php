@@ -85,7 +85,6 @@ class PriorModel
         $data['vid'] = 0;
         $data['channel']=$user['firm'].'-'.dechex(strtotime($data['date'].' '.$data['start_time']));
         $data['status']=1;
-        $data['phone']='';
         $userId = explode(',',$data['notify']);
         $data['enrol'] = count($userId);
         $filePath = [];
@@ -107,6 +106,7 @@ class PriorModel
         }
         $data['annex'] = json_encode($filePath);
         unset($data['token']);
+        $data['phone']='';
         $llid = Db::name('live_list')->insertGetId($data);
 
         if(!empty($userId[0])){
