@@ -50,7 +50,7 @@ class CallbackModel extends ModelModel
             Log::write($liveList,'liveListArray');
         }
 
-        $meeting = Db::name('meeting')->field('id,vid,udid,channel')->where('status',2)->select();
+        $meeting = Db::name('meeting')->field('id,vid,udid,channel')->where(['status'=>['in','1,2']])->select();
         if($meeting){
             $where = [];
             foreach ($meeting as $v1){
@@ -103,7 +103,7 @@ class CallbackModel extends ModelModel
                         sleep(1);
                     }
                 }else{
-                    Db::name('meeting')->where(['id'=>$v1['id'],'status'=>2])->update(['status'=>3]);
+                    Db::name('meeting')->where(['id'=>$v1['id'],'status'=>['in','1,2']])->update(['status'=>3]);
                     if($v1['vid']){
                         Db::name('video')->where(['id'=>$v1['vid'],'type'=>2])->update(['status'=>3]);
                     }
@@ -237,10 +237,10 @@ class CallbackModel extends ModelModel
                             $where = [];
                             $where['id'] = $jsMeeting['mid'];
                             $where['udid'] = $jsMeeting['udid'];
-                            $where['status'] = 1;
+                            $where['status'] = ['in','1,2'];
                             $where['channel'] = $channel;
                             $play = Db::name('meeting')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
-                            Db::name('mike')->where(['mid'=>$data['mid'],'status'=>2])->update(['status'=>5]);
+                            Db::name('mike')->where(['mid'=>$data['mid'],'status'=>['in','1,2']])->update(['status'=>5]);
                             Db::name('meeting')->where($where)->update(['play'=>$play['play'],'status'=>5]);
 
                             sleep(1);
