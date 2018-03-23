@@ -453,9 +453,9 @@ class MeetingModel extends ModelModel
 
     public function mikeListsAction($mid,$fid)
     {
-        $where['fid'] = $fid;
-        $where['udid'] = $mid;
-        $where['status'] = ['in','1,2'];
+        $where['m.fid'] = $fid;
+        $where['m.mid'] = $mid;
+        $where['m.status'] = ['in','1,2'];
         $mike = Db::name('mike')->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,m.status')->alias('m')
             ->join('users_detail ud','m.udid = ud.id')
             ->where($where)
