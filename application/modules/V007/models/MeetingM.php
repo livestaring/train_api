@@ -43,7 +43,7 @@ class MeetingModel extends ModelModel
         $mike['udid'] = $user['id'];
         $mike['fid'] = $user['fid'];
         $mike['mid'] = $mid;
-        $mike['status'] = 1;
+        $mike['status'] = 2;
         Db::name('mike')->insert($mike);
         $list['udid'] = $user['id'];
         $list['mid'] = $mid;
@@ -434,6 +434,7 @@ class MeetingModel extends ModelModel
         }else{
             $msg['status'] = 1;
             $msg['message'] = '进入麦序';
+            $where['status'] = 1;
             Db::name('mike')->insert($where);
         }
 
