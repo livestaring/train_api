@@ -16,7 +16,7 @@ class LiveModel extends ModelModel
         $meeting = Db::name('meeting')
             ->field('m.id as mid,m.name,m.password,left(right(m.play_time, 8), 5) as play_time,m.play,m.channel,m.click,m.status,m.viewing,ifnull(b.image,"") as image')->alias('m')
             ->join('backdrop b','m.bid = b.id','LEFT')
-            ->where(['m.firm'=>$user['firm'],'m.status'=>['in','1,9']])
+            ->where(['m.firm'=>$user['firm'],'m.status'=>['in','2,9']])
             ->page($page,$number)
             ->order('m.status asc,m.play_time desc')
             ->select();
@@ -82,9 +82,9 @@ class LiveModel extends ModelModel
     public function backListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.udid,ll.name,ll.volume,left(ll.play_time,10) as play_time,left(ll.play,5) as play,ll.viewing,ud.nickname,ifnull(v.image,"") as image')->alias('ll')
+                ->field('ll.id as llid,ll.udid,ll.name,ll.volume,left(ll.play_time,10) as play_time,left(ll.play,5) as play,ll.viewing,ud.nickname,ll.image')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
-                ->join('video v','ll.vid = v.id','LEFT')
+//                ->join('video v','ll.vid = v.id','LEFT')
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
                 ->page($page,$number)
                 ->order('ll.play_time desc')
