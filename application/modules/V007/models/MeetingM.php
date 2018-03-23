@@ -305,8 +305,8 @@ class MeetingModel extends ModelModel
     public function listsAction($firm,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('meeting')
-            ->field('m.id as mid,m.udid,left(right(m.play_time, 8), 5) as play_time,m.password,m.click,m.status,m.name,ud.avatar')->alias('m')
-            ->join('users_detail ud','m.udid = ud.id')
+            ->field('m.id as mid,m.udid,m.name,left(m.play_time,5) as play_time,m.password,m.viewing,m.status,ifnull(b.image,"") as image')->alias('m')
+            ->join('backdrop b','m.bid = b.id','LEFT')
             ->where(['m.firm'=>$firm,'m.status'=>['in','2,5,7,8,9']])
             ->page($page,$number)
             ->order('m.play_time desc')
