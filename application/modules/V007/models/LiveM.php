@@ -35,9 +35,10 @@ class LiveModel extends ModelModel
     public function priorListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.udid,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.enrol,ud.nickname,ud.avatar,ifnull(e.status, 2) as booked')->alias('ll')
+                ->field('ll.id as llid,ll.name,ll.udid,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.enrol,ud.nickname,ud.avatar,ifnull(e.status, 2) as booked,ifnull(b.image,"") as image')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
                 ->join('enroll e','ll.id = e.follow AND e.udid = '.$user['id'],'LEFT')
+                ->join('backdrop b','ll.bid = b.id','LEFT')
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,3']])
                 ->whereTime('date','>=','today')
                 ->page($page,$number)
@@ -51,9 +52,10 @@ class LiveModel extends ModelModel
     public function liveListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.click,ud.nickname,ud.avatar')->alias('ll')
+                ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.click,ud.nickname,ifnull(b.image,"") as image')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
-                ->where(['ll.firm'=>$user['firm'],'ll.status'=>2])
+                ->join('backdrop b','ll.bid = b.id','LEFT')
+                ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','2,5,7,8']])
                 ->page($page,$number)
                 ->order('ll.id desc')
                 ->select();
@@ -65,9 +67,10 @@ class LiveModel extends ModelModel
     public function backListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.udid,ll.name,ll.volume,ll.play_time,left(ll.play,5) as play,ll.status,ll.viewing,ud.nickname,ud.avatar')->alias('ll')
+                ->field('ll.id as llid,ll.udid,ll.name,ll.volume,ll.play_time,left(ll.play,5) as play,ll.status,ll.viewing,ud.nickname,ifnull(v.image,"") as image')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
-                ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','5,7,8,9']])
+                ->join('video v','ll.vid = v.id','LEFT')
+                ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
                 ->page($page,$number)
                 ->order('ll.play_time desc')
                 ->select();
