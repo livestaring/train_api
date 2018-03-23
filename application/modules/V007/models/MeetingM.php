@@ -459,6 +459,7 @@ class MeetingModel extends ModelModel
         $mike = Db::name('mike')->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,m.status')->alias('m')
             ->join('users_detail ud','m.udid = ud.id')
             ->where($where)
+            ->order('m.status desc')
             ->select();
 
         return $mike;
