@@ -14,8 +14,8 @@ class LiveModel extends ModelModel
     public function meetingAction($user,$page,$number=PAGE_NUMBER)
     {
         $meeting = Db::name('meeting')
-            ->field('m.id as mid,m.name,m.password,left(right(m.play_time, 8), 5) as play_time,m.play,m.channel,m.click,m.status,m.viewing,ud.nickname,ud.avatar')->alias('m')
-            ->join('users_detail ud','m.udid = ud.id')
+            ->field('m.id as mid,m.name,m.password,left(right(m.play_time, 8), 5) as play_time,m.play,m.channel,m.click,m.status,m.viewing,ifnull(b.image,"") as image')->alias('m')
+            ->join('backdrop b','m.bid = b.id','LEFT')
             ->where(['m.firm'=>$user['firm'],'m.status'=>['in','1,9']])
             ->page($page,$number)
             ->order('m.status asc,m.play_time desc')
@@ -67,7 +67,7 @@ class LiveModel extends ModelModel
     public function turnListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-            ->field('ll.id as llid,ll.udid,ll.name,ll.volume,ll.play_time,left(ll.play,5) as play,ll.status,ll.viewing,ud.nickname,ifnull(b.image,"") as image')->alias('ll')
+            ->field('ll.id as llid,ll.udid,ll.name,ll.volume,left(ll.play_time,10) as play_time,left(ll.play,5) as play,ll.status,ll.viewing,ud.nickname,ifnull(b.image,"") as image')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->join('backdrop b','ll.bid = b.id','LEFT')
             ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','5,7,8']])
@@ -82,7 +82,7 @@ class LiveModel extends ModelModel
     public function backListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.udid,ll.name,ll.volume,ll.play_time,left(ll.play,5) as play,ll.viewing,ud.nickname,ifnull(v.image,"") as image')->alias('ll')
+                ->field('ll.id as llid,ll.udid,ll.name,ll.volume,left(ll.play_time,10) as play_time,left(ll.play,5) as play,ll.viewing,ud.nickname,ifnull(v.image,"") as image')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
                 ->join('video v','ll.vid = v.id','LEFT')
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
