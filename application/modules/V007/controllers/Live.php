@@ -28,15 +28,11 @@ class LiveController extends Controller
             $user = $this->authentication($content['token']);
             if($user){
                 $live = new LiveModel();
-                $data['meeting'] = $live->meetingAction($user,1,3);
+                $num = 3;
+                $data['meeting'] = $live->meetingAction($user,1,$num);
                 $data['myPrior'] = $live->homeAction($user);
-                $lives = $live->liveListsAction($user,1,3);
+                $lives = $live->liveListsAction($user,1,$num);
                 $data['live'] = $lives['lists'];
-                if($lives['count']){
-                    $num = 3;
-                }else{
-                    $num = 5;
-                }
                 $priors = $live->priorListsAction($user,1,$num);
                 $data['prior'] = $priors['lists'];
                 $backs = $live->backListsAction($user,1,$num);

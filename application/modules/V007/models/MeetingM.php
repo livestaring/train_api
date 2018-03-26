@@ -77,7 +77,6 @@ class MeetingModel extends ModelModel
         switch ($data['status']){
             case 1:
                 Db::name('meeting')->where(['id'=>$data['mid']])->inc('click')->setInc('viewing');
-                Db::name('video')->where(['id'=>$meeting['vid'],'fid'=>$user['fid'],'type'=>2])->inc('click')->setInc('viewing');
                 $live = new Lives();
                 $time = strtotime(date('Y-m-d H:i'))+300;
                 unset($where['id']);
@@ -96,7 +95,6 @@ class MeetingModel extends ModelModel
                 break;
             case 2:
                 Db::name('meeting')->where(['id'=>$data['mid']])->setDec('click');
-                Db::name('video')->where(['id'=>$meeting['vid'],'fid'=>$user['fid'],'type'=>2])->setDec('click');
                 $list['message'] = '离开培训';
                 break;
             default:

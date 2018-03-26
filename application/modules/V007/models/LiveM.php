@@ -14,9 +14,11 @@ class LiveModel extends ModelModel
     public function meetingAction($user,$page,$number=PAGE_NUMBER)
     {
         $meeting = Db::name('meeting')
-            ->field('m.id as mid,m.name,m.password,left(right(m.play_time, 8), 5) as play_time,m.play,m.channel,m.click,m.status,m.viewing,ifnull(b.image,"") as image')->alias('m')
+            ->field('m.id as mid,m.name,m.password,left(m.play_time, 16) as play_time,m.play,m.channel,m.click,m.status,m.viewing,ud.nickname,ifnull(b.image,"") as bimage,ifnull(v.image,"") as limage')->alias('m')
+            ->join('users_detail ud','m.udid = ud.id')
             ->join('backdrop b','m.bid = b.id','LEFT')
-            ->where(['m.firm'=>$user['firm'],'m.status'=>['in','2,9']])
+            ->join('video v','m.vid = v.id','LEFT')
+            ->where(['v.fid'=>$user['fid'],'m.status'=>['in','2,7,8,9']])
             ->page($page,$number)
             ->order('m.status asc,m.play_time desc')
             ->select();
@@ -27,7 +29,7 @@ class LiveModel extends ModelModel
     {
         $data = Db::name('live_list')->alias('ll')
             ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
-            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,2']])
+            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,2,3']])
             ->count();
         return $data;
     }
@@ -35,7 +37,7 @@ class LiveModel extends ModelModel
     public function priorListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.udid,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.enrol,ud.nickname,ud.avatar,ifnull(e.status, 2) as booked,ifnull(b.image,"") as image')->alias('ll')
+                ->field('ll.id as llid,ll.name,ll.udid,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.enrol,ud.nickname,ifnull(e.status, 2) as booked,ifnull(b.image,"") as image')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
                 ->join('enroll e','ll.id = e.follow AND e.udid = '.$user['id'],'LEFT')
                 ->join('backdrop b','ll.bid = b.id','LEFT')
@@ -67,12 +69,13 @@ class LiveModel extends ModelModel
     public function turnListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-            ->field('ll.id as llid,ll.udid,ll.name,ll.volume,left(ll.play_time,10) as play_time,left(ll.play,5) as play,ll.status,ll.viewing,ud.nickname,ifnull(b.image,"") as image')->alias('ll')
+            ->field('ll.id as llid,ll.udid,ll.name,ll.volume,left(v.play_time,10) as play_time,left(v.play,5) as play,ll.viewing,v.status,ll.viewing,ud.nickname,ifnull(b.image,"") as image')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->join('backdrop b','ll.bid = b.id','LEFT')
-            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','5,7,8']])
+            ->join('video v','ll.vid = v.id','LEFT')
+            ->where(['ll.firm'=>$user['firm'],'v.status'=>['in','5,7,8']])
             ->page($page,$number)
-            ->order('ll.id desc')
+            ->order('v.play_time desc')
             ->select();
         $data['page'] = $page;
         $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>['in','5,7,8']])->count();
@@ -82,9 +85,9 @@ class LiveModel extends ModelModel
     public function backListsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.udid,ll.name,ll.volume,left(ll.play_time,10) as play_time,left(ll.play,5) as play,ll.viewing,ud.nickname,ll.image')->alias('ll')
+                ->field('ll.id as llid,ll.udid,ll.name,ll.volume,left(v.play_time,10) as play_time,left(v.play,5) as play,ll.viewing,ud.nickname,ifnull(v.image,"") as image')->alias('ll')
                 ->join('users_detail ud','ll.udid = ud.id')
-//                ->join('video v','ll.vid = v.id','LEFT')
+                ->join('video v','ll.vid = v.id','LEFT')
                 ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
                 ->page($page,$number)
                 ->order('ll.play_time desc')
@@ -202,9 +205,6 @@ class LiveModel extends ModelModel
             case 1:
                 $list['channel'] = $channel['channel'];
                 Db::name('live_list')->where(['id'=>$data['llid']])->inc('click')->setInc('viewing');
-                if($channel['vid']){
-                    Db::name('video')->where(['id'=>$channel['vid'],'fid'=>$user['fid'],'type'=>1])->inc('click')->setInc('viewing');
-                }
                 $live = new Lives();
                 $list['url'] = $live->getPlayUrl($channel['channel']);
                 $list['info'] = $this->infoAction($data['llid'],$user['firm']);
@@ -212,9 +212,6 @@ class LiveModel extends ModelModel
                 break;
             case 2:
                 Db::name('live_list')->where(['id'=>$data['llid']])->setDec('click');
-                if($channel['vid']){
-                    Db::name('video')->where(['id'=>$channel['vid'],'fid'=>$user['fid'],'type'=>1])->setDec('click');
-                }
                 $list['message'] = '离开课堂';
                 break;
             default:
