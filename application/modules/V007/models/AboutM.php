@@ -51,6 +51,9 @@ class AboutModel
             case 5:
                 $address = VERSION_LIVESTAR.'/Backdrop/'.$path.$file;
                 break;
+            case 6:
+                $address = VERSION_LIVESTAR.'/Firm/'.$path.$file;
+                break;
             default:
                 $address = VERSION_LIVESTAR.'/Default/'.$path.$file;
                 break;
