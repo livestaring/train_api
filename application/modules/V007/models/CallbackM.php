@@ -22,7 +22,7 @@ class CallbackModel extends ModelModel
         $lives = new Lives();
         $message = new Messages();
         $stime = strtotime(date('Y-m-d H:i'))+300;
-        $liveList = Db::name('live_list')->field('id,channel')->where('status',2)->select();
+        $liveList = Db::name('live_list')->field('id,vid,channel')->where('status',2)->select();
         if($liveList){
             $where = [];
             foreach ($liveList as $v){
@@ -35,12 +35,18 @@ class CallbackModel extends ModelModel
                         $where['channel'] = $v['channel'];
                         $where['status'] = 2;
                         Db::name('live_list')->where($where)->update(['status'=>3]);
+                        if($v['vid']){
+                            Db::name('video')->where(['id'=>$v['vid'],'type'=>1,'status'=>2])->update(['status'=>3]);
+                        }
                     }
                 }else{
                     $where['id'] = $v['id'];
                     $where['channel'] = $v['channel'];
                     $where['status'] = 2;
                     Db::name('live_list')->where($where)->update(['status'=>3]);
+                    if($v['vid']){
+                        Db::name('video')->where(['id'=>$v['vid'],'type'=>1,'status'=>2])->update(['status'=>3]);
+                    }
                 }
                 Log::write($getStatus,'liveListStatus');
                 sleep(1);
