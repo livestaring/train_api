@@ -136,6 +136,7 @@ class LiveModel extends ModelModel
                 $video['channel'] = $liveList['channel'];
                 $video['click'] = 0;
                 $video['viewing'] = 0;
+                $video['status'] = 2;
                 $vid= Db::name('video')->insertGetId($video);
 
                 $update['status'] = 2;
