@@ -374,5 +374,41 @@ class LiveModel extends ModelModel
         $data['count'] = Db::name('watch')->where(['llid'=>$content['llid'],'fid'=>$user['fid']])->count();
         return $data;
     }
+
+    public function groupListsAction($user,$content,$number=PAGE_NUMBER)
+    {
+        $data['lists'] = Db::name('live_list')
+            ->field('
+            ll.id as llid,
+            ll.name,
+            ll.udid,
+            ll.date,
+            left(ll.start_time,5) as start_time,
+            left(ll.end_time,5) as end_time,
+            ll.volume,
+            ll.enrol,
+            ll.click,
+            ll.viewing,
+            ll.status,
+            v.play_time,
+            v.play,
+            ud.nickname,
+            ifnull(e.status, 2) as booked,
+            ifnull(b.image,"") as bimage,
+            ifnull(v.image,"") as limage'
+            )->alias('ll')
+            ->join('users_detail ud','ll.udid = ud.id')
+            ->join('enroll e','ll.id = e.follow AND e.udid = '.$user['id'],'LEFT')
+            ->join('backdrop b','ll.bid = b.id','LEFT')
+            ->join('video v','ll.vid = v.id','LEFT')
+            ->where(['ll.fid'=>$user['fid'],'ll.gid'=>$content['gid'],'ll.status'=>['in','1,2,3,5,7,8,9']])
+            ->page($content['page'],$number)
+            ->order('ll.status asc')
+            ->select();
+
+        $data['page'] = $content['page'];
+        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>9])->count();
+        return $data;
+    }
 }
 
