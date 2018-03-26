@@ -22,8 +22,6 @@ class MeetingModel extends ModelModel
         $video['type'] = 2;
         $video['play_time'] = $play_time;
         $video['channel'] = $channel;
-        $video['click'] = 0;
-        $video['viewing'] = 0;
         $vid= Db::name('video')->insertGetId($video);
 
         $data['udid']=$user['id'];
