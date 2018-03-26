@@ -289,17 +289,20 @@ class MeetingModel extends ModelModel
         return $msg;
     }
 
-    public function listsAction($firm,$page,$number=PAGE_NUMBER)
+    public function listsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('meeting')
-            ->field('m.id as mid,m.udid,m.name,left(m.play_time,5) as play_time,m.password,m.viewing,m.status,ifnull(b.image,"") as image')->alias('m')
+            ->field('m.id as mid,m.udid,m.name,m.password,m.click,m.viewing,left(v.play_time, 16) as play_time,v.play,v.channel,v.status,ud.nickname,ifnull(b.image,"") as bimage,ifnull(v.image,"") as limage')->alias('m')
+            ->join('users_detail ud','m.udid = ud.id')
             ->join('backdrop b','m.bid = b.id','LEFT')
-            ->where(['m.firm'=>$firm,'m.status'=>['in','2,5,7,8,9']])
+            ->join('video v','m.vid = v.id','LEFT')
+            ->where(['v.fid'=>$user['fid'],'v.status'=>['in','2,7,8,9']])
             ->page($page,$number)
-            ->order('m.play_time desc')
+            ->order('m.status asc,m.play_time desc')
             ->select();
         $data['page'] = $page;
-        $data['count'] = Db::name('meeting')->where(['firm'=>$firm,'status'=>['in','2,5,7,8,9']])->count();
+        $data['count'] = Db::name('meeting')->alias('m')->join('video v','m.vid = v.id','LEFT')
+            ->where(['v.fid'=>$user['fid'],'v.status'=>['in','2,7,8,9']])->count();
         return $data;
     }
 

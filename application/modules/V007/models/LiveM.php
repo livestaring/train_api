@@ -14,11 +14,11 @@ class LiveModel extends ModelModel
     public function meetingAction($user,$page,$number=PAGE_NUMBER)
     {
         $meeting = Db::name('meeting')
-            ->field('m.id as mid,m.name,m.password,left(m.play_time, 16) as play_time,m.play,m.channel,m.click,m.status,m.viewing,ud.nickname,ifnull(b.image,"") as bimage,ifnull(v.image,"") as limage')->alias('m')
+            ->field('m.id as mid,m.udid,m.name,m.password,m.click,m.viewing,left(v.play_time, 16) as play_time,v.play,v.channel,v.status,ud.nickname,ifnull(b.image,"") as bimage,ifnull(v.image,"") as limage')->alias('m')
             ->join('users_detail ud','m.udid = ud.id')
             ->join('backdrop b','m.bid = b.id','LEFT')
             ->join('video v','m.vid = v.id','LEFT')
-            ->where(['v.fid'=>$user['fid'],'m.status'=>['in','2,7,8,9']])
+            ->where(['v.fid'=>$user['fid'],'v.status'=>['in','2,7,8,9']])
             ->page($page,$number)
             ->order('m.status asc,m.play_time desc')
             ->select();

@@ -279,7 +279,7 @@ class MeetingController extends Controller
             if($user){
                 $meeting = new MeetingModel();
                 $page = $content['page'];
-                $data = $meeting->listsAction($user['firm'],$page);
+                $data = $meeting->listsAction($user,$page);
                 $code = 200;
             }else{
                 $code = 300;
