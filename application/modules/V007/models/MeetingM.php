@@ -311,7 +311,6 @@ class MeetingModel extends ModelModel
         $meeting = Db::name('meeting');
         $meeting->where(['id'=>$mid,'firm'=>$user['firm']])->setInc('viewing');
         $meetingDb = $meeting ->field('vid,video')->where(['id'=>$mid,'firm'=>$user['firm'],'status'=>9])->find();
-        Db::name('video')->where(['id'=>$meetingDb['vid'],'fid'=>$user['fid'],'type'=>2])->setInc('viewing');
         $video = new Videos();
         $transcodeList = $video->getVideoInfo($meetingDb['video']);
         if(is_array($transcodeList)){

@@ -334,7 +334,6 @@ class LiveModel extends ModelModel
         $live = Db::name('live_list');
         $live->where(['id'=>$llid,'firm'=>$user['firm']])->setInc('viewing');
         $liveDb = $live->field('vid,video')->where(['id'=>$llid,'firm'=>$user['firm']])->find();
-        Db::name('video')->where(['id'=>$liveDb['vid'],'fid'=>$user['fid'],'type'=>1])->setInc('viewing');
         $video = new Videos();
         $transcodeList = $video->getVideoInfo($liveDb['video']);
         foreach ($transcodeList['transcodeList'] as $v){
