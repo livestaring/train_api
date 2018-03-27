@@ -11,6 +11,10 @@ Yaf_Loader::import(MODULES_PATH.'V007/controllers/Controller.php');
 
 class CallbackController extends Controller
 {
+    public function init()
+    {
+        Yaf_Dispatcher::getInstance()->disableView();
+    }
     //定时任务
     public function liveListAction()
     {
