@@ -314,7 +314,12 @@ class MeetingController extends Controller
             if($user){
                 $meeting = new MeetingModel();
                 $data = $meeting->videoAction($content['mid'],$user);
-                $code = 200;
+                if(empty($data['code'])){
+                    $code = 200;
+                }else{
+                    $code = 400;
+                    unset($data['code']);
+                }
             }else{
                 $code = 300;
                 $data['message'] = '您的账户已在其他设备上登录';

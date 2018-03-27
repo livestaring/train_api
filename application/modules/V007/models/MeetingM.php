@@ -306,20 +306,27 @@ class MeetingModel extends ModelModel
 
     public function videoAction($mid,$user)
     {
-        $meeting = Db::name('meeting');
-        $meeting->where(['id'=>$mid,'firm'=>$user['firm']])->setInc('viewing');
-        $meetingDb = $meeting ->field('vid')->where(['id'=>$mid,'firm'=>$user['firm'],'status'=>9])->find();
+        $meetingDb = Db::name('meeting') ->field('v.video')->alias('m')
+            ->where(['m.id'=>$mid,'m.fid'=>$user['fid'],'m.status'=>9])
+            ->join('video v','m.vid = v.id','LEFT')
+            ->find();
         $video = new Videos();
-        $transcodeList = $video->getVideoInfo($meetingDb['video']);
-        if(is_array($transcodeList)){
-            foreach ($transcodeList['transcodeList'] as $v){
-                $data['url'][] =$v['url'];
+        if($meetingDb['video']){
+            $transcodeList = $video->getVideoInfo($meetingDb['video']);
+            if(is_array($transcodeList)){
+                foreach ($transcodeList['transcodeList'] as $v){
+                    $data['url'][] =$v['url'];
+                }
+                Db::name('meeting')->where(['id'=>$mid,'fid'=>$user['fid']])->setInc('viewing');
+            }else{
+                $data['url'][] ='url地址出错,请联系开发人员检查';
+                $data['message'] =$transcodeList;
             }
+            $data['info'] = $this->infoAction($mid,$user['fid']);
         }else{
-            $data['url'][] ='url地址出错,请联系开发人员检查';
-            $data['message'] =$transcodeList;
+            $data['message'] ='回放暂未生成';
+            $data['code'] =400;
         }
-        $data['info'] = $this->infoAction($mid,$user['fid']);
         return $data;
     }
     
