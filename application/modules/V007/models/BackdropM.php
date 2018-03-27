@@ -26,7 +26,7 @@ class BackdropModel
         $data['status'] = $content['status'];
         if(!empty($content['path']) && !empty($content['file'])){
             $model = new AboutModel;
-            $data['image'] = $model->moveImg($content['path'], $content['file'], 4);
+            $data['image'] = $model->moveImg($content['path'], $content['file'], 5);
         }
         Db::name('backdrop')->insert($data);
         $msg['message'] = '图片上传成功';
