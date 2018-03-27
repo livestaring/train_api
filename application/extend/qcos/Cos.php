@@ -12,8 +12,8 @@ class Cos
 {
     private $config = [
         'app_id' => '1253124583',
-        'secret_id' => 'AKIDtgYUGtVaisvoaU8CVt6tWzIfGl5TMuyr',
-        'secret_key' => 'uegcT9f09JNGyX0ITTJzUoMWXcYL0Ubg',
+        'secret_id' => 'AKIDBGZmyTg8B7vYbPNgyBC6pRq3FE1xNUzI',
+        'secret_key' => '1FMI2bO3Xo5EB2qZxQjqW4UikcM2bzFK',
         'region' => 'bj',   // bucket所属地域：华北 'tj' 华东 'sh' 华南 'gz'
         'timeout' => 60
     ];

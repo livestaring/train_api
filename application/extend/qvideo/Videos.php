@@ -11,8 +11,8 @@ class Videos
 
     const BIZID = '5853'; //bizid您在腾讯云分配到的bizid
     //个人 API 密钥
-    const SECRETID = 'AKIDtgYUGtVaisvoaU8CVt6tWzIfGl5TMuyr';
-    const SECRETKEY = 'uegcT9f09JNGyX0ITTJzUoMWXcYL0Ubg';
+    const SECRETID = 'AKIDBGZmyTg8B7vYbPNgyBC6pRq3FE1xNUzI';
+    const SECRETKEY = '1FMI2bO3Xo5EB2qZxQjqW4UikcM2bzFK';
     /*
     //项目密钥
     const SECRETID = 'AKIDhcOhifyN2f9Ueh4JtIXr6KQM7jAQqgfT';
