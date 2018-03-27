@@ -532,8 +532,8 @@ class CallbackModel extends ModelModel
         }
 
         if($task['type'] == 'meeting'){
-            $meetingDb = Db::name('meeting')->field('id,vid,task')->where($where)->find();
-            if($data['vodTaskId'] == $meetingDb['task'])
+            $meeting = Db::name('meeting')->field('id,vid,task')->where($where)->find();
+            if($data['vodTaskId'] == $meeting['task'])
             {
                 $upData['status'] = 9;
                 if(!empty($data['coverUrl'])){
