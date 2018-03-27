@@ -20,7 +20,7 @@ class LiveModel extends ModelModel
             ->join('video v','m.vid = v.id','LEFT')
             ->where(['v.fid'=>$user['fid'],'v.status'=>['in','2,7,8,9']])
             ->page($page,$number)
-            ->order('m.status asc,m.play_time desc')
+            ->order('v.status asc')
             ->select();
         return $meeting;
     }

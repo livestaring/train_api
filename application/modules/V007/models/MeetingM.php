@@ -22,7 +22,7 @@ class MeetingModel extends ModelModel
         $video['type'] = 2;
         $video['play_time'] = $play_time;
         $video['channel'] = $channel;
-        $data['status']=2;
+        $video['status']=2;
         $vid= Db::name('video')->insertGetId($video);
 
         $data['udid']=$user['id'];
@@ -297,7 +297,7 @@ class MeetingModel extends ModelModel
             ->join('video v','m.vid = v.id','LEFT')
             ->where(['v.fid'=>$user['fid'],'v.status'=>['in','2,7,8,9']])
             ->page($page,$number)
-            ->order('m.status asc,m.play_time desc')
+            ->order('vstatus asc')
             ->select();
         $data['page'] = $page;
         $data['count'] = Db::name('meeting')->alias('m')->join('video v','m.vid = v.id','LEFT')
