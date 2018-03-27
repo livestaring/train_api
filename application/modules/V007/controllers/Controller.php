@@ -14,7 +14,7 @@ class Controller extends Yaf_Controller_Abstract
 
     public function init()
     {
-        if($this->getRequest()->isPost()){
+        if($this->getRequest()->isPost() || PHP_SAPI == 'cli'){
             Yaf_Dispatcher::getInstance()->disableView();
         }else{
             $code = 500;
