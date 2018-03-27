@@ -296,7 +296,7 @@ class MeetingModel extends ModelModel
             ->join('video v','m.vid = v.id','LEFT')
             ->where(['v.fid'=>$user['fid'],'v.status'=>['in','2,7,8,9']])
             ->page($page,$number)
-            ->order('vstatus asc')
+            ->order('v.status asc')
             ->select();
         $data['page'] = $page;
         $data['count'] = Db::name('meeting')->alias('m')->join('video v','m.vid = v.id','LEFT')
