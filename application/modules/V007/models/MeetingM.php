@@ -124,9 +124,9 @@ class MeetingModel extends ModelModel
         return $list;
     }
 
-    public function onlineAction($data,$fid,$number=PAGE_NUMBER)
+    public function onlineAction($content,$fid,$number=PAGE_NUMBER)
     {
-        $where['id']=$data['mid'];
+        $where['id']=$content['mid'];
         $where['status']=2;
         $where['fid']=$fid;
         $meeting = Db::name('meeting')
@@ -152,14 +152,14 @@ class MeetingModel extends ModelModel
             }
             if($detail){
                 foreach ($udid as $v){
-                    $user = $this->users($v,$data);
+                    $user = $this->users($v,$content);
                     $users = array_merge($users,$user);
                 }
             }
         }
-        $user['lists'] = $users;
-        $user['count'] = count($users);
-        return $user;
+        $data['lists'] = $users;
+        $data['count'] = count($users);
+        return $data;
     }
 
     public function sendSmsAction($content)
@@ -408,7 +408,7 @@ class MeetingModel extends ModelModel
     {
         if(empty($data['keywords'])){
             $users = Db::name('users_detail')
-                ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,m.status')->alias('ud')
+                ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status,0) as status')->alias('ud')
                 ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
                 ->where(['ud.id'=>['in',$udid]])
                 ->order('ud.nickname ASC')
@@ -416,7 +416,7 @@ class MeetingModel extends ModelModel
         }else{
             $keywords = '%'.$data['keywords'].'%';
             $users = Db::name('users_detail')
-                ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,m.status')->alias('ud')
+                ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status,0) as status')->alias('ud')
                 ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
                 ->where(['ud.id'=>['in',$udid],'ud.phone|ud.nickname|ud.section|ud.duties'=>['like',$keywords]])
                 ->order('ud.nickname ASC')

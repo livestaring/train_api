@@ -167,7 +167,7 @@ class MeetingController extends Controller
             $user = $this->authentication($content['token']);
             if($user){
                 $meeting = new MeetingModel();
-                $data = $meeting->onlineAction($content,$user['firm']);
+                $data = $meeting->onlineAction($content,$user['fid']);
                 $code = 200;
             }else{
                 $code = 300;
