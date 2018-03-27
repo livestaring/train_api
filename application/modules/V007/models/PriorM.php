@@ -125,7 +125,7 @@ class PriorModel
             $redis->hset('Push',$time, json_encode(['users'=>$data['notify'],'llid'=>$llid]));
         }
         $msg['llid'] = $llid;
-        $msg['message'] = '课程创建成功';
+        $msg['message'] = '创建成功';
         return $msg;
     }
 
@@ -253,20 +253,30 @@ class PriorModel
             $redis->hset('Push',$time, json_encode(['users'=>$data['notify'],'llid'=>$llid]));
         }
         $msg['llid'] = $llid;
-        $msg['message'] = '课程修改成功';
+        $msg['message'] = '修改成功';
         return $msg;
     }
 
     public function delAction($user,$llid)
     {
         $where['id'] =$llid;
-        $where['firm'] =$user['firm'];
         $where['status'] =['in','1,3,9'];
-        if(!$user['type']){
-            $where['udid'] =$user['id'];
+        $liveList = Db::name('live_list')->field('vid')->where($where)->find();
+        if($liveList){
+            $where['fid'] =$user['fid'];
+            if(!$user['type']){
+                $where['udid'] =$user['id'];
+            }
+            if(Db::name('live_list')->where($where)->update(['status'=>0])){
+                $msg['message'] = '删除成功';
+            }else{
+                $msg['message'] = '删除失败';
+                $msg['code'] = 400;
+            }
+        }else{
+            $msg['message'] = '暂未生成回放,不可删除';
+            $msg['code'] = 400;
         }
-        Db::name('live_list')->where($where)->update(['status'=>0]);
-        $msg['message'] = '课程删除成功';
         return$msg;
     }
 

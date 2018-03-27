@@ -308,7 +308,7 @@ class MeetingModel extends ModelModel
     {
         $meeting = Db::name('meeting');
         $meeting->where(['id'=>$mid,'firm'=>$user['firm']])->setInc('viewing');
-        $meetingDb = $meeting ->field('vid,video')->where(['id'=>$mid,'firm'=>$user['firm'],'status'=>9])->find();
+        $meetingDb = $meeting ->field('vid')->where(['id'=>$mid,'firm'=>$user['firm'],'status'=>9])->find();
         $video = new Videos();
         $transcodeList = $video->getVideoInfo($meetingDb['video']);
         if(is_array($transcodeList)){
@@ -317,6 +317,7 @@ class MeetingModel extends ModelModel
             }
         }else{
             $data['url'][] ='url地址出错,请联系开发人员检查';
+            $data['message'] =$transcodeList;
         }
         $data['info'] = $this->infoAction($mid,$user['fid']);
         return $data;
@@ -342,16 +343,21 @@ class MeetingModel extends ModelModel
     public function delAction($user,$mid)
     {
         $where['id'] =$mid;
-        $where['firm'] =$user['firm'];
         $where['status'] =9;
-        if(!$user['type']){
-            $where['udid'] =$user['id'];
-        }
-        $del = Db::name('meeting')->where($where)->update(['status'=>0]);
-        if($del){
-            $msg['message'] = '会议删除成功';
+        $meeting = Db::name('meeting')->field('vid')->where($where)->find();
+        if($meeting){
+            $where['fid'] =$user['fid'];
+            if(!$user['type']){
+                $where['udid'] =$user['id'];
+            }
+            if(Db::name('meeting')->where($where)->update(['status'=>0])){
+                $msg['message'] = '删除成功';
+            }else{
+                $msg['message'] = '删除失败';
+                $msg['code'] = 400;
+            }
         }else{
-            $msg['message'] = '会议删除失败';
+            $msg['message'] = '暂未生成回放,不可删除';
             $msg['code'] = 400;
         }
         return $msg;
