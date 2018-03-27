@@ -81,10 +81,9 @@ class MeetingModel extends ModelModel
                 unset($where['id']);
                 $where['mid'] = $data['mid'];
                 $mikes = Db::name('mike')->field('udid')->where($where)->select();
+                $list['url'][] = $live->rtmpLivePlay($meeting['channel'].'_m_'.$meeting['udid'], $time);//低延迟流
                 foreach ($mikes as $v){
-                    if($meeting['udid'] == $v['udid']){
-                        $list['url'][] = $live->rtmpLivePlay($meeting['channel'].'_m_'.$v['udid'], $time);//低延迟流
-                    }else{
+                    if($meeting['udid'] != $v['udid']){
                         $list['url'][] = $live->rtmpLivePlay($meeting['channel'].'_s_'.$v['udid'], $time);//低延迟流
                     }
                 }
