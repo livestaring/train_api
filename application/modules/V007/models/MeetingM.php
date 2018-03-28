@@ -450,7 +450,9 @@ class MeetingModel extends ModelModel
             $where['status'] = 1;
             Db::name('mike')->insert($where);
         }
-
+        $msg['user'] = Db::name('users_detail')->field('id as udid,nickname,avatar')
+            ->where(['id'=>$data['udid']])
+            ->find();
         return $msg;
     }
 
@@ -459,7 +461,7 @@ class MeetingModel extends ModelModel
         $where['m.fid'] = $fid;
         $where['m.mid'] = $mid;
         $where['m.status'] = ['in','1,2'];
-        $mike = Db::name('mike')->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,m.status')->alias('m')
+        $mike = Db::name('mike')->field('ud.id as udid,ud.nickname,ud.avatar,m.status')->alias('m')
             ->join('users_detail ud','m.udid = ud.id')
             ->where($where)
             ->order('m.status desc')
