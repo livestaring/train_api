@@ -34,69 +34,6 @@ class LiveModel extends ModelModel
         return $data;
     }
 
-    public function priorListsAction($user,$page,$number=PAGE_NUMBER)
-    {
-        $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.udid,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.enrol,ud.nickname,ifnull(e.status, 2) as booked,ifnull(b.image,"") as image')->alias('ll')
-                ->join('users_detail ud','ll.udid = ud.id')
-                ->join('enroll e','ll.id = e.follow AND e.udid = '.$user['id'],'LEFT')
-                ->join('backdrop b','ll.bid = b.id','LEFT')
-                ->where(['ll.fid'=>$user['fid'],'ll.status'=>['in','1,3']])
-                ->whereTime('date','>=','today')
-                ->page($page,$number)
-                ->order('ll.id desc')
-                ->select();
-        $data['page'] = $page;
-        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>['in','1,3']])->count();
-        return $data;
-    }
-
-    public function liveListsAction($user,$page,$number=PAGE_NUMBER)
-    {
-        $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.click,ud.nickname,ifnull(b.image,"") as image')->alias('ll')
-                ->join('users_detail ud','ll.udid = ud.id')
-                ->join('backdrop b','ll.bid = b.id','LEFT')
-                ->where(['ll.fid'=>$user['fid'],'ll.status'=>2])
-                ->page($page,$number)
-                ->order('ll.id desc')
-                ->select();
-        $data['page'] = $page;
-        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>2])->count();
-        return $data;
-    }
-
-    public function turnListsAction($user,$page,$number=PAGE_NUMBER)
-    {
-        $data['lists'] = Db::name('live_list')
-            ->field('ll.id as llid,ll.udid,ll.name,ll.volume,left(v.play_time,10) as play_time,left(v.play,5) as play,ll.viewing,v.status,ll.viewing,ud.nickname,ifnull(b.image,"") as image')->alias('ll')
-            ->join('users_detail ud','ll.udid = ud.id')
-            ->join('backdrop b','ll.bid = b.id','LEFT')
-            ->join('video v','ll.vid = v.id','LEFT')
-            ->where(['ll.fid'=>$user['fid'],'v.status'=>['in','5,7,8']])
-            ->page($page,$number)
-            ->order('v.play_time desc')
-            ->select();
-        $data['page'] = $page;
-        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>['in','5,7,8']])->count();
-        return $data;
-    }
-
-    public function backListsAction($user,$page,$number=PAGE_NUMBER)
-    {
-        $data['lists'] = Db::name('live_list')
-                ->field('ll.id as llid,ll.udid,ll.name,ll.volume,left(v.play_time,10) as play_time,left(v.play,5) as play,ll.viewing,ud.nickname,ifnull(v.image,"") as image')->alias('ll')
-                ->join('users_detail ud','ll.udid = ud.id')
-                ->join('video v','ll.vid = v.id','LEFT')
-                ->where(['ll.fid'=>$user['fid'],'ll.status'=>9])
-                ->page($page,$number)
-                ->order('ll.play_time desc')
-                ->select();
-        $data['page'] = $page;
-        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>9])->count();
-        return $data;
-    }
-
     public function detailedAction($llid,$udid)
     {
         $data = Db::name('live_list')
