@@ -100,6 +100,10 @@ class BackdropController extends Controller
                 $backdrop= new BackdropModel();
                 $data = $backdrop->editAction($content);
                 $code = 200;
+                if(!empty($data['code'])){
+                    $code = $data['code'];
+                    unset($data['code']);
+                }
             }else{
                 $code = 300;
                 $data['message'] = '您的账户已在其他设备上登录';

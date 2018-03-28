@@ -14,7 +14,7 @@ class BackdropModel
     {
         $data['lists'] = Db::name('backdrop')
             ->field('id as bid,image,status')
-            ->where(['fid'=>$user['fid'],'status'=>1])
+            ->where(['fid'=>$user['fid']])
             ->select();
         return $data;
     }
@@ -28,23 +28,33 @@ class BackdropModel
             $model = new AboutModel;
             $data['image'] = $model->moveImg($content['path'], $content['file'], 5);
         }
-        Db::name('backdrop')->insert($data);
+        $bid = Db::name('backdrop')->insertGetId($data);
         $msg['message'] = '图片上传成功';
+        $msg['bid'] = $bid;
         return $msg;
     }
 
     public function editAction($content)
     {
         if(!empty($content['path']) && !empty($content['file'])){
-            $image = Db::name('backdrop')->field('image')->where(['id'=>$content['bid']])->find();
-            $imgUrl = parse_url($image['image']);
-            $model = new AboutModel;
-            $model->deleteImg($imgUrl['path']);
-            $data['image'] = $model->moveImg($content['path'], $content['file'], 5);
+            $image = Db::name('backdrop')->field('bid,image,status')->where(['id'=>$content['bid']])->find();
+            if($image['status'] == 1){
+                $msg['code'] = 400;
+                $msg['message'] = '不可修改系统图片';
+            }else{
+                $imgUrl = parse_url($image['image']);
+                $model = new AboutModel;
+                $model->deleteImg($imgUrl['path']);
+                $data['image'] = $model->moveImg($content['path'], $content['file'], 5);
+                $msg['bid'] = $image;
+            }
+            $data['status'] = $content['status'];
+            Db::name('backdrop')->where(['id'=>$content['bid']])->update($data);
+            $msg['message'] = '图片修改成功';
+        }else{
+            $msg['code'] = 400;
+            $msg['message'] = '请上传图片';
         }
-        $data['status'] = $content['status'];
-        Db::name('backdrop')->where(['id'=>$content['bid']])->update($data);
-        $msg['message'] = '图片修改成功';
         return $msg;
     }
 }
