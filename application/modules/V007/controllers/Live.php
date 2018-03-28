@@ -31,14 +31,8 @@ class LiveController extends Controller
                 $num = 3;
                 $data['meeting'] = $live->meetingAction($user,1,$num);
                 $data['myPrior'] = $live->homeAction($user);
-                $lives = $live->liveListsAction($user,1,$num);
-                $data['live'] = $lives['lists'];
-                $priors = $live->priorListsAction($user,1,$num);
-                $data['prior'] = $priors['lists'];
-                $backs = $live->backListsAction($user,1,$num);
-                $data['back'] = $backs['lists'];
-                $turns = $live->turnListsAction($user,1,$num);
-                $data['turn'] = $turns['lists'];
+                $all = $live->listsAction($user,1,$num);
+                $data['lists'] = $all['lists'];
                 $group= new GroupModel();
                 $group = $group->listsAction($user);
                 $data['group'] = $group['lists'];
@@ -354,65 +348,30 @@ class LiveController extends Controller
     }
 
     /**
-     * 转码列表
+     * 全部列表
      */
-    public function turnListsAction()
+    public function listsAction()
     {
         $content = $this->getRequest()->getPost();
         $validate = new Validate([
             'token' => 'require',
             'page' => 'require|number|egt:1',
+            'gid' => 'number|egt:1|exist:group,id',
         ]);
         $validate->message([
             'token.require' => 'token不能为空',
             'page.require' => '页码不能为空',
             'page.number' => '页码类型错误',
             'page.egt' => '起始页过小',
+            'gid.number' => '分类类型错误',
+            'gid.egt' => '分类错误',
+            'gid.exist' => '分类不存在',
         ]);
         if ($validate->check($content)) {
             $user = $this->authentication($content['token']);
             if($user){
                 $live = new LiveModel();
-                $page = $content['page'];
-                $data = $live->turnListsAction($user,$page);
-                $code = 200;
-            }else{
-                $code = 300;
-                $data['message'] = '您的账户已在其他设备上登录';
-            }
-        }else{
-            $code = 400;
-            $data['message'] = $validate->getError();
-        }
-        $this->returnApi($data,$code,$content);
-    }
-
-    /**
-     * 分类列表
-     */
-    public function groupListsAction()
-    {
-        $content = $this->getRequest()->getPost();
-        $validate = new Validate([
-            'token' => 'require',
-            'page' => 'require|number|egt:1',
-            'gid' => 'require|number|egt:1|exist:group,id',
-        ]);
-        $validate->message([
-            'token.require' => 'token不能为空',
-            'page.require' => '页码不能为空',
-            'page.number' => '页码类型错误',
-            'page.egt' => '起始页过小',
-            'llid.require' => '分类不能为空',
-            'llid.number' => '分类类型错误',
-            'llid.egt' => '分类错误',
-            'llid.exist' => '分类不存在',
-        ]);
-        if ($validate->check($content)) {
-            $user = $this->authentication($content['token']);
-            if($user){
-                $live = new LiveModel();
-                $data = $live->groupListsAction($user,$content);
+                $data = $live->listsAction($user,$content);
                 $code = 200;
             }else{
                 $code = 300;

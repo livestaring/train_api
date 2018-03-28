@@ -312,11 +312,21 @@ class LiveModel extends ModelModel
         return $data;
     }
 
-    public function groupListsAction($user,$content,$number=PAGE_NUMBER)
+    public function listsAction($user,$content,$number=PAGE_NUMBER)
     {
+        if(!empty($content['gid'])){
+            $where['ll.gid'] = $content['gid'];
+        }
+        if(!empty($content['status'])){
+            $where['ll.status'] = ['in',$content['status']];
+        }else{
+            $where['ll.status'] = ['in','1,2,3,5,7,8,9'];
+        }
+        $where['ll.fid'] = $user['fid'];
         $data['lists'] = Db::name('live_list')
             ->field('
             ll.id as llid,
+            ll.vid,
             ll.name,
             ll.udid,
             ll.date,
@@ -327,24 +337,26 @@ class LiveModel extends ModelModel
             ll.click,
             ll.viewing,
             ll.status,
-            v.play_time,
-            v.play,
+            left(ifnull(v.play_time, "0000-00-00 00:00:00"),10) as play_time,
+            left(ifnull(v.play, "00:00:00"),5) as play,
             ud.nickname,
             ifnull(e.status, 2) as booked,
             ifnull(b.image,"") as bimage,
-            ifnull(v.image,"") as limage'
-            )->alias('ll')
+            ifnull(v.image,"") as limage,
+            ifnull(v.turn, 2) as turn
+            ')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->join('enroll e','ll.id = e.follow AND e.udid = '.$user['id'],'LEFT')
             ->join('backdrop b','ll.bid = b.id','LEFT')
             ->join('video v','ll.vid = v.id','LEFT')
-            ->where(['ll.fid'=>$user['fid'],'ll.gid'=>$content['gid'],'ll.status'=>['in','1,2,3,5,7,8,9']])
+            ->where($where)
             ->page($content['page'],$number)
-            ->order('v.status asc')
+            ->order('turn asc')
             ->select();
-
         $data['page'] = $content['page'];
-        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'status'=>9])->count();
+        $data['count'] = Db::name('live_list')->alias('ll')
+            ->join('video v','ll.vid = v.id','LEFT')
+            ->where($where)->count();
         return $data;
     }
 }
