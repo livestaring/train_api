@@ -27,53 +27,81 @@ class PriorModel
     public function issueAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('live_list')
-            ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.viewing,ll.enrol,ll.status,100 as score,ud.nickname,ud.avatar')->alias('ll')
+            ->field('
+            ll.id as llid,
+            ll.name,
+            ll.date,
+            left(ll.start_time,5) as start_time,
+            left(ll.end_time,5) as end_time,
+            ll.volume,
+            ll.enrol,
+            ll.viewing,
+            ll.status,
+            left(ifnull(v.play_time, "0000-00-00 00:00:00"),10) as play_time,
+            left(ifnull(v.play, "00:00:00"),5) as play,
+            ud.nickname,
+            ifnull(b.image,"") as bimage,
+            ifnull(v.image,"") as limage,
+            ifnull(v.turn, 2) as turn
+            ')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
-            ->where(['ll.firm'=>$user['firm'],'ll.udid'=>$user['id'],'ll.status'=>['in','1,3,7,8,9']])
+            ->join('backdrop b','ll.bid = b.id','LEFT')
+            ->join('video v','ll.vid = v.id','LEFT')
+            ->where(['ll.fid'=>$user['fid'],'ll.udid'=>$user['id'],'ll.status'=>['in','1,3,7,8,9']])
             ->page($page,$number)
-            ->order('ll.id desc')
+            ->order('turn asc')
             ->select();
         $data['page'] = $page;
-        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>['in','1,3,7,8,9']])->count();
+        $data['count'] = Db::name('live_list')->where(['fid'=>$user['fid'],'udid'=>$user['id'],'status'=>['in','1,3,7,8,9']])->count();
         return $data;
     }
 
-    public function waitAction($user,$page,$number=PAGE_NUMBER)
+    public function partakeAction($user,$page,$number=PAGE_NUMBER)
     {
+        if(!empty($content['status'])){
+            $where['ll.status'] = ['in',$content['status']];
+        }else{
+            $where['ll.status'] = ['in','1,2,3,5,7,8,9'];
+        }
+        $where['ll.fid'] = $user['fid'];
         $data['lists'] = Db::name('live_list')
-            ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.status,ll.volume,ll.click,ll.enrol,ud.nickname,ud.avatar')->alias('ll')
+            ->field('
+            ll.id as llid,
+            ll.name,
+            ll.udid,
+            ll.date,
+            left(ll.start_time,5) as start_time,
+            left(ll.end_time,5) as end_time,
+            ll.password,
+            ll.volume,
+            ll.enrol,
+            ll.click,
+            ll.viewing,
+            ll.status,
+            left(ifnull(v.play_time, "0000-00-00 00:00:00"),10) as play_time,
+            left(ifnull(v.play, "00:00:00"),5) as play,
+            ud.nickname,
+            ifnull(e.status, 2) as booked,
+            ifnull(b.image,"") as bimage,
+            ifnull(v.image,"") as limage,
+            ifnull(v.turn, 2) as turn
+            ')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
-            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,2,3']])
+            ->join('backdrop b','ll.bid = b.id','LEFT')
+            ->join('video v','ll.vid = v.id','LEFT')
+            ->where($where)
             ->page($page,$number)
-            ->order('ll.id desc')
+            ->order('turn asc')
             ->select();
         $data['page'] = $page;
         $data['count'] = Db::name('live_list')->alias('ll')
             ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
-            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,2,3']])
+            ->where($where)
             ->count();
         return $data;
     }
 
-    public function endAction($user,$page,$number=PAGE_NUMBER)
-    {
-        $data['lists'] = Db::name('live_list')
-            ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.password,ll.volume,ll.viewing,100 as score,ud.nickname,ud.avatar')->alias('ll')
-            ->join('users_detail ud','ll.udid = ud.id')
-            ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
-            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','7,8,9']])
-            ->page($page,$number)
-            ->order('ll.id desc')
-            ->select();
-        $data['page'] = $page;
-        $data['count'] = Db::name('live_list')->alias('ll')
-            ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
-            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','7,8,9']])
-            ->count();
-        return $data;
-    }
-    
     public function addAction($data,$user)
     {
         $data['udid']=$user['id'];
