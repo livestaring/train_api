@@ -135,7 +135,7 @@ class LiveModel extends ModelModel
                 if($vid){
                     $video['play_time'] = $play_time;
                     $video['status'] = 2;
-                    $vid= Db::name('video')->where(['id'=>$vid])->update($video);
+                    Db::name('video')->where(['id'=>$vid])->update($video);
                 }else{
                     $video['udid'] = $user['id'];
                     $video['fid'] = $user['fid'];
@@ -143,6 +143,7 @@ class LiveModel extends ModelModel
                     $video['play_time'] = $play_time;
                     $video['channel'] = $liveList['channel'];
                     $video['status'] = 2;
+                    $video['turn'] = 1;
                     $vid= Db::name('video')->insertGetId($video);
                 }
 
@@ -151,6 +152,7 @@ class LiveModel extends ModelModel
                 $update['vid'] = $vid;
                 Db::name('live_list')->where($where)->update($update);
                 $live = new Lives();
+                $list['vid'] = $vid;
                 $list['udid'] = $user['id'];
                 $list['llid'] = $data['llid'];
                 $list['channel'] = $liveList['channel'];

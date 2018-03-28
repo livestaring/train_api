@@ -23,6 +23,7 @@ class MeetingModel extends ModelModel
         $video['play_time'] = $play_time;
         $video['channel'] = $channel;
         $video['status']=2;
+        $video['turn']=1;
         $vid= Db::name('video')->insertGetId($video);
 
         $data['udid']=$user['id'];
@@ -116,6 +117,7 @@ class MeetingModel extends ModelModel
         $list['channel'] = $meeting['channel'];
         $list['message'] = '培训关闭成功';
         if($meeting['vid']){
+            $upData['turn']=6;
             Db::name('video')->where(['id'=>$meeting['vid'],'type'=>2])->update($upData);
         }
         sleep(1);
