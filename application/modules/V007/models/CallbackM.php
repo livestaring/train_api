@@ -45,7 +45,7 @@ class CallbackModel extends ModelModel
                     $where['status'] = 2;
                     Db::name('live_list')->where($where)->update(['status'=>3]);
                     if($v['vid']){
-                        Db::name('video')->where(['id'=>$v['vid'],'type'=>1,'status'=>2])->update(['status'=>3]);
+                        Db::name('video')->where(['id'=>$v['vid'],'type'=>1,'status'=>2])->update(['status'=>3,'turn'=>2]);
                     }
                 }
                 Log::write($getStatus,'liveListStatus');
@@ -98,7 +98,8 @@ class CallbackModel extends ModelModel
                                 $update['play'] = $play['play'];
                                 Db::name('meeting')->where('id',$v1['id'])->update($update);
                                 if($v1['vid']){
-                                    Db::name('video')->where(['id'=>$v1['vid'],'type'=>2])->update($update);
+                                    $update['turn'] = 6;
+                                    Db::name('video')->where(['id'=>$v1['vid'],'type'=>2,'status'=>['in','1,2']])->update($update);
                                 }
                                 sleep(1);
                                 $message->destroy_group([$channel]);
@@ -111,7 +112,7 @@ class CallbackModel extends ModelModel
                 }else{
                     Db::name('meeting')->where(['id'=>$v1['id'],'status'=>['in','1,2']])->update(['status'=>3]);
                     if($v1['vid']){
-                        Db::name('video')->where(['id'=>$v1['vid'],'type'=>2])->update(['status'=>3]);
+                        Db::name('video')->where(['id'=>$v1['vid'],'type'=>2,'status'=>['in','1,2']])->update(['status'=>3,'turn'=>7]);
                     }
                 }
             }
@@ -179,6 +180,9 @@ class CallbackModel extends ModelModel
                             $where['channel'] = $channel;
                             $play = Db::name('live_list')->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')->where($where)->find();
                             Db::name('live_list')->where($where)->update(['play'=>$play['play'],'status'=>5]);
+                            if($jsLive['vid']){
+                                Db::name('video')->where(['id'=>$jsLive['vid'],'type'=>1,'status'=>['in','2']])->update(['status'=>3,'turn'=>6]);
+                            }
 
                             sleep(1);
                             $message->destroy_group([$channel]);
@@ -391,6 +395,7 @@ class CallbackModel extends ModelModel
             if($live['vid']){
                 $where['id'] = $live['vid'];
                 $where['type'] = 1;
+                $upData['turn']=5;
                 Db::name('video')->where($where)->update($upData);
             }
         }elseif($meeting['status'] == 5){
@@ -421,6 +426,7 @@ class CallbackModel extends ModelModel
             if($meeting['vid']){
                 $where['id'] = $meeting['vid'];
                 $where['type'] = 2;
+                $upData['turn']=5;
                 Db::name('video')->where($where)->update($upData);
             }
 
@@ -465,6 +471,7 @@ class CallbackModel extends ModelModel
                     if($liveDb['vid']){
                         $where['id'] = $liveDb['vid'];
                         $where['type'] = 1;
+                        $upData['turn']=4;
                         Db::name('video')->where($where)->update($upData);
                     }
                 }
@@ -482,6 +489,7 @@ class CallbackModel extends ModelModel
                     if($meeting['vid']){
                         $where['id'] = $meeting['vid'];
                         $where['type'] = 2;
+                        $upData['turn']=4;
                         Db::name('video')->where($where)->update($upData);
                     }
                 }
@@ -516,6 +524,7 @@ class CallbackModel extends ModelModel
                 if($liveDb['vid']){
                     $where['id'] = $liveDb['vid'];
                     $where['type'] = 1;
+                    $upData['turn']=3;
                     Db::name('video')->where($where)->update($upData);
                 }
                 $class = Db::name('users_detail')->field('class')->where('id',$task['udid'])->find();
@@ -544,6 +553,7 @@ class CallbackModel extends ModelModel
                 if($meeting['vid']){
                     $where['id'] = $meeting['vid'];
                     $where['type'] = 2;
+                    $upData['turn']=3;
                     Db::name('video')->where($where)->update($upData);
                 }
                 $class = Db::name('users_detail')->field('class')->where('id',$task['udid'])->find();
