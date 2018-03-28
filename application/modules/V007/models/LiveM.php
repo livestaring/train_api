@@ -326,7 +326,6 @@ class LiveModel extends ModelModel
         $data['lists'] = Db::name('live_list')
             ->field('
             ll.id as llid,
-            ll.vid,
             ll.name,
             ll.udid,
             ll.date,

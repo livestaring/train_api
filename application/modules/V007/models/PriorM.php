@@ -26,17 +26,15 @@ class PriorModel
 
     public function issueAction($user,$page,$number=PAGE_NUMBER)
     {
-        //if(s.status,FORMAT(sum(s.score)/count(s.udid),0),100)//批量计算评分暂时不可用
         $data['lists'] = Db::name('live_list')
             ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.volume,ll.viewing,ll.enrol,ll.status,100 as score,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
-//            ->join('score s','ll.id = s.llid','LEFT')//批量计算评分暂时不可用
-            ->where(['ll.firm'=>$user['firm'],'ll.udid'=>$user['id'],'ll.status'=>['in','1,3,9']])
+            ->where(['ll.firm'=>$user['firm'],'ll.udid'=>$user['id'],'ll.status'=>['in','1,3,7,8,9']])
             ->page($page,$number)
             ->order('ll.id desc')
             ->select();
         $data['page'] = $page;
-        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>['in','1,3,9']])->count();
+        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>['in','1,3,7,8,9']])->count();
         return $data;
     }
 
@@ -46,14 +44,14 @@ class PriorModel
             ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.status,ll.volume,ll.click,ll.enrol,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
-            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,2']])
+            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,2,3']])
             ->page($page,$number)
             ->order('ll.id desc')
             ->select();
         $data['page'] = $page;
         $data['count'] = Db::name('live_list')->alias('ll')
             ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
-            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,2']])
+            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,2,3']])
             ->count();
         return $data;
     }
@@ -64,15 +62,14 @@ class PriorModel
             ->field('ll.id as llid,ll.name,ll.date,left(ll.start_time,5) as start_time,left(ll.end_time,5) as end_time,ll.password,ll.volume,ll.viewing,100 as score,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
             ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
-//            ->join('score s','ll.id = s.llid AND s.firm ='.$user['firm'],'LEFT')//批量计算评分暂时不可用
-            ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
+            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','7,8,9']])
             ->page($page,$number)
             ->order('ll.id desc')
             ->select();
         $data['page'] = $page;
         $data['count'] = Db::name('live_list')->alias('ll')
             ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
-            ->where(['ll.firm'=>$user['firm'],'ll.status'=>9])
+            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','7,8,9']])
             ->count();
         return $data;
     }
