@@ -157,8 +157,27 @@ class PriorModel
     public function editAction($llid,$user)
     {
         $data['live'] = Db::name('live_list')
-            ->field('id as llid,name,date,left(start_time,5) as start_time,left(end_time,5) as end_time,password,share,view,section,notify,number,volume,introduction,gid,bid,annex')
-            ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>['in','1,3']])
+            ->field('
+            ll.id as llid,
+            ll.name,
+            ll.date,
+            left(ll.start_time,5) as start_time,
+            left(ll.end_time,5) as end_time,
+            ll.password,
+            ll.share,
+            ll.view,
+            ll.section,
+            ll.notify,
+            ll.number,
+            ll.volume,
+            ll.introduction,
+            ll.gid,
+            ll.bid,
+            ll.annex,
+            ifnull(b.image,"") as bimage
+            ')->alias('ll')
+            ->join('backdrop b','ll.bid = b.id','LEFT')
+            ->where(['ll.id'=>$llid,'ll.udid'=>$user['id'],'ll.status'=>['in','1,3']])
             ->find();
         $annex = json_decode($data['live']['annex'],true);
         if($annex){
