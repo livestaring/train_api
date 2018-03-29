@@ -6,8 +6,8 @@
  * Time: 14:37
  */
 
+define('START_TIME', microtime(true));
 define('APP_PATH',  realpath(dirname(__FILE__) . '/../'));
-
 /*
  * 之所有要先包含 init.php 而不放在Bootstrap.php 里,
  * 因为这样可以根据 ENV 来判断要不要抛出 YAF 本身的前置错误

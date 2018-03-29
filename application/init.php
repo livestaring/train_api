@@ -34,7 +34,6 @@ switch(ENV) {
 
 // 以下为需要 define 的常量
 define('LIB_PATH',     APP_PATH.'/application/library');
-define('START_TIME', microtime(true));
 define('START_MEM', memory_get_usage());
 define('MODULES_PATH',  APP_PATH.'/application/modules/');
 define('EXTEND_PATH',  APP_PATH.'/application/extend/');
