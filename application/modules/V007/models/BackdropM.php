@@ -31,6 +31,8 @@ class BackdropModel
         $bid = Db::name('backdrop')->insertGetId($data);
         $msg['message'] = '图片上传成功';
         $msg['bid'] = $bid;
+        $msg['image'] = $data['image'];
+        $msg['status'] = $content['status'];
         return $msg;
     }
 
@@ -46,7 +48,9 @@ class BackdropModel
                 $model = new AboutModel;
                 $model->deleteImg($imgUrl['path']);
                 $data['image'] = $model->moveImg($content['path'], $content['file'], 5);
-                $msg['bid'] = $image;
+                $msg['bid'] = $image['bid'];
+                $msg['image'] = $data['image'];
+                $msg['status'] = $content['status'];
             }
             $data['status'] = $content['status'];
             Db::name('backdrop')->where(['id'=>$content['bid']])->update($data);
