@@ -309,42 +309,46 @@ class PriorModel
 
     public function enrollAction($data,$user)
     {
-        $enroll = Db::name('enroll');
-        $where['udid'] = $user['id'];
-        $where['firm'] = $user['firm'];
-        $where['follow'] = $data['llid'];
-        $enrollDb = $enroll->where($where)->find();
-        $status = 0;
-        if($enrollDb){
-            $status = $enrollDb['status'];
+        $liveList = Db::name('live_list');
+        $start =$liveList->field('date,start_time')->where('id',$data['llid'])->find();
+        $time = strtotime($start['date'].' '.$start['start_time'].':00');
+        if(time() > $time){
+            $msg['code'] = 400;
+            $msg['message'] = '已过期的培训不可报名';
+        }else{
+            $where['udid'] = $user['id'];
+            $where['firm'] = $user['firm'];
+            $where['fid'] = $user['fid'];
+            $where['follow'] = $data['llid'];
+            $enrollDb = Db::name('enroll')->where($where)->find();
+            if($enrollDb){
+                $status = $enrollDb['status'];
+            }
+            switch ($status){
+                case 1:
+                    $msg['message'] = '您已取消报名';
+                    $msg['status'] = '2';
+                    $liveList->where('id',$data['llid'])->setDec('enrol');
+                    Db::name('enroll')->where($where)->setField('status', 2);
+                    break;
+                case 2:
+                    $msg['message'] = '报名成功';
+                    $msg['status'] = '1';
+                    $liveList->where('id',$data['llid'])->setInc('enrol');
+                    Db::name('enroll')->where($where)->setField('status', 1);
+                    break;
+                default:
+                    $msg['message'] = '报名成功';
+                    $msg['status'] = '1';
+                    $where['status'] = 1;
+                    $liveList->where('id',$data['llid'])->setInc('enrol');
+                    Db::name('enroll')->insert($where);
+                    break;
+            }
+            $liveListDb = $liveList->where('id',$data['llid'])->find();
+            $msg['llid'] = $data['llid'];
+            $msg['number'] = $liveListDb['enrol'];
         }
-        switch ($status){
-            case 1:
-                $msg['message'] = '您已取消报名';
-                $msg['status'] = '2';
-                $enroll->where($where)->setField('status', 2);
-                $liveList = Db::name('live_list');
-                $liveList->where('id',$data['llid'])->setDec('enrol');
-                break;
-            case 2:
-                $msg['message'] = '报名成功';
-                $msg['status'] = '1';
-                $enroll->where($where)->setField('status', 1);
-                $liveList = Db::name('live_list');
-                $liveList->where('id',$data['llid'])->setInc('enrol');
-                break;
-            default:
-                $msg['message'] = '报名成功';
-                $msg['status'] = '1';
-                $where['status'] = 1;
-                $enroll->insert($where);
-                $liveList = Db::name('live_list');
-                $liveList->where('id',$data['llid'])->setInc('enrol');
-                break;
-        }
-        $liveListDb = $liveList->where('id',$data['llid'])->find();
-        $msg['llid'] = $data['llid'];
-        $msg['number'] = $liveListDb['enrol'];
         return $msg;
     }
 
