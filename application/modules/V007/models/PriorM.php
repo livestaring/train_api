@@ -204,38 +204,55 @@ class PriorModel
             ->field('notify,annex')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>['in','1,3']])
             ->find();
-        if(empty($live['notify'])){
-            $userDec = [];
-            $decNotify = 0;
-        }else{
-            $userDec = explode(',',$live['notify']);
+        $userDec = explode(',',$live['notify']);
+        $userInc = explode(',',$data['notify']);
+        if($userDec[0]){
             $decNotify = count($userDec);
-        }
-        Db::name('live_list')
-            ->where('id',$llid)
-            ->dec('number',$decNotify)
-            ->setDec('enrol',$decNotify);
-        if($decNotify){
+            Db::name('live_list')
+                ->where('id',$llid)
+                ->dec('number',$decNotify)
+                ->setDec('enrol',$decNotify);
             $where['udid'] = ['in',$live['notify']];
-            $where['firm'] = $user['firm'];
+            $where['fid'] = $user['fid'];
             $where['follow'] = $llid;
             Db::name('enroll')
                 ->where($where)
                 ->setField('status', 2);
         }
+        if($userInc[0]){
+            $incNotify = count($userInc);
+            Db::name('live_list')
+                ->where('id',$llid)
+                ->inc('number',$incNotify)
+                ->setInc('enrol',$incNotify);
+            $notify = implode(',',array_intersect($userDec,$userInc));
+            $where['udid'] = ['in',$notify];
+            $where['firm'] = $user['firm'];
+            $where['follow'] = $llid;
+            Db::name('enroll')
+                ->where($where)
+                ->setField('status', 1);
+            $add = [];
+            $diff = array_diff($userInc,$userDec);
+            foreach ($diff as $k => $v){
+                $add[$k]['udid'] = $v;
+                $add[$k]['firm'] = $user['firm'];
+                $add[$k]['fid'] = $user['fid'];
+                $add[$k]['follow'] = $llid;
+                $add[$k]['status'] = 1;
+            }
+            Db::name('enroll')->insertAll($add);
+            $msg['content'] ='Live training新培训通知！ 培训名称：'.$data['name'].'；培训时间：'.$data['date'].' '.substr($data['start_time'],0,5).'-'.substr($data['end_time'],0,5).'；请您准时参加！';
+            $time = strtotime($data['date'].' '.substr($data['start_time'],0,5)) - 1800;
+            $redis = Yaf_Registry::get('redis');
+            $redis->hset('Push',$time, json_encode(['users'=>$data['notify'],'llid'=>$llid]));
+        }
 
         $model = new AboutModel;
         $dataAnnex = json_decode($data['annex'],true);
         $liveAnnex = json_decode($live['annex'],true);
-        if(!$dataAnnex){
-            $dataAnnex = [];
-        }
-        if(!$liveAnnex){
-            $liveAnnex = [];
-        }
         $del = array_diff($liveAnnex,$dataAnnex);
-
-        if(!empty($del)){
+        if($del){
             foreach ($del as $v){
                 $url = parse_url($v);
                 $model->deleteImg($url['path']);
@@ -261,43 +278,6 @@ class PriorModel
         Db::name('live_list')
             ->where(['id'=>$llid,'udid'=>$user['id'],'status'=>['in','1,3']])
             ->update($data);
-
-        if(empty($data['notify'])){
-            $userInc = [];
-            $incNotify = 0;
-        }else{
-            $userInc = explode(',',$data['notify']);
-            $incNotify = count($userInc);
-        }
-
-        Db::name('live_list')
-            ->where('id',$llid)
-            ->inc('number',$incNotify)
-            ->setInc('enrol',$incNotify);
-
-        if($incNotify){
-            $notify = implode(',',array_intersect($userDec,$userInc));
-            $where['udid'] = ['in',$notify];
-            $where['firm'] = $user['firm'];
-            $where['follow'] = $llid;
-            Db::name('enroll')
-                ->where($where)
-                ->setField('status', 1);
-            $add = [];
-            $diff = array_diff($userInc,$userDec);
-            foreach ($diff as $k => $v){
-                $add[$k]['udid'] = $v;
-                $add[$k]['firm'] = $user['firm'];
-                $add[$k]['fid'] = $user['fid'];
-                $add[$k]['follow'] = $llid;
-                $add[$k]['status'] = 1;
-            }
-            Db::name('enroll')->insertAll($add);
-            $msg['content'] ='Live training新培训通知！ 培训名称：'.$data['name'].'；培训时间：'.$data['date'].' '.substr($data['start_time'],0,5).'-'.substr($data['end_time'],0,5).'；请您准时参加！';
-            $time = strtotime($data['date'].' '.substr($data['start_time'],0,5)) - 1800;
-            $redis = Yaf_Registry::get('redis');
-            $redis->hset('Push',$time, json_encode(['users'=>$data['notify'],'llid'=>$llid]));
-        }
         $msg['llid'] = $llid;
         $msg['message'] = '修改成功';
         return $msg;
