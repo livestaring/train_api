@@ -201,74 +201,71 @@ class MeetingModel extends ModelModel
         $mike = Db::name('mike');
         $where['fid'] = $user['fid'];
         $where['mid'] = $mid;
+        $where['status'] = 2;
+        $mikes = $mike->field('udid')->where($where)->select();
         $where['udid'] = $user['id'];
-        $where['status'] = 1;
+        $where['status'] = ['in','1,2'];
         $mikeDb = $mike->field('status')->where($where)->find();
         if($mikeDb){
             $status = $mikeDb['status'];
+            if(count($mikes) >=2 && $status != 2){
+                $msg['code'] = 400;
+                $msg['message'] = '麦序已满';
+            }else{
+                $meeting = Db::name('meeting')->field('udid,channel')->where(['id'=>$mid])->find();
+                $channel = $meeting['channel'];
+                $schannel = $channel.'_s_'.$user['id'];
+                $mchannel = $channel.'_m_'.$meeting['udid'];
+                $time = strtotime(date('Y-m-d H:i'))+300;
+                $live = new Lives();
+                $channels[] = $mchannel;
+                $i=0;
+                foreach ($mikes as $v){
+                    if($v['udid'] != $user['id']) {
+                        if ($status == 2) {
+                            if ($meeting['udid'] != $v['udid']) {
+                                $channels[] = $channel.'_s_'.$v['udid'];
+                            }
+                        } else {
+                            $msg['allurl'][$i]['udid'] = $v['udid'];
+                            if ($meeting['udid'] != $v['udid']) {
+                                $msg['allurl'][$i]['url'] = $live->rtmpLivePlay($channel.'_s_'.$v['udid'], $time);
+                            } else {
+                                $msg['allurl'][$i]['url'] = $live->rtmpLivePlay($mchannel, $time);
+                            }
+                            $i++;
+                        }
+                    }
+                }
+
+                switch ($status){
+                    case 1:
+                        $where['status'] = 1;
+                        $mike->where($where)->setField('status', 2);
+                        $msg['message'] = '上麦成功';
+                        $msg['status'] = '2';
+                        $msg['rtmp'] = $live->getPushUrl($schannel,$time);
+                        $msg['myurl'] = $live->rtmpLivePlay($schannel,$time);
+                        $live->channelSetStatus($time,$schannel,1);//开启推流
+                        break;
+                    case 2:
+                        $msg['stream'] = $live->stream($channels,1);
+                        $msg['message'] = '您已下麦';
+                        $msg['status'] = '3';
+                        $live->channelSetStatus($time,$schannel,0);//关闭推流
+                        $where['status'] = 2;
+                        $mike->where($where)->setField('status', 3);
+                        break;
+                    default:
+                        $msg['message'] = '请先进入麦序';
+                        $msg['status'] = '0';
+                        break;
+                }
+                $msg['udid'] = $user['id'];
+            }
         }else{
             $msg['code'] = 400;
             $msg['message'] = '当前用户不在麦序列表中';
-            return $msg;
-        }
-        unset($where['udid']);
-        $where['status'] = 2;
-        $mikes = $mike->field('udid')->where($where)->select();
-        if(count($mikes) >=2 && $status != 2){
-            $msg['code'] = 400;
-            $msg['message'] = '麦序已满';
-        }else{
-            $meeting = Db::name('meeting')->field('udid,channel')->where(['id'=>$mid])->find();
-            $channel = $meeting['channel'];
-            $schannel = $channel.'_s_'.$user['id'];
-            $mchannel = $channel.'_m_'.$meeting['udid'];
-            $time = strtotime(date('Y-m-d H:i'))+300;
-            $live = new Lives();
-            $channels[] = $mchannel;
-            $i=0;
-            foreach ($mikes as $v){
-                if($v['udid'] != $user['id']) {
-                    if ($status == 2) {
-                        if ($meeting['udid'] != $v['udid']) {
-                            $channels[] = $channel.'_s_'.$v['udid'];
-                        }
-                    } else {
-                        $msg['allurl'][$i]['udid'] = $v['udid'];
-                        if ($meeting['udid'] != $v['udid']) {
-                            $msg['allurl'][$i]['url'] = $live->rtmpLivePlay($channel.'_s_'.$v['udid'], $time);
-                        } else {
-                            $msg['allurl'][$i]['url'] = $live->rtmpLivePlay($mchannel, $time);
-                        }
-                        $i++;
-                    }
-                }
-            }
-
-            switch ($status){
-                case 1:
-                    $where['status'] = 1;
-                    $mike->where($where)->setField('status', 2);
-                    $msg['message'] = '上麦成功';
-                    $msg['status'] = '2';
-                    $msg['rtmp'] = $live->getPushUrl($schannel,$time);
-                    $msg['myurl'] = $live->rtmpLivePlay($schannel,$time);
-                    $live->channelSetStatus($time,$schannel,1);//开启推流
-                    break;
-                case 2:
-                    $msg['stream'] = $live->stream($channels,1);
-                    $msg['message'] = '您已下麦';
-                    $msg['status'] = '3';
-                    $msg['url'] = $live->getPlayUrl($mchannel);
-                    $live->channelSetStatus($time,$schannel,0);//关闭推流
-                    $where['status'] = 3;
-                    $mike->where($where)->setField('status', 3);
-                    break;
-                default:
-                    $msg['message'] = '请先进入麦序';
-                    $msg['status'] = '0';
-                    break;
-            }
-            $msg['udid'] = $user['id'];
         }
         return $msg;
     }
