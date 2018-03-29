@@ -55,10 +55,13 @@ class Bootstrap extends Yaf_Bootstrap_Abstract{
     }
 
     public function _initLog() {
-        $str = date('Y-m-d').'===============================LOG==============================='.date('H:i:s');
-        Log::write($str,'info');
         if(PHP_SAPI != 'cli'){
-            Log::write($_REQUEST,'request');
+            $v = explode('/',$_REQUEST['s']);
+            if($v[2] != 'v007'){
+                $str = date('Y-m-d').'===============================LOG==============================='.date('H:i:s');
+                Log::write($str,'info');
+                Log::write($_REQUEST,'request');
+            }
         }
     }
 }

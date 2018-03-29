@@ -56,7 +56,11 @@ class Controller extends Yaf_Controller_Abstract
             'time' => $_SERVER['REQUEST_TIME'],
             'content'  => $content,
         ];
-        Log::write(json_encode($result),'info');
+
+        $str = date('Y-m-d').'===============================LOG==============================='.date('H:i:s');
+        Log::write($str,'info');
+        Log::write($_REQUEST,'request');
+        Log::write($result,'return');
         echo json_encode($result);
     }
 
