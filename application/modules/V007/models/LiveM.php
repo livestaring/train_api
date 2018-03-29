@@ -351,7 +351,7 @@ class LiveModel extends ModelModel
             ->join('video v','ll.vid = v.id','LEFT')
             ->where($where)
             ->page($content['page'],$number)
-            ->order('turn asc')
+            ->order('turn asc,ll.date desc')
             ->select();
         $data['page'] = $content['page'];
         $data['count'] = Db::name('live_list')->alias('ll')
