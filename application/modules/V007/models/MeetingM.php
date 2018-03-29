@@ -88,11 +88,17 @@ class MeetingModel extends ModelModel
                         $list['url'][] = $live->rtmpLivePlay($meeting['channel'].'_s_'.$v['udid'], $time);//低延迟流
                     }
                 }
-//                $list['url'] = $live->getPlayUrl($meeting['channel'].'_m_'.$meeting['udid']);//普通流
                 $list['info'] = $this->infoAction($data['mid'],$user['fid']);
                 $list['mike'] = $this->mikeListsAction($data['mid'],$user['fid']);
                 break;
             case 2:
+                $mike['udid'] = $user['id'];
+                $mike['fid'] = $user['fid'];
+                $mike['mid'] = $data['mid'];
+                $mike['status'] = 1;
+                if(Db::name('mike')->where($mike)->count()){
+                    Db::name('mike')->where($mike)->setField('status', 4);
+                }
                 Db::name('meeting')->where(['id'=>$data['mid']])->setDec('click');
                 $list['message'] = '离开培训';
                 break;
