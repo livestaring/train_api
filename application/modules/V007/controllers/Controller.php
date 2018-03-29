@@ -56,9 +56,9 @@ class Controller extends Yaf_Controller_Abstract
             'time' => $_SERVER['REQUEST_TIME'],
             'content'  => $content,
         ];
-
-        $str = date('Y-m-d').'===============================LOG==============================='.date('H:i:s');
-        Log::write($str,'info');
+        $deplete = sprintf('%1.8f',microtime(true) - START_TIME).'[s]';
+        $star = START_TIME*10000 .'===============================LOG==============================='.$deplete;
+        Log::write($star,'deplete');
         Log::write($_REQUEST,'request');
         Log::write($result,'return');
         echo json_encode($result);
