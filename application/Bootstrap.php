@@ -56,7 +56,7 @@ class Bootstrap extends Yaf_Bootstrap_Abstract{
 
     public function _initLog() {
         $v = explode('/',$_REQUEST['s']);
-        if(PHP_SAPI != 'cli' || $v[2] != 'v007'){
+        if(PHP_SAPI != 'cli' && $v[2] != 'v007'){
             $str = date('Y-m-d').'===============================LOG==============================='.date('H:i:s');
             Log::write($str,'info');
             Log::write($_REQUEST,'request');
