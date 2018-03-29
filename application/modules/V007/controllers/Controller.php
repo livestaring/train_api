@@ -49,19 +49,19 @@ class Controller extends Yaf_Controller_Abstract
         header('Access-Control-Allow-Methods: POST');
         header('Access-Control-Max-Age: 600');
         unset($content['s']);
-        $content['token'] = '你是不是傻？';
+        $content['token'] = '(ง •_•)ง就不告诉你!';
         $result = [
             'data' => $data,
             'code' => $code,
             'time' => $_SERVER['REQUEST_TIME'],
             'content'  => $content,
         ];
+        echo json_encode($result);
         $deplete = sprintf('%1.8f',microtime(true) - START_TIME).'[s]';
-        $star = START_TIME*10000 .'===============================LOG==============================='.$deplete;
+        $star = date('Y-m-d h:i:s').'===============================LOG==============================='.$deplete;
         Log::write($star,'deplete');
         Log::write($_REQUEST,'request');
         Log::write($result,'return');
-        echo json_encode($result);
     }
 
     /**
