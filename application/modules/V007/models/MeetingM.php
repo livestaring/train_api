@@ -56,7 +56,7 @@ class MeetingModel extends ModelModel
         $message->create_group(['AVChatRoom',$channel,(string)$user['id']]);
         $list['content'] ='Live training培训通知！目前有一个即时培训请您参加！';
         $list['message'] ='培训开启成功，上麦成功';
-        $list['name'] =$user['nickname'].'的即时培训';
+        $list['name'] =$data['name'];
         $list['status'] = '2';
 
         return $list;
