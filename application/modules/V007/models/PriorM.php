@@ -163,6 +163,8 @@ class PriorModel
         $annex = json_decode($data['live']['annex'],true);
         if($annex){
             $data['live']['annex']=array_slice($annex, 0, 9);
+        }else{
+            $data['live']['annex']=[];
         }
         $data['users'] = Db::name('users_detail')
             ->field('id as udid,nickname,phone')
