@@ -27,13 +27,11 @@ class LoginController extends Controller
             'phone.length' => '手机号长度错误',
         ]);
         if ($validate->check($content)) {
-            $send = $this->verifyCode($content['phone']);
-            if($send['code'] == 200){
-                $code = 200;
-                $data['message'] = $send['message'];
-            }else{
-                $code = 400;
-                $data['message'] = $send['message'];
+            $data = $this->verifyCode($content['phone']);
+            $code = 200;
+            if(!empty($data['code'])){
+                $code = $data['code'];
+                unset($data['code']);
             }
         }else{
             $code = 400;

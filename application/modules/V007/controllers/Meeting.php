@@ -202,11 +202,10 @@ class MeetingController extends Controller
             if($user){
                 $meeting = new MeetingModel();
                 $data = $meeting->mikeAction($content['mid'],$user);
-                if(empty($data['code'])){
-                    $code = 200;
-                }else{
+                $code = 200;
+                if(!empty($data['code'])){
+                    $code = $data['code'];
                     unset($data['code']);
-                    $code = 400;
                 }
             }else{
                 $code = 300;
@@ -241,10 +240,9 @@ class MeetingController extends Controller
             if($user){
                 $meeting = new MeetingModel();
                 $data = $meeting->streamAction($content['mid'],$user);
-                if(empty($data['code'])){
-                    $code = 200;
-                }else{
-                    $code = 400;
+                $code = 200;
+                if(!empty($data['code'])){
+                    $code = $data['code'];
                     unset($data['code']);
                 }
             }else{
@@ -314,10 +312,9 @@ class MeetingController extends Controller
             if($user){
                 $meeting = new MeetingModel();
                 $data = $meeting->videoAction($content['mid'],$user);
-                if(empty($data['code'])){
-                    $code = 200;
-                }else{
-                    $code = 400;
+                $code = 200;
+                if(!empty($data['code'])){
+                    $code = $data['code'];
                     unset($data['code']);
                 }
             }else{
@@ -354,10 +351,9 @@ class MeetingController extends Controller
                 $meeting = new MeetingModel();
                 $mid = $content['mid'];
                 $data = $meeting->delAction($user,$mid);
-                if(empty($data['code'])){
-                    $code = 200;
-                }else{
-                    $code = 400;
+                $code = 200;
+                if(!empty($data['code'])){
+                    $code = $data['code'];
                     unset($data['code']);
                 }
             }else{
@@ -398,10 +394,9 @@ class MeetingController extends Controller
             if($user){
                 $meeting = new MeetingModel();
                 $data = $meeting->radioAction($content);
-                if(empty($data['code'])){
-                    $code = 200;
-                }else{
-                    $code = 400;
+                $code = 200;
+                if(!empty($data['code'])){
+                    $code = $data['code'];
                     unset($data['code']);
                 }
             }else{
@@ -443,6 +438,10 @@ class MeetingController extends Controller
                 $meeting = new MeetingModel();
                 $data = $meeting->requestAction($content,$user);
                 $code = 200;
+                if(!empty($data['code'])){
+                    $code = $data['code'];
+                    unset($data['code']);
+                }
             }else{
                 $code = 300;
                 $data['message'] = '您的账户已在其他设备上登录';

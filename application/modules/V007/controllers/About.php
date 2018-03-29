@@ -42,10 +42,10 @@ class AboutController extends Controller
             if($user){
                 $About = new AboutModel();
                 $data = $About->uploadAction($file);
+                $code = 200;
                 if(!empty($data['code'])){
-                    $code = 400;
-                }else{
-                    $code = 200;
+                    $code = $data['code'];
+                    unset($data['code']);
                 }
             }else{
                 $code = 300;
