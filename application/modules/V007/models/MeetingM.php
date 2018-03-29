@@ -271,7 +271,7 @@ class MeetingModel extends ModelModel
     public function streamAction($mid,$user)
     {
         $meeting = Db::name('meeting')->field('udid,channel')->where(['id'=>$mid])->find();
-        $udids = Db::name('mike')->field('udid')->where(['fid'=>$user['fid'],'mid'=>$mid,'status'=>1,'udid'=>['not in',$meeting['udid']]])->select();
+        $udids = Db::name('mike')->field('udid')->where(['fid'=>$user['fid'],'mid'=>$mid,'status'=>2,'udid'=>['not in',$meeting['udid']]])->select();
         $channel = $meeting['channel'];
         $channels[] = $channel.'_s_'.$user['id'];
         $channels[] = $channel.'_m_'.$meeting['udid'];
