@@ -93,4 +93,14 @@ class AboutModel
             ->select();
         return $data;
     }
+
+    public function abnormalAction($user,$content)
+    {
+        $data['udid'] = $user['id'];
+        $data['fid'] = $user['fid'];
+        $data['type'] = $content['type'];
+        $data['info'] = json_encode($content['info']);
+        Db::name('abnormal')->insert($data);
+        return $msg['message'] = '异常信息已提交,请等待开发人员检查';
+    }
 }
