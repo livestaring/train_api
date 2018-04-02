@@ -420,7 +420,7 @@ class MeetingModel extends ModelModel
             $users = Db::name('users_detail')
                 ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status,0) as status')->alias('ud')
                 ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
-                ->where(['ud.id'=>['in',$udid]])
+                ->where(['ud.id'=>['in',$udid],'m.status'=>['in','1,2']])
                 ->order('ud.nickname ASC')
                 ->select();
         }else{
@@ -428,7 +428,7 @@ class MeetingModel extends ModelModel
             $users = Db::name('users_detail')
                 ->field('ud.id as udid,ud.phone,ud.nickname,ud.section,ud.duties,ud.avatar,ifnull(m.status,0) as status')->alias('ud')
                 ->join('mike m','m.udid = ud.id AND mid = '.$data['mid'],'LEFT')
-                ->where(['ud.id'=>['in',$udid],'ud.phone|ud.nickname|ud.section|ud.duties'=>['like',$keywords]])
+                ->where(['ud.id'=>['in',$udid],'ud.phone|ud.nickname|ud.section|ud.duties'=>['like',$keywords],'m.status'=>['in','1,2']])
                 ->order('ud.nickname ASC')
                 ->select();
         }
