@@ -31,7 +31,7 @@ class DemandController extends Controller
             $user = $this->authentication($content['token']);
             if($user){
                 $demand = new DemandModel();
-                $data = $demand->listsAction($user['firm'],$content['page']);
+                $data = $demand->listsAction($user,$content['page']);
                 $code = 200;
             }else{
                 $code = 300;

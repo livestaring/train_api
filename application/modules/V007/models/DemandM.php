@@ -8,17 +8,17 @@
 
 class DemandModel
 {
-    public function listsAction($firm,$page,$number=PAGE_NUMBER)
+    public function listsAction($user,$page,$number=PAGE_NUMBER)
     {
         $data['lists'] = Db::name('demand')
             ->field('d.content,d.createtime,ud.nickname,ud.avatar')->alias('d')
             ->join('users_detail ud','d.udid = ud.id')
-            ->where(['d.firm'=>$firm,'d.status'=>1])
+            ->where(['d.fid'=>$user['fid'],'d.status'=>1])
             ->page($page,$number)
             ->order('d.id desc')
             ->select();
         $data['page'] = $page;
-        $data['count'] = Db::name('demand')->where(['firm'=>$firm,'status'=>1])->count();
+        $data['count'] = Db::name('demand')->where(['fid'=>$user['fid'],'status'=>1])->count();
         return $data;
     }
 
