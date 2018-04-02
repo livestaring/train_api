@@ -42,6 +42,7 @@ class MeetingModel extends ModelModel
         $mid = Db::name('meeting')->insertGetId($data);
         $mike['udid'] = $user['id'];
         $mike['fid'] = $user['fid'];
+        $mike['firm'] = $user['firm'];
         $mike['mid'] = $mid;
         $mike['status'] = 2;
         Db::name('mike')->insert($mike);
