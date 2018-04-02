@@ -32,7 +32,7 @@ class SocietyController extends Controller
                 $society = $society->listsAction($user['fid'],1,3);
                 $data['society'] = $society['lists'];
                 $question = new QuestionModel();
-                $question = $question->excellentAction($user['firm'],5);
+                $question = $question->excellentAction($user['fid'],5);
                 $data['question'] = $question['top'];
                 $code = 200;
             }else{
