@@ -28,7 +28,7 @@ class LiveController extends Controller
             $user = $this->authentication($content['token']);
             if($user){
                 $live = new LiveModel();
-                $num = 3;
+                $num = 5;
                 $data['meeting'] = $live->meetingAction($user,1,$num);
                 $data['myPrior'] = $live->homeAction($user);
                 $all = $live->listsAction($user,1,$num);
