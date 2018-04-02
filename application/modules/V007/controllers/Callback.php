@@ -14,6 +14,8 @@ class CallbackController extends Controller
     public function init()
     {
         Yaf_Dispatcher::getInstance()->disableView();
+        $star = date('Y-m-d h:i:s').'===============================LOG===============================';
+        Log::write($star,'log');
     }
     //定时任务
     public function liveListAction()
