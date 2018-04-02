@@ -14,9 +14,8 @@ class FlowModel
     public function checkAction($user)
     {
         $data = Db::name('flow')
-            ->field('fl.mbyte,fl.consume')->alias('fl')
-            ->join('firm fi','fi.id = fl.fid')
-            ->where(['fi.id'=>$user['fid'],'fl.cid'=>0,'fl.parent'=>0])
+            ->field('mbyte,consume')
+            ->where(['fid'=>$user['fid'],'cid'=>0,'parent'=>0])
             ->find();
         $msg['gbyte'] = round(($data['mbyte'] - $data['consume'])/1024,4);
         if(round($data['mbyte']*0.8) <= $data['consume']+10240){
