@@ -15,12 +15,12 @@ class PriorModel
     {
         $data['lists'] = Db::name('live_list')
             ->field('id as llid,name,date')
-            ->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>['in','1,3']])
+            ->where(['fid'=>$user['fid'],'udid'=>$user['id'],'status'=>['in','1,3']])
             ->page($page,$number)
             ->order('id desc')
             ->select();
         $data['page'] = $page;
-        $data['count'] = Db::name('live_list')->where(['firm'=>$user['firm'],'udid'=>$user['id'],'status'=>['in','1,3']])->count();
+        $data['count'] = Db::name('live_list')->where(['fid'=>$user['fid'],'udid'=>$user['id'],'status'=>['in','1,3']])->count();
         return $data;
     }
 
@@ -190,7 +190,7 @@ class PriorModel
             ->where(['id'=>['in',$data['live']['notify']]])
             ->select();
         $data['question'] = Db::name('question')
-            ->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$llid,'status'=>1])
+            ->where(['udid'=>$user['id'],'fid'=>$user['fid'],'llid'=>$llid,'status'=>1])
             ->count();
         return $data;
     }
@@ -227,7 +227,7 @@ class PriorModel
                 ->setInc('enrol',$incNotify);
             $notify = implode(',',array_intersect($userDec,$userInc));
             $where['udid'] = ['in',$notify];
-            $where['firm'] = $user['firm'];
+            $where['fid'] = $user['fid'];
             $where['follow'] = $llid;
             Db::name('enroll')
                 ->where($where)
@@ -316,7 +316,6 @@ class PriorModel
             $msg['message'] = '已过期的培训不可报名';
         }else{
             $where['udid'] = $user['id'];
-            $where['firm'] = $user['firm'];
             $where['fid'] = $user['fid'];
             $where['follow'] = $data['llid'];
             $enrollDb = Db::name('enroll')->where($where)->find();
