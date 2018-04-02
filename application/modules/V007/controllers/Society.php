@@ -29,7 +29,7 @@ class SocietyController extends Controller
             $user = $this->authentication($content['token']);
             if($user){
                 $society = new SocietyModel();
-                $society = $society->listsAction($user['firm'],1,3);
+                $society = $society->listsAction($user['fid'],1,3);
                 $data['society'] = $society['lists'];
                 $question = new QuestionModel();
                 $question = $question->excellentAction($user['firm'],5);
@@ -65,7 +65,7 @@ class SocietyController extends Controller
             $user = $this->authentication($content['token']);
             if($user){
                 $society = new SocietyModel();
-                $data = $society->listsAction($user['firm'],$content['page']);
+                $data = $society->listsAction($user['fid'],$content['page']);
                 $code = 200;
             }else{
                 $code = 300;
@@ -98,7 +98,7 @@ class SocietyController extends Controller
             $user = $this->authentication($content['token']);
             if($user){
                 $society = new SocietyModel();
-                $data = $society->detailedAction($user['firm'],$content['sid']);
+                $data = $society->detailedAction($user['fid'],$content['sid']);
                 $code = 200;
             }else{
                 $code = 300;
@@ -134,7 +134,7 @@ class SocietyController extends Controller
             $user = $this->authentication($content['token']);
             if($user){
                 $society = new SocietyModel();
-                $data = $society->commentListsAction($user['firm'],$content);
+                $data = $society->commentListsAction($user['fid'],$content);
                 $code = 200;
             }else{
                 $code = 300;
