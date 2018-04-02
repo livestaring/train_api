@@ -220,7 +220,7 @@ class Restapi extends Restinterface
 		curl_setopt($ch, CURLOPT_URL, $url);
 		curl_setopt($ch, CURLOPT_HEADER, 0); 
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1); 
-		curl_setopt($ch, CURLOPT_TIMEOUT,100000);//超时时间
+		curl_setopt($ch, CURLOPT_TIMEOUT,15);//超时时间
 
 		try
 		{
@@ -269,7 +269,7 @@ class Restapi extends Restinterface
 			curl_setopt($ch, CURLOPT_URL, $url);
 			curl_setopt($ch, CURLOPT_HEADER, 0); 
 			curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1); 
-			curl_setopt($ch, CURLOPT_TIMEOUT,100000);//超时时间
+			curl_setopt($ch, CURLOPT_TIMEOUT,15);//超时时间
 			curl_multi_add_handle($mh, $ch);
 			$ch_list[] = $ch;
 			$req_list[] = $req_data;
