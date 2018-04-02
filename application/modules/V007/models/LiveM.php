@@ -29,7 +29,7 @@ class LiveModel extends ModelModel
     {
         $data = Db::name('live_list')->alias('ll')
             ->join('enroll e','ll.id = e.follow AND e.status = 1 AND e.udid = '.$user['id'])
-            ->where(['ll.firm'=>$user['firm'],'ll.status'=>['in','1,2,3']])
+            ->where(['ll.fid'=>$user['fid'],'ll.status'=>['in','1,2,3']])
             ->count();
         return $data;
     }
@@ -62,7 +62,7 @@ class LiveModel extends ModelModel
                 $where['status'] = ['in','1,3'];
                 $time = strtotime(date('Y-m-d H:i')) +300;
                 if($liveList['volume']){
-                    $question = Db::name('question')->where(['udid'=>$user['id'],'firm'=>$user['firm'],'llid'=>$data['llid'],'status'=>1])->count();
+                    $question = Db::name('question')->where(['udid'=>$user['id'],'fid'=>$user['fid'],'llid'=>$data['llid'],'status'=>1])->count();
                     if(!$question){
                         $update['volume'] = 0;
                     }
@@ -95,7 +95,7 @@ class LiveModel extends ModelModel
                 $list['channel'] = $liveList['channel'];
                 $list['rtmp'] = $live->getPushUrl($liveList['channel'],$time);
                 $live->channelSetStatus($time,$liveList['channel'],1);//开启推流
-                $list['info'] = $this->infoAction($data['llid'],$user['firm']);
+                $list['info'] = $this->infoAction($data['llid'],$user['fid']);
 
                 break;
             case 2:
@@ -127,7 +127,7 @@ class LiveModel extends ModelModel
     {
         $where['id']=$data['llid'];
         $where['status']=2;
-        $where['firm']=$user['firm'];
+        $where['fid']=$user['fid'];
         if($data['password']){
             $where['password']=$data['password'];
         }
@@ -144,7 +144,7 @@ class LiveModel extends ModelModel
                 Db::name('live_list')->where(['id'=>$data['llid']])->inc('click')->setInc('viewing');
                 $live = new Lives();
                 $list['url'] = $live->getPlayUrl($channel['channel']);
-                $list['info'] = $this->infoAction($data['llid'],$user['firm']);
+                $list['info'] = $this->infoAction($data['llid'],$user['fid']);
                 $list['message'] = '进入课堂';
                 break;
             case 2:
@@ -157,11 +157,11 @@ class LiveModel extends ModelModel
         return $list;
     }
 
-    public function onlineAction($data,$firm,$number=PAGE_NUMBER)
+    public function onlineAction($data,$user,$number=PAGE_NUMBER)
     {
         $where['id']=$data['llid'];
         $where['status']=2;
-        $where['firm']=$firm;
+        $where['fid']=$user['fid'];
         $channel = Db::name('live_list')
             ->field('channel')
             ->where($where)
@@ -222,17 +222,17 @@ class LiveModel extends ModelModel
         return $users;
     }
 
-    public function infoAction($llid,$firm)
+    public function infoAction($llid,$fid)
     {
         $data = Db::name('live_list')
             ->field('ll.udid,ll.name,ll.start_time,ll.end_time,ll.share,ll.view,ll.number,ll.volume,ll.click,ll.introduction,ll.annex,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
-            ->where(['ll.id'=>$llid,'ll.firm'=>$firm])
+            ->where(['ll.id'=>$llid,'ll.fid'=>$fid])
             ->find();
 
         $play = Db::name('live_list')
             ->field('SEC_TO_TIME(TIMESTAMPDIFF(SECOND,play_time,NOW())) as play')
-            ->where(['id'=>$llid,'firm'=>$firm])
+            ->where(['id'=>$llid,'fid'=>$fid])
             ->find();
         $data['play'] = $play['play'];
         $data['annex']=json_decode($data['annex'],true);
@@ -242,12 +242,12 @@ class LiveModel extends ModelModel
         return $data;
     }
 
-    public function endAction($llid,$firm)
+    public function endAction($llid,$user)
     {
         $data = Db::name('live_list')
             ->field('ll.id as llid,ll.name,left(ll.play_time,16) as start_time,substring(DATE_ADD(ll.play_time, interval ll.play hour_second),12,5) as end_time,ll.password,ll.play,ll.view,ll.volume,ll.viewing,ll.score,ll.annex,ud.id as udid,ud.nickname,ud.avatar')->alias('ll')
             ->join('users_detail ud','ll.udid = ud.id')
-            ->where(['ll.id'=>$llid,'ll.firm'=>$firm,'ll.status'=>['gt',4]])
+            ->where(['ll.id'=>$llid,'ll.fid'=>$user['fid'],'ll.status'=>['gt',4]])
             ->find();
         $data['annex']=json_decode($data['annex'],true);
         if(empty($data['annex'])){
@@ -255,7 +255,7 @@ class LiveModel extends ModelModel
         }
         $rate = Db::name('score')
             ->field('ifnull(FORMAT(sum(score)/count(udid),0), 100) as score')
-            ->where(['firm'=>$firm,'llid'=>$llid,'status'=>1])
+            ->where(['fid'=>$user['fid'],'llid'=>$llid,'status'=>1])
             ->group('llid')
             ->select();
         if(empty($rate)){
@@ -269,14 +269,14 @@ class LiveModel extends ModelModel
     public function videoAction($llid,$user)
     {
         $live = Db::name('live_list');
-        $live->where(['id'=>$llid,'firm'=>$user['firm']])->setInc('viewing');
-        $liveDb = $live->field('vid,video')->where(['id'=>$llid,'firm'=>$user['firm']])->find();
+        $live->where(['id'=>$llid,'fid'=>$user['fid']])->setInc('viewing');
+        $liveDb = $live->field('vid,video')->where(['id'=>$llid,'fid'=>$user['fid']])->find();
         $video = new Videos();
         $transcodeList = $video->getVideoInfo($liveDb['video']);
         foreach ($transcodeList['transcodeList'] as $v){
             $data['url'][] =$v['url'];
         }
-        $data['info'] = $this->infoAction($llid,$user['firm']);
+        $data['info'] = $this->infoAction($llid,$user['fid']);
         $data['watch'] = Db::name('watch')
                         ->where(['llid'=>$llid,'udid'=>$user['id'],'fid'=>$user['fid']])
                         ->count();

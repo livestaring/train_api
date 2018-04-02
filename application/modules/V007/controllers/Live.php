@@ -194,7 +194,7 @@ class LiveController extends Controller
             $user = $this->authentication($content['token']);
             if($user){
                 $live = new LiveModel();
-                $data = $live->onlineAction($content,$user['firm']);
+                $data = $live->onlineAction($content,$user);
                 $code = 200;
             }else{
                 $code = 300;
@@ -228,7 +228,7 @@ class LiveController extends Controller
             $user = $this->authentication($content['token']);
             if($user){
                 $live = new LiveModel();
-                $data = $live->endAction($content['llid'],$user['firm']);
+                $data = $live->endAction($content['llid'],$user);
                 $code = 200;
             }else{
                 $code = 300;
