@@ -103,10 +103,10 @@ class LoginModel
         return $data;
     }
 
-    public function listsAction($firm,$content)
+    public function listsAction($user,$content)
     {
         if(empty($content['keywords'])){
-            $where['firm']=$firm;
+            $where['fid']=$user['fid'];
             $where['status']=1;
             $data['lists'] = Db::name('users_detail')
                 ->field('id as udid,phone,avatar,nickname,sex,section,duties')
@@ -117,7 +117,7 @@ class LoginModel
             $keywords = '%'.$content['keywords'].'%';
             $data['lists'] = Db::name('users_detail')
                 ->field('id as udid,phone,avatar,nickname,sex,section,duties')
-                ->where(['firm'=>$firm,'phone|nickname|section|duties'=>['like',$keywords]])
+                ->where(['fid'=>$user['fid'],'phone|nickname|section|duties'=>['like',$keywords]])
                 ->order('section asc')
                 ->select();
         }
@@ -126,10 +126,10 @@ class LoginModel
         return $data;
     }
 
-    public function removeAction($firm,$udid)
+    public function removeAction($user,$udid)
     {
-        $phone = Db::name('users_detail')->field('phone')->where(['id'=>$udid,'firm'=>$firm])->find();
-        Db::name('users_detail')->where(['id'=>$udid,'firm'=>$firm])->update(['firm'=>'','fid'=>0,'type'=>0]);
+        $phone = Db::name('users_detail')->field('phone')->where(['id'=>$udid,'fid'=>$user['fid']])->find();
+        Db::name('users_detail')->where(['id'=>$udid,'fid'=>$user['fid']])->update(['firm'=>'','fid'=>0,'type'=>0]);
         $msg['phone'] = $phone['phone'];
         $msg['message'] = '已解除与该员工的关系';
         return $msg;
