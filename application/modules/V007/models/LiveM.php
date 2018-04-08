@@ -157,11 +157,11 @@ class LiveModel extends ModelModel
         return $list;
     }
 
-    public function onlineAction($data,$user,$number=PAGE_NUMBER)
+    public function onlineAction($data,$fid,$number=PAGE_NUMBER)
     {
         $where['id']=$data['llid'];
         $where['status']=2;
-        $where['fid']=$user['fid'];
+        $where['fid']=$fid;
         $channel = Db::name('live_list')
             ->field('channel')
             ->where($where)
