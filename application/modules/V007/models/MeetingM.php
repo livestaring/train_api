@@ -166,7 +166,7 @@ class MeetingModel extends ModelModel
             }
             if($detail){
                 foreach ($udid as $v){
-                    $user = $this->users($v,$content);
+                    $user = $this->usersAction($v,$content);
                     $users = array_merge($users,$user);
                 }
             }
@@ -415,7 +415,7 @@ class MeetingModel extends ModelModel
         return $msg;
     }
 
-    public function users($udid,$data)
+    public function usersAction($udid,$data)
     {
         if(empty($data['keywords'])){
             $users = Db::name('users_detail')
