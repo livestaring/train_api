@@ -9,7 +9,7 @@ switch(ENV) {
     case 'DEV':
         ini_set('display_errors', 'on');
         define('HTTP_LIVESTAR',  'http://192.168.1.111:8030');
-        define('HTTP_WEB', 'http://img.livestaring.com/');
+        define('HTTP_WEB', 'https://img.livestaring.com/');
         define('VERSION_LIVESTAR', 'v007');
         define('IMG_LIVESTAR', APP_PATH.'/../Live-IMG/');//V001~V004使用
         define('BUCKET', 'img');
@@ -24,7 +24,7 @@ switch(ENV) {
         ini_set('log_errors', 'on');
         ini_set('error_log', $logFile);
 
-        define('HTTP_WEB', 'http://train.img.livestaring.com/');
+        define('HTTP_WEB', 'https://train.img.livestaring.com/');
         define('HTTP_LIVESTAR',  'https://train.api.livestaring.com/');
         define('VERSION_LIVESTAR', 'v007');
         define('IMG_LIVESTAR', APP_PATH.'/../img_livestar/');//V001~V004使用
