@@ -44,7 +44,7 @@ class LoginModel
         }else{
             $nickname = '新用户'.mb_substr($content['phone'],7,4);
             $user['phone'] = $content['phone'];
-            $user['avatar'] ='';
+            $user['avatar'] ='https://img.livestaring.com/people.png';
             $user['nickname'] = $nickname;
             $user['firm'] = $content['firm'];
             $user['fid'] = $firm['id'];
